@@ -50,6 +50,7 @@ COMPILE_ARGS    += -DSIM
 PDK_STDCELL_DIR = $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog
 PDK_STDCELL_UDP = $(PDK_STDCELL_DIR)/sg13cmos5l_udp.v
 PDK_STDCELL_MODEL = $(PDK_STDCELL_DIR)/sg13cmos5l_stdcell.v
+IHP_FUNCTIONAL_MODEL = $(CURDIR)/$(SIM_BUILD)/sg13cmos5l_functional.v
 
 ifeq ($(wildcard $(PDK_STDCELL_UDP)),)
 $(error Missing IHP standard-cell UDP model: $(PDK_STDCELL_UDP))
@@ -61,7 +62,12 @@ endif
 VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v
 # The standard-cell model instantiates primitives defined by the UDP model.
 VERILOG_SOURCES += $(PDK_STDCELL_UDP)
-VERILOG_SOURCES += $(PDK_STDCELL_MODEL)
+# IHP timing models use delayed inputs driven by timing checks unsupported by
+# Icarus. Generate zero-delay aliases while retaining the PDK gates and UDPs.
+$(IHP_FUNCTIONAL_MODEL): $(PDK_STDCELL_MODEL) $(CURDIR)/../scripts/prepare-ihp-functional-model.py
+	python3 $(CURDIR)/../scripts/prepare-ihp-functional-model.py $< $@
+
+VERILOG_SOURCES += $(IHP_FUNCTIONAL_MODEL)
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(CURDIR)/gate_level_netlist.v
