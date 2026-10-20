@@ -13,17 +13,29 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ihp-cmos5l
+      - name: Verify preserved custom GDS package
+        run: python3 scripts/verify-custom-gds.py
+
+      - name: Publish preserved ECO GDS
+        uses: TinyTapeout/tt-gds-action/custom_gds@3412659307918422f3f0727917cf9b499aaca588 # ihp-cmos5l
         with:
           pdk: ihp-sg13cmos5l
+          top_module: tt_um_chimaera
+          gds_path: submission/gds/tt_um_chimaera.gds
+          lef_path: submission/lef/tt_um_chimaera.lef
+          # Full matching netlist allows the existing functional GL tests to run.
+          # The physical interface stub is retained in submission/stub/.
+          verilog_path: submission/nl/tt_um_chimaera.nl.v
+          tools-ref: d66cf179e7bc4d296362ab7e2e3b344dc3c4f665
 
   precheck:
     needs: gds
     runs-on: ubuntu-24.04
     steps:
       - name: Run Tiny Tapeout Precheck
-        uses: TinyTapeout/tt-gds-action/precheck@ihp-cmos5l
+        uses: TinyTapeout/tt-gds-action/precheck@3412659307918422f3f0727917cf9b499aaca588 # ihp-cmos5l
+        with:
+          tools-ref: d66cf179e7bc4d296362ab7e2e3b344dc3c4f665
 
   gl_test:
     needs: gds
@@ -35,7 +47,15 @@ jobs:
           submodules: recursive
 
       - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ihp-cmos5l
+        uses: TinyTapeout/tt-gds-action/gl_test@3412659307918422f3f0727917cf9b499aaca588 # ihp-cmos5l
+
+  submission_readiness:
+    needs: [precheck, gl_test]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Require all outstanding electrical gates
+        run: python3 scripts/verify-custom-gds.py --require-ready
 
   viewer:
     needs: gds
@@ -44,4 +64,4 @@ jobs:
       pages: write # to deploy to Pages
       id-token: write # to verify the deployment originates from an appropriate source
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ihp-cmos5l
+      - uses: TinyTapeout/tt-gds-action/viewer@3412659307918422f3f0727917cf9b499aaca588 # ihp-cmos5l

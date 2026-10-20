@@ -1,0 +1,13 @@
+{
+  "gds_sha256": "ff87a5a21c3f39eaf80cefd0463491b97e6564252a05253065220aa94b8e998c",
+  "lef_sha256": "0d7c4bad0f3f2d75deef326d96d1c1c4b029ca6b2cb4094aec70576917bc54f2",
+  "functional_netlist_sha256": "704c43ecbaa1269e97b7dcc6fb1292ad735f2ff732580644262b6c71a0099190",
+  "zero_delay_gate_simulation": "PASS_6_OF_6_ZERO_DELAY",
+  "fresh_package_precheck": "PASS",
+  "test_environment": {
+    "python": "3.11.15 (main, Jul  2 2026, 00:00:00) [GCC 15.2.1 20260123 (Red Hat 15.2.1-7)]",
+    "cocotb": "2.0.1",
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()"
+  },
+  "note": "Initial dependency/model failures are retained in the local work directory; final gate evidence uses the recorded functional-model adaptation. Fanout is unresolved."
+}

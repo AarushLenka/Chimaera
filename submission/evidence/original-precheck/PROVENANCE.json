@@ -1,0 +1,36 @@
+{
+  "started_at": "2026-10-20T00:38:10.219939+05:30",
+  "gds": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-residual-sizing-20261019/final/gds/tt_um_chimaera.gds",
+  "gds_sha256": "ff87a5a21c3f39eaf80cefd0463491b97e6564252a05253065220aa94b8e998c",
+  "support_tools_commit": "d66cf179e7bc4d296362ab7e2e3b344dc3c4f665",
+  "python": "3.11.15 (main, Jul  2 2026, 00:00:00) [GCC 15.2.1 20260123 (Red Hat 15.2.1-7)]",
+  "packages": {
+    "gdstk": "0.9.60",
+    "klayout": "0.29.12",
+    "PyYAML": "6.0.2"
+  },
+  "drc_binary": "Pinned LibreLane image KLayout 0.30.9; Python layout API uses archived host package versions",
+  "script_hashes": {
+    "precheck/.gitignore": "2bdd74bd42f5a859ac4b73f0adbabc6a5d244c585d2112f5ca1d9b5f1cd08e50",
+    "precheck/README.md": "19773787a1d431478ddb1bff218368129f3d50a00a9c00ea2c942e6a3d71396c",
+    "precheck/default.nix": "8532c21350ac68b939badb459f8fbbd2e5eff6891e1db171d0ea064d820af106",
+    "precheck/klayout_tools.py": "ea1da288ea388ed29a13fe7a3f48836958cd223865f31fdd124468b1f91bd8ed",
+    "precheck/magic_drc.tcl": "00a24f87644296c58afbb9866be0fbd509c5ed90a0c1c93f02358203179a45a0",
+    "precheck/pin_check.py": "276bfb85dae4078039b15fc13fe4ae0647e10eb34d5cdb2d6edb7bc176e27d39",
+    "precheck/precheck.py": "7630402982b7a58e39e66d6d16b9ab38415d8f69d37314c517e55a10403ea22e",
+    "precheck/precheck_failure.py": "da88e75a22052948f4d8bd3abba4f6f2a608acd232ccea94df1a1b6728c45990",
+    "precheck/pyproject.toml": "40524f07abafa8a25ceac5c174af37f2740fedee7d8bbb20a0b6441ec9d85a4e",
+    "precheck/requirements.txt": "8c0a37f7da2ee3f2dd847551953f8eaf47b39edff8f2e80c80b199e10ac5b344",
+    "precheck/tech_data.py": "01c72c24c0f62f0a94818b0bcd044efae43f2cc4b1b6d9e8dadcf75bffb10e6d",
+    "precheck/test_precheck.py": "8897a7346dfa6b3948b71f44c1cfe112b83973a6e14342389e1e5a4f278a155d",
+    "precheck/tool-versions.json": "b188eb2ab6342c132ee86ce03ab558898c322a12458b54cfa734fcae1e575127",
+    "precheck/tech-files/README.txt": "efa1cd60f505926ae18eab9bad22699e3e6de9c3538348d584ec0b34eab4ab05",
+    "precheck/tech-files/nwell_urpm.drc": "96ff4a69b3f6a31d8286327c7766caa14c2ecfbae2053196d173d1f956467338",
+    "precheck/tech-files/pin_label_purposes_overlapping_drawing.rb.drc": "b11c7ef94bb7b6e064b92d6b650e5695c880cbce2429eb58b5014fc6c85580dc",
+    "precheck/tech-files/sky130A_mr.drc": "c2f9ce9dda000b82c9df2a91e2f9740ea810b79d912881eea6d2ae21ee5cb9ee",
+    "precheck/tech-files/update.sh": "8adf20a3643e15b1d4a0420073440a01ae6f9dd32defc1d8dade48b1dc22195d",
+    "precheck/tech-files/zeroarea.rb.drc": "d36b0ac0d2c85901453d8308a0e04650ccaaeec0aac069b85430249742302b10"
+  },
+  "finished_at": "2026-10-20T01:18:28.796529+05:30",
+  "exit_code": 0
+}

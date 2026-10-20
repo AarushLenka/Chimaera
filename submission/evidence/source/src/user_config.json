@@ -1,0 +1,24 @@
+{
+  "DESIGN_NAME": "tt_um_chimaera",
+  "VERILOG_FILES": [
+    "dir::chimaera_input_frontend.v",
+    "dir::chimaera_uart_program.v",
+    "dir::chimaera_i2c_program.v",
+    "dir::chimaera_spi_program.v",
+    "dir::chimaera_port_b_program.v",
+    "dir::chimaera_execution_engine.v",
+    "dir::chimaera_reaction_cell.v",
+    "dir::chimaera_config_spi.v",
+    "dir::chimaera_program_loader.v",
+    "dir::chimaera_host_interface.v",
+    "dir::chimaera_generic_execution_engine.v",
+    "dir::chimaera_contract_monitor.v",
+    "dir::chimaera_program_runtime.v",
+    "dir::project.v"
+  ],
+  "DIE_AREA": "0 0 1289.28 710.64",
+  "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_6x4_pgvdd.def",
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "RT_MAX_LAYER": "Metal4"
+}

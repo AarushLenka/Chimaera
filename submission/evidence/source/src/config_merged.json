@@ -1,0 +1,76 @@
+{
+  "PL_TARGET_DENSITY_PCT": 70,
+  "CLOCK_PERIOD": 20,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "PNR_CORNERS": [
+    "nom_slow_1p08V_125C",
+    "nom_fast_1p32V_m40C",
+    "nom_typ_1p20V_25C"
+  ],
+  "SETUP_VIOLATION_CORNERS": [
+    "*"
+  ],
+  "MAX_SLEW_VIOLATION_CORNERS": [
+    "*"
+  ],
+  "MAX_CAP_VIOLATION_CORNERS": [
+    "*"
+  ],
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "RUN_LINTER": 1,
+  "LINTER_INCLUDE_PDK_MODELS": 1,
+  "CLOCK_PORT": "clk",
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 1,
+  "RUN_MAGIC_DRC": 1,
+  "RUN_LVS": 1,
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+  "FP_SIZING": "absolute",
+  "GRT_ADJUSTMENT": 0.0,
+  "GRT_LAYER_ADJUSTMENTS": [
+    0.3,
+    0.3,
+    0.0,
+    0.3,
+    0.3
+  ],
+  "GRT_ALLOW_CONGESTION": 0,
+  "IO_PIN_H_LENGTH": 2,
+  "IO_PIN_V_LENGTH": 2,
+  "PDN_VPITCH": 50.0,
+  "PDN_VWIDTH": 2.1,
+  "RUN_CTS": 1,
+  "OPENROAD_THREADS": 12,
+  "STA_THREADS": 12,
+  "KLAYOUT_DRC_THREADS": 12,
+  "PDN_MULTILAYER": 0,
+  "MAGIC_DEF_LABELS": 0,
+  "MAGIC_WRITE_LEF_PINONLY": 1,
+  "DESIGN_NAME": "tt_um_chimaera",
+  "VERILOG_FILES": [
+    "dir::chimaera_input_frontend.v",
+    "dir::chimaera_uart_program.v",
+    "dir::chimaera_i2c_program.v",
+    "dir::chimaera_spi_program.v",
+    "dir::chimaera_port_b_program.v",
+    "dir::chimaera_execution_engine.v",
+    "dir::chimaera_reaction_cell.v",
+    "dir::chimaera_config_spi.v",
+    "dir::chimaera_program_loader.v",
+    "dir::chimaera_host_interface.v",
+    "dir::chimaera_generic_execution_engine.v",
+    "dir::chimaera_contract_monitor.v",
+    "dir::chimaera_program_runtime.v",
+    "dir::project.v"
+  ],
+  "DIE_AREA": "0 0 1289.28 710.64",
+  "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_6x4_pgvdd.def",
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "RT_MAX_LAYER": "Metal4"
+}

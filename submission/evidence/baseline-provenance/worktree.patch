@@ -1,0 +1,1110 @@
+diff --git a/.gitignore b/.gitignore
+index 8a0ce8e..3810965 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -4,7 +4,9 @@
+ *.fst
+ *.fst.hier
+ runs
++tt
+ .physical-checkpoints/
++.local-cmos5l/
+ tt_submission
+ src/user_config.json
+ src/config_merged.json
+diff --git a/README.md b/README.md
+index 707a5c1..0b19831 100644
+--- a/README.md
++++ b/README.md
+@@ -37,10 +37,23 @@ The local LibreLane entry point is:
+ bash scripts/local-harden.sh
+ ```
+ 
+-It requires the native LibreLane tools and the IHP SG13C5L PDK in `PDK_ROOT`.
+-The checked-in `config.local.json` mirrors the project hardening settings while
+-leaving the generated `runs/` output untracked. The GitHub GDS workflow runs on
+-push and is the authoritative verification gate for the design.
++It follows Tiny Tapeout's CMOS5L local-hardening flow: `tt-support-tools` must
++be checked out at `tt/` on branch `ihp-sg13cmos5l`, the selected Python
++environment must contain LibreLane `3.1.0.dev3`, Docker must be available, and
++`PDK_ROOT` must contain a fresh PDK installed with:
++
++```sh
++export PDK_ROOT=/tmp/chimaera-ttsetup/pdk
++bash scripts/install-cmos5l-pdk.sh
++export TT_PYTHON=/tmp/chimaera-ttsetup/venv/bin/python
++bash scripts/local-harden.sh
++```
++
++The wrapper regenerates `src/user_config.json` from `info.yaml`, which keeps
++the hardening template at the fixed 6x4 / 24-tile allocation. The checked-in
++`src/config.json` enables all-corner timing, slew/capacitance, Magic DRC,
++KLayout DRC, and LVS checks; generated `runs/` output remains untracked. The
++GitHub GDS workflow remains the submission-equivalent verification gate.
+ 
+ ## Enable GitHub actions to build the results page
+ 
+diff --git a/decisions.md b/decisions.md
+index 2fdd47b..4f08dfe 100644
+--- a/decisions.md
++++ b/decisions.md
+@@ -1541,3 +1541,414 @@ capacitance, and signoff evidence remain mandatory.
+ 
+ **Status:** RTL candidate implemented and locally verified; hosted physical
+ validation pending
++
++## 2026-10-14 — Gate detailed routing on global-route congestion
++
++**Context:** The 12-thread local CMOS5L run spent about 74 minutes in the
++first detailed-routing pass. Post-GRT Metal3 demand was 101.00%, with 15,401
++of 16,435 overflow units on that layer. Cell area rose from 583,273 um^2 at
++placement to 739,976 um^2 after repair (64.63% to 82.00% utilization);
++post-CTS hold repair inserted 6,300 buffers. Both preserved runs show the
++same horizontal-layer bottleneck. The 6x4 template permits Metal2 through
++Metal4; Metal3 is the only preferred horizontal signal layer in that range.
++
++**Decision:** Preserve both runs and test `GRT_LAYER_ADJUSTMENTS` as
++`[0, 0, 0.15, 0, 0]`, reserving 15% of Metal3 routing resources. Set
++`GRT_ALLOW_CONGESTION` false so unresolved overflow fails before expensive
++detailed routing. This is a congestion-control experiment, not a proven ECO.
++Use the verified modern IO/PDN variable names and retain 12-thread settings.
++
++**Alternatives considered:** Increasing threads alone did not resolve the
++observed bottleneck. Lowering placement density is ineffective here because
++the placer already raised the requested 70% to its feasible 73%. Enlarging
++the allocation or using TopMetal1 for signal routing would violate the fixed
++template. RTL changes require further net-level evidence if the config trial fails.
++
++**Consequences:** The trial may fail earlier at global routing and provide
++measurable evidence for the next repair. Timing constraints, repair margins,
++RTL behavior, all-corner gates, and physical signoff requirements remain in place.
++Support-tools, PDK, and tool versions are recorded in the matching flow entry.
++Final area/timing and routing improvement are still unverified.
++
++**Status:** User authorized stop/diagnose/fix/restart; config trial started,
++physical validation pending
++
++## 2026-10-14 — Use measured Metal3 capacity and resume saved placement
++
++**Context:** The 15% trial failed with 312 global-route overflow units,
++including 301 on Metal3. The earlier explanation of that trial was incomplete:
++zero layer entries had not eliminated the inherited 30% global reduction.
++Measured Metal3 resources increased from 194,422 to 243,370 when its layer
++adjustment was set to 15%, while physical resources were 296,058.
++
++**Decision:** Clear `GRT_ADJUSTMENT` globally and set layer reductions explicitly
++to `[0.3, 0.3, 0, 0.3, 0.3]`. Use actual Metal3 capacity with unchanged Metal2
++and Metal4 reductions. Retain `GRT_ALLOW_CONGESTION=false`. Resume the official
++flow from the unchanged saved post-CTS state in `src/runs/m3-capacity`.
++
++**Alternatives considered:** Another full synthesis/placement run would change
++the test input and add work unrelated to the routing-capacity correction.
++RTL edits are unnecessary for this measured global-route failure. Additional
++signal layers or allocation changes violate the fixed template.
++
++**Consequences:** The controlled checkpoint test and production flow both
++show zero global-route overflow with Metal3 at 67.77% demand and 10-second
++routing runtime. Cell area remains 740,701.58 um^2 (82.08% utilization).
++The full flow has advanced to antenna repair. Using more actual routing
++resources may still expose detailed-route congestion; no final timing,
++electrical, or signoff success is inferred. Earlier SS/TT values inherited
++in intermediate state metrics are not fresh measurements and cannot be used
++as current timing evidence.
++
++**Status:** Measured global-routing correction implemented under existing user
++authorization; supersedes the 15% trial; final physical validation pending
++
++## 2026-10-14 — Restart interrupted detailed routing from its input checkpoint
++
++**Context:** The user stopped the previous run and requested another restart.
++No containers remain, and the temporary tool/PDK installation has disappeared.
++The last preserved routing progress was 20% of iteration zero with zero
++intermediate violations. The completed post-GRT state has 742,030 um^2 cell
++area and 82.23% utilization; inherited corner metrics are not final signoff.
++
++**Decision:** Restore the pinned environment in ignored `.local-cmos5l/`
++storage and start detailed routing from the completed post-GRT STA state in a
++new run directory. Preserve all earlier evidence and retain 12 threads.
++
++**Alternatives considered:** Repeating synthesis, placement, CTS, and global
++routing adds unnecessary work because their saved checkpoint is intact.
++Partial detailed-routing iterations have no completed state to resume.
++
++**Consequences:** Detailed routing restarts its first iteration. The fixed
++6x4 geometry, 20 ns constraints, RTL, and signoff gates remain in force.
++The new result still requires extracted timing, electrical, DRC/LVS, and
++submission evidence before Phase 7 can close.
++
++**Status:** User authorized restart; pinned environment restoration underway.
++Restoration completed; the new detailed-routing process is active with the
++resolved configuration verified. Final physical validation remains pending.
++
++## 2026-10-15 — Recover routed geometry before selecting a short repair
++
++**Context:** The user authorized stopping the practically stalled run and
++diagnosing four remaining Metal2 shorts. Live checks at 14:13:27 and
++14:13:38 IST found the container and routing process already absent. Exact
++termination time is unknown; the latest stdout mtime is 12:59:46.975061788
++IST, ending at iteration 60, 30% complete, with four shorts. No routed
++database or violation report survived because snapshots and periodic reports
++were disabled and the routing command never returned. Post-GRT area remains
++742,029.72 um^2 (82.23%); no fresh routed timing exists.
++
++**Decision:** Preserve all original evidence and archive the run, launcher,
++logs, and physical configs in `.local-cmos5l/preserved-20261015/`. Check
++the saved input geometry and replay the identical pinned official-flow
++checkpoint with per-iteration ODB snapshots and DRC reports enabled in a
++separate run. Recover coordinates and conflicting nets before selecting
++targeted rip-up/reroute, a controlled Metal2 capacity trial, or an RTL ECO.
++
++**Alternatives considered:** Guessing a capacity reduction or changing RTL
++without a report would not establish the short mechanism. The previous
++process cannot be resumed from its in-memory iteration because no snapshot
++exists. The fixed template and timing contract exclude allocation growth,
++clock relaxation, and pipeline changes.
++
++**Consequences:** Recovering the missing geometry requires additional routing
++runtime. Diagnostic snapshots permit inspection and future restart without
++discarding progress. All-corner setup/hold/slew/cap, DRC/LVS, GDS, and precheck
++remain required; no physical success is claimed and no commit/push is allowed.
++
++**Status:** Diagnostic recovery authorized by the user's 2026-10-15 request;
++cause and targeted repair remain unproven.
++
++The input ODB geometry check returned zero TritonRoute violations. The
++separate diagnostic replay started at 14:16:45 IST and is active with 12
++threads. Its resolved config differs only in snapshot/report output controls
++and `DRT_OPT_ITERS=55`; this diagnostic cap seeks the geometry previously
++seen at iteration 54 before another stalled stubborn pass. It does not
++disable any checker or change timing. All other resolved keys and the
++production config hash are unchanged. A route with remaining shorts is
++expected to fail the normal DRC gate and will require a targeted new trial.
++
++At 19:18:29 IST, stop the diagnostic replay at stubborn-tile iteration 36,
++40% complete. It had 79 violations, including 44 Metal2 shorts and 30
++Metal2 spacing violations, with snapshots through `drt_iter35.odb`. The
++replay is practically stalled and diverged from the original four-short
++trajectory. Preserve its snapshots as diagnostic evidence, then inspect the
++latest ODB offline. Do not treat this route as a repair candidate or infer
++RTL/capacity causation from it; any next routing trial must start from the
++unchanged checkpoint in a new directory and retain all signoff gates.
++
++## 2026-10-15 — Measure a Metal2 guide reservation change in isolation
++
++**Context:** The diagnostic replay preserved conflicting Metal2 net pairs and
++coordinates but diverged from the original four-short trajectory. Conflicts
++span unrelated signals and clock nets. A pinned-command probe found no
++`remove_routes`/`remove_route` interface after loading the routed snapshot.
++Neither an RTL cause nor a specific capacity or via mechanism is established.
++
++**Decision:** Exercise the user's authorized controlled-capacity fallback in
++`runs/cmos5l-m2-reserve40-20261015`. Rerun official global routing and subsequent
++stages from the unchanged saved checkpoint with Metal2 capacity reservation
++increased from 0.3 to 0.4; keep every other routing policy and timing constraint.
++Enable snapshots and per-iteration reports to retain diagnostic evidence.
++Treat the setting as experimental until measured against the full acceptance
++criteria. Preserve `src/config.json` and every previous run.
++
++**Alternatives considered:** The simple targeted rip-up commands are absent
++from this pinned build. Direct database surgery would need a separately
++validated method and is not justified by the recovered reports. Changing RTL
++has no demonstrated topology basis. Repeating the unchanged guides has already
++produced a stalled replay. Reserving an extra ten percentage points tests a
++single guide-capacity hypothesis with all overflow and signoff gates active.
++
++**Consequences:** More Metal2 reservation may shift traffic to Metal3/Metal4
++or fail the strict global overflow gate. Success requires a completed route
++and fresh extracted setup/hold/slew/cap at all three corners, DRC, LVS, GDS,
++and Tiny Tapeout precheck. Fixed geometry and 20 ns timing remain immutable.
++Inherited post-GRT cell area is 742,029.72 um^2; no new routed area or timing
++result exists at launch. The manifest records source and trial identity.
++
++**Status:** User authorized continuation of the controlled routing trial;
++launched at 19:55:09 IST in container `ce3ee9e46c68`. Results pending.
++
++The first measurement passed: global routing took 16 seconds with zero
++overflow on Metal2/Metal3/Metal4, wirelength 3,528,727 um, and unchanged cell
++area 742,029.72 um^2. Metal2 utilization was 73.09%, Metal3 68.24%, and
++Metal4 31.76%. The flow advanced to antenna repair. Detailed-route convergence
++and extracted timing/electrical/signoff remain unmeasured.
++
++## 2026-10-16 — End the 40% Metal2 reservation trial at its cutoff
++
++**Evidence:** Iterations 42–45 each completed with 81 intermediate routing
++violations: 27 Metal2 spacing, 46 Metal2 shorts, and 8 Metal4 shorts.
++Iteration 46 reached 10% after 13:31 with the same count. OpenROAD remained
++CPU-active, so a quiet log alone was insufficient to declare a dead process.
++The repeated completed counts and the user's fixed 01:45 IST cutoff justify
++ending this trial without claiming it could never converge.
++
++**Decision and execution:** Stop only container `ce3ee9e46c68` with a
++15-second grace period. Launcher finish time is 2026-10-16 01:45:48 IST,
++exit 137; Docker confirms it is no longer running. Preserve the complete
++run, snapshots through iteration 45, reports, and log. Exit 137 here follows
++the requested stop and does not establish an out-of-memory failure.
++
++**Consequences:** The 40% reservation remains an unaccepted experiment;
++it stopped with more violations than the original four-short run. Metal4
++reports show a cluster near (241, 293), while Metal2 reports include signal,
++clock, and power conflicts. Inspect saved ODB geometry and connectivity to
++test via and guide mechanisms before another isolated routing trial. A
++specific RTL cause remains unproven. Production configuration, 6x4 geometry,
++20 ns timing, and all signoff gates remain unchanged. Final extracted
++all-corner timing/electrical checks, DRC/LVS, GDS, and precheck remain open.
++Evidence hashes and initial coordinates are recorded in `flow.md`. No commit
++or push was performed.
++
++## 2026-10-16 — Selective reroute using a validated database copy
++
++**Context:** The saved iteration-45 geometry contains unrelated signal-wire,
++signal-via/clock-wire, and signal/power-via conflicts. A fresh router DRC check
++reproduces all 54 shorts but reports 26 spacing markers instead of 27 and names
++one additional signal net. Broad Metal2 reservation did not close the route.
++The Tcl `remove_routes` command is absent, but exact pinned-source inspection
++confirms existing-route import, and the public OpenDB wire-removal API exists.
++
++**Decision:** In a separate run, remove only the 63 signal-net routes named by
++the union of the saved and freshly checked marker reports. Preserve clock and
++power routes at preparation. Resume the official full detailed-routing stage
++using unchanged guides and all downstream gates. This tests route-history/local
++repair behavior without a new capacity change or RTL ECO. The user's original
++targeted-reroute authorization and current "do it" cover this isolated trial.
++
++**Alternatives considered:** Repeating the stalled worker without change has
++an established plateau. Another global-capacity sweep lacks a stronger causal
++basis. Direct editing of individual segments could introduce disconnections;
++removing complete selected routes preserves logical connectivity and lets the
++normal router recreate them. Power-via removal would need separate power-grid
++justification and is not part of this experiment. No RTL cause is established.
++
++**Verification and consequences:** Exact topology, placement, guides, special
++routes, and every unselected wire encoding matched before/after and on ODB
++reload. The manifest stores selected nets, hashes, and retained-route identity.
++This verifies preparation only, not routed connectivity or signoff. The full
++router may change additional nearby routes during repair. Keep the prior 40%
++Metal2 reservation and 64 routing iterations for an isolated comparison; the
++production config remains untouched. Full extracted all-corner timing and
++electrical checks, DRC, LVS, GDS, and precheck are still required at 6x4 and 20 ns.
++
++**Status:** Preparation verified; official trial launched at 01:53:35 IST in
++`runs/cmos5l-targeted-ripup-20261016`, container `ae9a1acdaff4`. Results pending.
++
++## 2026-10-16 — End selective reroute at the user's elapsed checkpoint
++
++**Evidence:** Completed iterations 40–42 retained 21 intermediate markers.
++Iteration 43 reduced the live count to 19 at 70%, after 73:09 elapsed.
++The process was improving slowly; calling it dead or conclusively stalled
++would overstate the evidence. The user requested action after the 11:45 IST
++checkpoint had passed.
++
++**Decision and execution:** End this bounded trial and inspect its retained
++geometry before another run. Stop container `ae9a1acdaff4` with a 15-second
++grace period. Launcher finish time is 2026-10-16T12:30:15+05:30, exit 137
++following the requested stop. Preserve all logs, snapshots, and reports.
++
++**Consequences:** The best latest saved state is iteration 42 with 21 markers;
++the live count of 19 has no completed saved snapshot. This improves on the
++81-marker capacity-trial endpoint but does not close routing or establish
++physical signoff. Inspect the matching `drt-run-1` report and ODB next.
++No RTL cause has been established. Keep 6x4, 20 ns, and all signoff gates.
++No commit or push was performed. Artifact hashes are recorded in `flow.md`.
++
++## 2026-10-16 — Preserve antenna repair and minimize the next reroute set
++
++**Context:** The full selective-reroute log shows an initial zero-marker
++completion followed by 71 antenna-net violations, 84 diode insertions, and
++a second detailed-routing invocation. The stopped snapshot belongs to that
++second invocation. Previous status messages omitted this distinction.
++Its iteration report has 21 markers; a fresh independent router check finds
++24. Concrete geometry shows wire intersections and signal-via conflicts,
++including `net1457` against the clock trunk. No RTL-specific cause is proven.
++
++**Decision:** Retain the post-antenna snapshot and all inserted diodes, and
++remove only a minimum-cardinality signal-net cover of both marker reports.
++Exactly 15 selected nets cover every marker. Keep all other routes as input,
++then resume the unchanged official detailed-route and downstream flow in
++`runs/cmos5l-postantenna-cover-20261016`.
++
++**Alternatives considered:** Using the pre-antenna zero-marker database as
++signoff input would leave measured antenna failures unresolved. Removing all
++marker endpoints again increases routing disturbance; an exact cover tests
++a smaller footprint. Capacity changes, power/clock edits and RTL ECOs have
++no stronger causal evidence from this inspection.
++
++**Verification and consequences:** Exact source topology/placement/guide/
++special-route/unselected-wire equality holds before/after and after reload.
++All 84 added instances are independently confirmed as antenna diodes and
++retained. These checks validate the prepared input only. The normal router
++may change neighboring routes, and future antenna repair may insert more
++diodes. Preserve 6x4, 20 ns and all signoff gates; config equals the previous
++trial. Inherited metrics remain stale until replaced by fresh extraction.
++
++**Status:** Trial launched 2026-10-16T13:01:13.964459+05:30 in container
++`be127686bb0f`; pin access active. An earlier startup-only ownership failure
++is preserved separately. Full closure remains pending. No commit or push.
++
++## 2026-10-16 — Stop the one-short trial and isolate its wire/via conflict
++
++**Context:** The minimum-cover trial reached one Metal2 short in iteration 48
++and retained it through completed iterations 49–52. Iteration 53 still had
++one at 90%, 42:02 elapsed, when the agreed 16:15 IST checkpoint had passed.
++
++**Decision:** Stop container `be127686bb0f` and preserve all artifacts rather
++than extend the checkpoint. Launcher finish: 2026-10-16T16:22:10+05:30,
++exit 137 following the operator stop. Latest saved state is iteration 52.
++
++**Evidence and consequences:** The remaining marker involves `_10146_` and
++`_10149_` at approximately (257.28,254.23) micrometres. Saved geometry shows
++an `_10146_` wire intersecting an `_10149_` Via1_YY enclosure. Inspect pin
++access and the nearby segments before choosing the next isolated repair.
++This trial demonstrates a smaller residual conflict set, not physical
++closure. All antenna diodes and saved evidence remain. Keep 6x4 and 20 ns;
++all final signoff obligations remain open. Hashes are in `flow.md`.
++
++**Status:** Trial stopped; single-conflict geometry extracted. No new trial,
++RTL/config edit, commit, or push at this checkpoint.
++
++## 2026-10-16 — Repair the wire-side net of the confirmed final short
++
++**Context:** Independent router checking reproduces the one saved short
++exactly. `_10146_` wire metal overlaps the `_10149_` via enclosure by 35 nm
++in y. Both nets have two terminals and guides; they connect to input B and
++output Y of the same NAND4 cell. The previous cover selected the via-side
++net `_10149_` for rip-up, leaving `_10146_` as retained input at preparation.
++
++**Decision:** Remove only `_10146_`'s whole route from a separately validated
++database copy, preserving `_10149_` as input. Resume the unchanged official
++flow in `runs/cmos5l-single-wire-20261016`. This tests the other side of the
++specific conflict with one-net initial disturbance.
++
++**Alternatives considered:** Further waiting passed the agreed cutoff with
++the same marker. Repeating the prior multi-net selection needlessly expands
++the preparation footprint. Manually shifting the via/segments could lose
++connectivity or introduce enclosure/spacing errors. Neither an RTL change
++nor a capacity sweep follows from this local two-net evidence.
++
++**Verification and consequences:** Logical connectivity, placement, guides,
++special routes, retained diodes and every unselected wire encoding match
++before/after and on reload. The source snapshot and production config hashes
++remain unchanged. Normal routing can change nearby nets and antenna repair
++can add diodes; preparation equality is not signoff. Keep 6x4, 20 ns and all
++extracted timing/electrical/DRC/LVS/GDS/precheck gates.
++
++**Status:** Official trial launched 2026-10-16T18:25:37.611555+05:30; results
++pending. Evidence and preparation hashes are in `flow.md` and the manifest.
++No RTL/config edits, commit, push, or evidence deletion.
++
++## 2026-10-16 — Continue the converging reroute after eight antenna insertions
++
++**Context:** The single-net trial's first detailed-routing invocation reached
++zero markers. Antenna checking then measured eight net/eight pin violations,
++and the enabled official repair inserted eight diodes. Its second routing
++invocation reduced completed counts from 2,390 through 866, 437, 186 to 140.
++
++**Decision:** Continue the active second invocation in the background while
++completed-iteration counts decrease. Distinguish the initial routing result,
++remaining antenna repairs, and final signoff instead of reporting only the
++latest marker count as the entire trial's outcome.
++
++**Consequences:** The original short has been cleared in a completed route,
++but antenna and routing closure must both hold on the final database. Fresh
++all-corner extracted setup/hold/electrical checks, DRC/LVS, GDS and precheck
++remain required at 6x4 and 20 ns. No new physical policy or RTL change.
++
++**Status:** At 19:35:41 IST, container `df9c41349999` active; second invocation
++iteration 13 at 40%, latest completed count 140. Signoff remains open.
++
++## 2026-10-16 — Preserve routed closure and diagnose extracted failures
++
++**Context:** The single-wire trial completed its final detailed-routing
++invocation at zero markers after antenna repair rounds inserting 8+1+4
++diodes. The separate antenna check reports zero net/pin violations; routing
++DRC checker passed. All-corner RC extraction and post-PnR STA completed,
++and GDS streamouts exist. Magic DRC is running as of 22:15 IST.
++
++**Measured result:** Slow setup WNS -1.658124 ns, TNS -7.441296 ns, 16
++violations. Fast hold WNS/TNS -0.014600 ns, one violation. Slew counts
++fast/slow/typical are 0/290/34; cap counts are 14/12/13. Other setup/hold
++corners pass. Exact per-corner values are recorded in `flow.md`.
++
++**Decision:** Let the remaining physical checks complete and preserve the
++routed evidence. Diagnose the extracted slow branch-lookahead feedback
++path and fast program-loader hold path before choosing a repair. Route-zero,
++antenna-zero and generated GDS do not overcome measured timing/electrical
++failures. Do not accept this run as final signoff or infer an RTL cause yet.
++
++**Consequences and status:** Phase 7 remains open. Require a new passing
++extracted result after any repair, plus complete DRC/LVS/GDS/precheck evidence.
++Maintain 6x4, 20 ns, original pipeline behavior and all error gates. No RTL
++or config change, commit, push, or evidence deletion in this inspection.
++
++**22:36 IST follow-up:** Magic DRC remains CPU-active (99.6%, 51:47 CPU),
++with no report result yet. Do not stop it based on log silence. Extracted
++setup paths share A221OI_1 output stages in both branch-lookahead blocks
++with about 0.10 pF load and 1.7 ns cell delay. The matched library has no
++larger A221OI variant, so targeted load isolation/buffering warrants testing
++before any RTL change. NOR3 sizing and over-capacitance buffer branches are
++additional physical candidates. No repair is selected or applied yet;
++preserve this routed baseline and finish its physical evidence first.
++
++## 2026-10-17 — End waiting; use completed physical baseline for timing repair
++
++**Evidence:** The single-wire flow finished at 2026-10-16T23:12:38+05:30
++with exit 2 after all 80 stages and final view export. Final metrics show
++zero Magic/KLayout DRC, antenna and LVS errors. Extracted setup, hold,
++slew and capacitance failures remain as recorded in `flow.md`; precheck
++is not established.
++
++**Decision:** Do not wait on the completed run or call it signoff. Preserve
++its routed artifacts as the physical-clean baseline and prepare a separate
++evidence-based physical timing/electrical repair, starting from the measured
++branch-lookahead loads, overloaded drivers and fast hold path. A repair must
++be followed by fresh routing, extracted all-corner checks and physical checks.
++
++**Constraints:** 6x4, 20 ns and original RTL/pipeline behavior remain fixed;
++no constraint relaxation, commit, push or evidence deletion. Phase 7 stays open.
+diff --git a/flow.md b/flow.md
+index 5d6d976..af83f34 100644
+--- a/flow.md
++++ b/flow.md
+@@ -1194,3 +1194,527 @@ path is no longer selected by the cross-context grant. The local gate passes
+ host/compiler tests, RTL benches, runtime equivalence, lint, generic Yosys,
+ and topology/SAT checks. The duplicated read logic may increase area, so an
+ exact hosted GDS rerun must decide whether this is a viable physical repair.
++
++## 2026-10-14 — Diagnose local CMOS5L routing bottleneck
++
++Local hardening uses Tiny Tapeout support-tools commit
++`d66cf179e7bc4d296362ab7e2e3b344dc3c4f665` on `ihp-sg13cmos5l`, LibreLane
++`3.1.0.dev3`, CIEL `2.6.1`, KLayout `0.29.12`, and a fresh IHP PDK at
++`2bbec755dc67ca3db0261c3d6163e15735d66710`. The generated 6x4 template is
++`1289.28 x 710.64 um`, with the existing 20 ns clock. The preceding session
++reported passing local host/compiler, RTL, equivalence, lint, generic synthesis,
++and topology screening; those results do not establish physical signoff.
++
++The first preserved run used `openroad -threads None`. A clean rerun with
++12 OpenROAD, STA, and KLayout DRC threads reached detailed routing, but its
++first pass remained at 10%. Before stopping it, the live process had run for
++about 74 minutes, with approximately 1050% cumulative CPU and 100% instantaneous
++container CPU. The log alone did not prove a deadlock. Its post-GRT report
++showed 16,435 overflow units: Metal2 456, Metal3 15,401, and Metal4 578.
++Metal3 demand was 101.00% of capacity. The earlier run also overloaded Metal3.
++Placement area was 583,273 um^2 (64.63% utilization), rising to 739,976 um^2
++(82.00%) after repair. Post-CTS repair inserted 6,300 hold buffers.
++
++With user authorization, the specific hardening container was stopped and
++the entire run retained at `runs/wokwi-drt12-preserved-20261014`; the first
++run remains at `runs/wokwi-stalled-20261013-drt`. Neither has final evidence.
++A fresh official-flow run in `runs/wokwi` tests a 15% Metal3 resource reservation
++and rejects global-route overflow before detailed routing. Deprecated IO/PDN
++names were replaced with schema-verified equivalents. The new resolved config
++retains the 6x4 footprint, 20 ns clock, all-corner checkers, and 12-thread settings.
++RTL and timing margins are unchanged. The run reached synthesis; improvement
++is not yet measured. Phase 7 remains open pending routed extraction, final
++all-corner setup/hold and electrical checks, DRC/LVS, GDS, and precheck.
++
++## 2026-10-14 — Remove inherited Metal3 capacity reduction
++
++The 15% trial stopped at global routing with 312 overflow units (Metal2 6,
++Metal3 301, Metal4 5). Investigation corrected the earlier explanation:
++the original zero-valued per-layer entries still produced an effective 30%
++global reduction. The 15% Metal3 setting increased available resources
++relative to that baseline rather than reserving additional tracks.
++The resource tables show Metal3 capacity 194,422 in the original run and
++243,370 in the 15% trial, versus 296,058 original physical resources.
++
++A controlled reroute of the identical post-CTS ODB cleared the global
++adjustment, retained 30% reductions on Metal2/Metal4, and applied zero to
++Metal3. All layers then had zero overflow after five extra iterations;
++global routing took 10 seconds and wirelength was 3,510,756 um.
++Metal3 demand was 200,629 of 296,058 resources (67.77%). No extra metal
++layers, geometry, RTL, clock, or repair margins were changed. The post-CTS
++cell area is 740,701.58 um^2, utilization 82.08%.
++
++The production config now explicitly sets `GRT_ADJUSTMENT` to zero and
++`GRT_LAYER_ADJUSTMENTS` to `[0.3, 0.3, 0, 0.3, 0.3]`. The strict congestion
++gate remains enabled. The official LibreLane Classic flow was resumed from
++`runs/wokwi/38-openroad-stamidpnr-2/state_out.json` in the separate
++`src/runs/m3-capacity` directory. It reproduced the zero-overflow result
++without `-allow_congestion` and advanced to antenna repair. The failed trial
++and its upstream checkpoint remain untouched in `runs/wokwi`.
++Final routed timing, electrical checks, DRC/LVS, GDS, and precheck remain pending.
++
++## 2026-10-14 — Restore local tools after interrupted routing
++
++The user stopped the Metal3-capacity run and requested a restart. Live checks
++confirmed that no hardening containers remained. The preserved detailed-routing
++log had reached 20% of iteration zero with zero intermediate violations; no
++completed routed checkpoint or final signoff exists. The former
++`/tmp/chimaera-ttsetup` environment and PDK were missing, so the same pinned
++LibreLane 3.1.0.dev3, CIEL 2.6.1, KLayout 0.29.12, and PDK revision are being
++restored under ignored `.local-cmos5l/` storage in the repository.
++
++The restart uses the completed `src/runs/m3-capacity/06-openroad-stamidpnr-3`
++state and a separate `runs/cmos5l-restart-20261014` directory. The source state
++SHA256 is `1abb895346257c88e1e41340c4bc693110cc35aeae1e546c1b3c2fa152c76c99`;
++its post-GRT ODB SHA256 is
++`33c3962516a04f3ccda40e84de0b19f45294e537f43cc67c2aa8d0ccc2c4cb34`.
++The 6x4 footprint, 20 ns clock, Metal3 capacity correction, and 12-thread
++settings are retained. CPU package temperature before restart was 49 C,
++with a sensor-reported critical threshold of 100 C. Routed extraction,
++fresh all-corner timing/electrical checks, DRC/LVS, and packaging remain pending.
++
++Restoration completed and the restart entered `01-openroad-detailedrouting`.
++The resolved config confirms the fixed die, 20 ns clock, 12-thread settings,
++all three PNR corners, and enabled physical/electrical signoff gates. Live
++OpenROAD used approximately 989% CPU during initialization. Session 56764
++holds the background job; `.local-cmos5l/restart.log` records its output.
++The first launch stopped before routing because the explicit output directory
++needed to exist; the launcher now creates that new directory before starting.
++
++## 2026-10-15 — Preserve stalled routing and recover missing diagnostics
++
++At 14:13:27 IST, container `0952882f2f79` was already absent. Checks at
++14:13:38 IST confirmed no active LibreLane/OpenROAD process, so no stop signal
++was necessary. The exact termination time and cause are unknown. The stdout
++log last changed at 12:59:46.975061788 IST and ended at 30% of iteration 60,
++still with four Metal2 shorts. Iteration 56 had already spent 2:36:55 without
++reducing those four shorts. These counts are intermediate detailed-routing
++violations, not final DRC evidence.
++
++The entire original directory and log remain in place, with an additional
++archive and identity/hash record in `.local-cmos5l/preserved-20261015/`.
++Inspection found no saved routed ODB, DEF, DRC report, iteration snapshot,
++or completed output state: snapshots and periodic reports were disabled.
++The logs contain counts but no violating coordinates or net names. A targeted
++rip-up cannot yet be selected. Inspect the input geometry, then replay the
++identical official-flow checkpoint with snapshots and per-iteration DRC
++reports in a separate diagnostic run to recover the missing geometry.
++
++The 6x4 die, 20 ns constraint, RTL, Metal2-through-Metal4 routing, and all
++signoff gates remain unchanged. Phase 7 remains open: routed extraction,
++fresh all-corner setup/hold/slew/cap, DRC, LVS, GDS, and Tiny Tapeout precheck
++are still required. No commit or push was performed.
++
++The pinned OpenROAD input-geometry check completed with zero violations;
++this is a diagnostic on the unrouted checkpoint, not foundry DRC. At
++14:16:45 IST, detached replay `runs/cmos5l-shorts-diagnostic-20261015` started
++in container `bb64263379fe`. The resolved config comparison shows exactly
++three changes: enable ODB snapshots, save DRC reports every iteration, and
++cap the diagnostic at iteration 55. The original reached four shorts at
++iteration 54; the cap avoids the already unproductive iteration 56. All
++physical/electrical gates remain enabled, so remaining shorts will still
++fail the normal DRC checker. OpenROAD is verified active with 12 threads.
++The replay may take many hours to reproduce the missing geometry; inspect
++its saved reports and snapshots before selecting a repair. The launcher
++writes exit status and finish time beside its log in `.local-cmos5l/`.
++
++At 19:18:29 IST the replay was stopped during stubborn-tile iteration 36,
++40% complete. It had saved snapshots through `drt_iter35.odb` but remained
++at 79 violations (44 Metal2 shorts, 30 Metal2 spacing, 4 Metal3 spacing,
++and 1 Metal3 short). This diagnostic diverged from the original four-short
++run and is not a candidate route. Preserve the snapshots for offline
++inspection; do not infer an RTL cause or change capacity from this replay.
++
++## 2026-10-15 — Start controlled Metal2 guide-capacity trial
++
++Offline inspection of the saved replay recovered several unrelated Metal2
++short pairs, including `_16886_`/`net1448` near (1075.68, 253.68),
++`net911`/`net14037` near (528.00, 221.30), and signal/clock conflicts
++involving `clknet_0_clk` near (325.8, 316.5). These coordinates describe the
++divergent replay, not the original four shorts. They do not prove a common
++RTL topology or distinguish local congestion from via or guide conflicts.
++The pinned OpenROAD command check after loading `drt_iter35.odb` found
++`set_nets_to_route` but no `remove_routes` or `remove_route` command; the
++attempted command-based targeted rip-up approach therefore remains unavailable.
++
++At 19:55:09 IST a separate official LibreLane Classic trial was launched in
++`runs/cmos5l-m2-reserve40-20261015`, rerunning global routing from the unchanged
++saved post-GRT checkpoint. Its one routing-policy change reserves 40% instead
++of 30% of Metal2 guide capacity: `[0.3, 0.4, 0, 0.3, 0.3]`. This tests whether
++leaving more local Metal2 room improves detailed routing; it is a hypothesis,
++not a diagnosis or an accepted production change. ODB snapshots and per-iteration
++DRC reports are enabled. The original detailed-routing iteration limit is kept.
++
++Container `ce3ee9e46c68` started global routing with the strict congestion gate.
++Its resource table reports Metal2 141,763 available tracks/resources, Metal3
++296,058, and Metal4 156,558. The production config remains unchanged, as do the
++6x4 die, 20 ns clock, routing-layer range, repair settings, and all signoff gates.
++The trial manifest records checkpoint and configuration hashes; stdout and exit
++status are recorded under `.local-cmos5l/cmos5l-m2-reserve40-20261015.*`.
++Measure global overflow first, then detailed-route convergence and extracted
++all-corner timing/electrical results. Phase 7 remains open pending DRC, LVS,
++GDS, and Tiny Tapeout precheck as well. No commit or push was performed.
++
++The trial passed global routing in 16 seconds with zero overflow on every
++layer. Demand/resources were Metal2 103,621/141,763 (73.09%), Metal3
++202,037/296,058 (68.24%), and Metal4 49,726/156,558 (31.76%); wirelength
++was 3,528,727 um and cell area 742,029.72 um^2. It advanced to antenna repair.
++The resolved config comparison confirms exactly the Metal2 reservation change
++and two diagnostic-output changes. Production config SHA256 remains
++`46f5234857a31fdc45f306e8c22bd81f98f0b4cda1003d88e04cf4991428deca`.
++Zero global overflow does not demonstrate detailed-route or signoff closure.
++
++## 2026-10-16 — Stop Metal2 reserve trial at agreed cutoff
++
++At 01:45:48 IST (`2026-10-15T20:15:48Z`) the launcher recorded termination
++of container `ce3ee9e46c68`, exit 137, following an explicit Docker stop with
++a 15-second grace period. The container is no longer running. This was an
++operator stop at the user's agreed cutoff, not a reported routing success
++or a diagnosed out-of-memory failure. Immediately beforehand OpenROAD was
++active at approximately 777% CPU; activity did not establish convergence.
++
++Completed iterations 42, 43, 44, and 45 each reported 81 violations. The
++interrupted stubborn-tile iteration 46 last reported 10% complete, still 81,
++after 13 minutes 31 seconds; that log update was at 01:35:31 IST. The final
++completed breakdown was 27 Metal2 spacing, 46 Metal2 shorts, and 8 Metal4
++shorts. These are intermediate router markers, not final DRC evidence.
++
++The complete 3.5 GB run remains at `runs/cmos5l-m2-reserve40-20261015`,
++including snapshots `drt_iter0.odb` through `drt_iter45.odb` and iteration
++reports. The launcher log, finish timestamp, and exit status remain under
++`.local-cmos5l/cmos5l-m2-reserve40-20261015.*`. No evidence was deleted.
++SHA256 identities at stop:
++
++- Log: `66891724b962ce70f76f4ca983ac0b80f3b8af546202ed10f04f5fac4efec49b`.
++- `drt_iter45.odb`: `cacfcb9e1aa53934041fbf201d7a5b7222d56d7be3c74ef92b3578fcfc86e5dd`.
++- `tt_um_chimaera.drc-45.rpt`: `61b4c5bafd8e54ea0dea28fa40d5fef96c2a987ecc1a5374e5d41adc63e061dd`.
++
++Initial report inspection identifies Metal2 `net1457`/`clknet_0_clk` near
++(956.55, 198.66), `net3091`/`clknet_0_clk` near (947.515, 448.13), and
++`_11941_`/`VGND` near (916.8, 555.66). Seven of the eight Metal4 short
++markers lie around x=240.86–242.50, y=288.82–295.86, involving `net966`,
++`net14411`, `net360`, `net3042`, and `net396`; the eighth involves
++`net789`/`net1287` near (948.48, 261.56). Duplicate markers need not
++represent distinct physical conflicts. Inspect the saved geometry and
++net connectivity before selecting a repair; these reports alone do not
++distinguish congestion, via geometry, guide limitations, or an RTL cause.
++
++The 40% reservation trial has not demonstrated an improvement over the
++original four-short run. Production config SHA256 remains
++`46f5234857a31fdc45f306e8c22bd81f98f0b4cda1003d88e04cf4991428deca`.
++Strict 6x4 geometry and the 20 ns clock remain unchanged. No final extracted
++all-corner setup/hold/slew/cap, DRC, LVS, GDS, or Tiny Tapeout precheck
++result exists for this trial. Phase 7 remains open; no commit or push.
++
++## 2026-10-16 — Diagnose saved geometry and start selective signal reroute
++
++Read-only OpenDB decoding of `drt_iter45.odb` maps the 81 saved markers to
++64 nets. Wire rectangles were reconstructed from decoded layer/rule widths
++and square endcaps; technology-via enclosures use exact boxes. This identifies
++local overlapping signal wires, signal-via enclosures crossing clock wires,
++and one signal/power-via conflict. At (916.8, 555.66), `_11941_` has a Metal2
++wire at x=916.70–916.90 crossing the VGND via-stack Metal2 enclosures at
++x=916.06–917.90, y=555.515–555.805. The stack uses
++`via1_2_2100_440_1_5_410_410` and `via2_3_2100_440_1_5_410_410`.
++The small Metal4 cluster contains crossing horizontal/vertical signal routes;
++nearby route guides exist. This is evidence of concrete physical conflicts,
++not proof that guides or total Metal2 capacity alone caused them. No common
++RTL topology has been demonstrated. Detailed diagnostic geometry is retained
++in `.local-cmos5l/route-conflicts-20261016.json` with its analysis script.
++
++A fresh `drt::check_drc` of the same snapshot returned 80 markers: all 46
++Metal2 shorts, all 8 Metal4 shorts, and 26 Metal2 spacing markers. It additionally
++names `host_interface.mutation_config_1\\[61\\]` in a spacing marker near
++(658.585, 614.67); counts and marker source sets therefore differ slightly
++from the iteration report. Both reports are preserved. Their union defines
++the repair selection rather than discarding the newly observed net.
++
++Although the pinned Tcl interface lacks `remove_routes`, its public
++`odb.dbWire.destroy` API supports removal of a specific net's routing.
++Inspection of the exact OpenROAD commit `dcf36133a369abc8f3c5e5738cd4d82e4903c0e0`
++shows existing-wire import and incremental initial-routing handling in
++`src/drt/src/io/io.cpp` and `src/drt/src/dr/FlexDR_init.cpp`. This justified a
++separately validated selective rip-up, rather than unsupported wire-coordinate
++editing. The preparation script creates a new database copy and removes only
++the 63 signal routes in the union of the reports; `VGND` and `clknet_0_clk`
++are retained. Every marker names at least one selected signal net.
++
++Before/after and saved-ODB round-trip assertions verified identical logical
++connectivity, instance master/location/orientation/status, all route guides,
++special-route geometry, and every unselected raw wire opcode/data sequence.
++The prepared ODB SHA256 is
++`f01930d509368573f61fda046355230f74899736e6d5a839b9879ced250b9a89`.
++The per-net removed-route hashes and invariant hashes are recorded in
++`runs/cmos5l-targeted-ripup-20261016/TRIAL-MANIFEST.json`. Removal deliberately
++leaves those nets physically unrouted; it is preparation, not a repair result.
++
++At 01:53:35 IST, detached official LibreLane Classic continuation started in
++`runs/cmos5l-targeted-ripup-20261016` from `OpenROAD.DetailedRouting`, with
++container `ae9a1acdaff4`. It uses exactly the prior capacity trial's resolved
++configuration, original 64-iteration detailed-route limit, and normal antenna
++repair and downstream signoff stages. The copied input state points at the
++prepared ODB/DEF; its matching netlist and 20 ns SDC are retained. Other routes
++are retained as input, but the full router may subsequently repair nearby
++routes. Logs, exit status, and finish time use the same persistent launcher
++pattern under `.local-cmos5l/cmos5l-targeted-ripup-20261016.*`.
++
++The launch log confirms 51,555 components, 50,863 nets, unchanged die area,
++and pin-access initialization. No route-closure result exists yet. Production
++`src/config.json`, RTL, 6x4 size, 20 ns clock, all-corner setup/hold/slew/cap,
++DRC, LVS, extraction, GDS, and precheck acceptance requirements are unchanged.
++Phase 7 remains open. No commit or push was performed.
++
++The final geometry classification accounts for every short marker: 37 have
++wire intersections, 16 involve signal-via enclosures, and one involves the
++VGND via stack. This classification uses the reconstruction limitations above
++and is not an independent foundry-rule check. The resolved configuration of
++the new trial compares equal on every key to the capacity trial. Source ODB
++and production-config hashes were rechecked unchanged after preparation.
++Pinned source references for the import behavior are
++[OpenROAD io.cpp](https://github.com/The-OpenROAD-Project/OpenROAD/blob/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/drt/src/io/io.cpp#L658)
++and [FlexDR_init.cpp](https://github.com/The-OpenROAD-Project/OpenROAD/blob/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/drt/src/dr/FlexDR_init.cpp#L269).
++
++The new run completed pin access and track assignment, then entered
++detailed-routing optimization iteration 0. Early tile progress is not a
++completed iteration or proof that all selected nets have been reconnected.
++Leave this trial in the background and inspect completed-iteration convergence
++before making any further routing-policy change.
++
++## 2026-10-16 — Stop selective reroute after the bounded checkpoint
++
++The user called out the elapsed 11:45 IST checkpoint. At 12:29:27 IST,
++container `ae9a1acdaff4` was still active. Completed routing counts had fallen
++from 48 to 22 to 21, with iterations 40–42 ending at 21. Iteration 43 reached
++70% after 01:13:09 with 19 intermediate violations. This is slow continuing
++improvement, not evidence of a dead process or an unchanged-count stall.
++The bounded trial was nevertheless stopped rather than extending the wait.
++
++`docker stop --time 15 ae9a1acdaff4` completed; the launcher recorded
++2026-10-16T12:30:15+05:30 and exit 137. This exit follows the operator stop
++and does not establish an OOM failure. Preserve the entire run and log.
++The latest saved database is `01-openroad-detailedrouting/drt_iter42.odb`
++within `runs/cmos5l-targeted-ripup-20261016`, SHA256
++`899a4d57a4e22fc53cee7ccd1b33187a3dc4e5c9fc9106e0b3818eff14bd8425`.
++Its matching `drt-run-1/tt_um_chimaera.drc-42.rpt` SHA256 is
++`b8c899fa9d14fbcec306f05e0b7fce18a8aa3dc9c9e200deedff35d91de52af2`.
++The saved completed state contains 21 markers (3 Metal2 spacing, 16 Metal2
++shorts, 1 Metal3 short, 1 Metal4 short); the in-memory count of 19 is not a
++saved completed result. Inspect this saved state before another repair trial.
++No evidence was deleted. Extracted all-corner setup/hold, electrical checks,
++final DRC/LVS, GDS, and precheck remain open. The 6x4 template and 20 ns
++constraint remain mandatory. No RTL/config change, commit, or push occurred
++as part of this stop.
++
++## 2026-10-16 — Resolve routing-pass history and reroute a 15-net cover
++
++Full-log inspection corrected an omission in the earlier status reports:
++the first detailed-route invocation actually completed at zero markers in
++iteration 53, after 06:11:28 total routing elapsed time. Its complete database
++is preserved at `runs/cmos5l-targeted-ripup-20261016/01-openroad-detailedrouting/drt-run-0/tt_um_chimaera.odb`,
++SHA256 `8097653593018a25c3d307d41e24cd7f547a20c35811753f0dc1650d81d777a1`.
++The normal flow then reported 71 antenna-net and 76 antenna-pin violations,
++inserted 84 diodes, and invoked detailed routing again. That second invocation
++started with 14,498 markers and was the invocation stopped at the checkpoint.
++Thus the trial reached router-zero before antenna repair, but never completed
++the post-antenna route or final signoff. Earlier statements that no zero-routing
++result existed were incomplete; zero here is still not independent final DRC.
++
++Read-only geometry analysis of saved post-antenna iteration 42 accounts for
++all 18 shorts: 14 wire/wire intersections and four markers involving a
++signal-via enclosure. Three of those four are the `net1457`/`clknet_0_clk`
++Via1_XY conflict near (956.55, 198.9); the fourth is `net819`/`net15220`
++near (871.2, 349.36). Wire reconstruction retains the documented square-endcap
++approximation. The pinned router's independent `drt::check_drc` returns 24
++markers: the same 18 shorts plus six spacing markers, including two markers
++on `_22789_` and one on `net12245` absent from the iteration report. Both
++reports are used, rather than treating 21 as exhaustive. Evidence is in
++`.local-cmos5l/targeted42-geometry.json` and `targeted42-fresh.drc`; fresh-report
++SHA256 is `ca690e7a8d6f7a2e31cabcae92f224886c035cb917782bf89688a0e9d65c9327`.
++
++The next isolated trial removes an exact minimum-cardinality cover of the
++union's eligible signal routes: 15 nets, with ties resolved by total raw-wire
++opcode count. Every marker loses at least one participating signal route;
++clock and power routes are excluded. Selected nets are `_09691_`, `_10149_`,
++`_22789_`, `net12245`, `net14358`, `net1457`, `net15220`, `net2022`,
++`net2413`, `net422`, `net454`, `net4843`, `net4985`, `net646`, and `net800`.
++This is a smaller repair footprint than removing both endpoints everywhere.
++The assertions prove source topology, placement, guides, special routes and
++all unselected wire encodings identical before/after preparation and on reload.
++Comparison against the original prepared database confirms exactly 84 added
++instances, all `sg13cmos5l_antennanp`; every added diode is retained along with
++all previously existing instances. No claim is made that diode insertion
++alone caused every remaining conflict or that this trial must converge.
++
++New run: `runs/cmos5l-postantenna-cover-20261016`. Prepared ODB SHA256:
++`3ff829e640e6c0e2d5adc6fa061638a5978b16d2ee5c2aea1b7d5443d0197b0b`.
++Its `TRIAL-MANIFEST.json` records invariant and per-route hashes. Resolved
++configuration equals the prior trial on every key, including antenna repair,
++all-corner checks and the experimental 40% Metal2 reservation. Production
++configuration remains unchanged; no new capacity policy is introduced.
++
++The first launch at 13:00:23 IST failed before routing because the diagnostic
++container had created root-owned trial files. Its startup log/exit/finish
++files were preserved with `.startup-failed` names. Ownership was corrected
++only on the newly generated trial directory and diagnostic artifacts.
++At 13:01:13.964459 IST the official detached LibreLane continuation launched
++successfully, container `be127686bb0f`, and entered pin access. Log:
++`.local-cmos5l/cmos5l-postantenna-cover-20261016.log`. Preparation/checking
++containers used the cached pinned image with networking disabled; no internet
++lookup or download was used. The actual continuation uses the official wrapper.
++
++The initial state's inherited netlist/metrics precede diode insertion and are
++not fresh extracted evidence. The official stage reads the prepared ODB and
++writes updated views on completion. Require those new netlists, extraction,
++all-corner setup/hold/slew/cap, antenna checks, DRC/LVS, GDS and Tiny Tapeout
++precheck before acceptance. Phase 7 remains open at 6x4 and 20 ns. RTL and
++production config were not modified; no commit or push was performed.
++
++## 2026-10-16 — Stop the one-short trial at the agreed checkpoint
++
++The 15-net cover trial reduced routing markers to one in iteration 48.
++Iterations 49–52 each completed with that one Metal2 short. At 16:21:47 IST,
++past the 16:15 checkpoint, iteration 53 had reached 90% after 42:02 elapsed
++with the same count. Container `be127686bb0f` was stopped with a 15-second
++grace period. The launcher recorded 2026-10-16T16:22:10+05:30 and exit 137,
++following the operator stop. Preserve the entire trial and its evidence.
++
++Latest saved snapshot: `runs/cmos5l-postantenna-cover-20261016/01-openroad-detailedrouting/drt_iter52.odb`,
++SHA256 `70e8351bc2e19d132767069aab39b6d05a86385f5195ee27fc52dfd921416931`.
++Matching `drt-run-0/tt_um_chimaera.drc-52.rpt` SHA256:
++`cff0ffa5463ba792ee3887e487046d0d04403e4dd5d63f39541d080cf360245b`.
++The saved marker is `_10146_` against `_10149_` on Metal2, bbox
++(257.180,254.210)–(257.380,254.245) micrometres. Read-only analysis using
++the pinned local image finds an `_10146_` wire intersecting the `_10149_`
++Via1_YY enclosure. Geometry evidence is retained in
++`.local-cmos5l/postantenna52-geometry.json`; wire reconstruction uses the
++previously documented endcap approximation. This localizes the next physical
++investigation to the wire/via conflict; it does not establish a final DRC
++result or an RTL cause. No further trial has been started at this checkpoint.
++Keep 6x4, 20 ns and all antenna/extracted timing/electrical/DRC/LVS/GDS/precheck
++requirements. No RTL/config changes, commit, push, or evidence deletion.
++
++## 2026-10-16 — Reroute only the wire side of the final short
++
++Fresh `drt::check_drc` on post-antenna iteration 52 reproduces exactly the
++single saved marker, byte-for-byte report SHA256
++`cff0ffa5463ba792ee3887e487046d0d04403e4dd5d63f39541d080cf360245b`.
++The `_10146_` Metal2 wire occupies y=254.210–254.410 micrometres near the
++marker; the `_10149_` Via1_YY Metal2 enclosure reaches y=254.245, a 35 nm
++overlap. Both nets have two cell terminals and existing guides. `_10146_`
++connects `_36372_/Y` to `_36375_/B`; `_10149_` connects `_36375_/Y` to
++`_36376_/C`. The shared cell is `sg13cmos5l_nand4_1`. Transformed Metal1 pin
++rectangles were inspected using `ITerm.getGeometries`; the overlap is in
++routing geometry, not proof of incompatible cell pins or RTL topology.
++The previous minimum cover selected `_10149_`, not `_10146_`, at preparation.
++
++Prepare the opposite repair: remove only `_10146_`'s whole signal route from
++a copy of iteration 52. Retain `_10149_` and every other net's exact wire
++encoding as input. Assertions verified unchanged topology, instance placement,
++route guides, special routes, all retained antenna diodes, and all unselected
++wire encodings both before/after and on ODB reload. Removing one wire is
++preparation only; the official router must reconnect it and may alter nearby
++routes. No manual segment/via displacement, pin change, or capacity change.
++
++New trial `runs/cmos5l-single-wire-20261016` launched at
++2026-10-16T18:25:37.611555+05:30. Prepared ODB SHA256:
++`551f628e48998074932ad02f13e9650ef1fc48bd71f2c3ec81c593583ae4501e`.
++The manifest records source and invariant hashes and the single removed wire.
++Log is `.local-cmos5l/cmos5l-single-wire-20261016.log`; detached launcher
++PID 656957. Configuration is exactly equal to the prior trial, including
++64 routing iterations, enabled antenna repair, 6x4, 20 ns and all signoff
++gates. Production config and source snapshot hashes were rechecked unchanged.
++No internet access was needed for the diagnostic containers; the cached pinned
++image and PDK were used. No RTL/config edit, commit, push, or deletion occurred.
++Require completed routing and antenna checks, then fresh extracted all-corner
++setup/hold/electrical checks, DRC/LVS, GDS and precheck. Phase 7 stays open.
++
++## 2026-10-16 — Single-net repair clears routing; eight antenna repairs follow
++
++At 19:35:41 IST, inspection of the entire single-wire trial log confirmed
++that the first routing invocation completed at zero markers (after counts
++1, 3, repeated 1, then 0). The subsequent normal antenna check reported
++eight net and eight pin violations. Official antenna repair inserted eight
++additional diodes and started a second routing invocation. This distinction
++is necessary: the single-short repair did reach router-zero, but the stage
++has not completed its post-antenna obligations.
++
++The second invocation's completed marker counts fell from 2,390 to 866,
++846, 667, 534, 437, 358, 306, 288, 279, 229, 186 and 140. Iteration 13 was
++active at 40% with 140 at the observed log tail; container `df9c41349999`
++remained running. The 140-marker breakdown is 28 Metal2 spacing, two Metal3
++spacing, one Metal4 spacing, 67 Metal2 shorts, 33 Metal3 shorts and nine
++Metal4 shorts. Continue the currently converging invocation in the background;
++these intermediate counts are not final DRC. All 6x4/20 ns constraints and
++antenna/extracted timing/electrical/DRC/LVS/GDS/precheck gates remain in force.
++No additional trial, RTL/config edit, commit, push, or deletion was performed.
++
++## 2026-10-16 — Route and antenna closure; extracted failures measured
++
++At 22:15 IST the official single-wire continuation had advanced beyond
++detailed routing. Following the initial zero-marker route it performed three
++antenna repair rounds, inserting 8, then 1, then 4 diodes (13 total in this
++trial). Each round rerouted; the final invocation completed at zero markers.
++`Checker.TrDRC` passed, and the separate `OpenROAD.CheckAntennas-1` log reports
++zero net and zero pin antenna violations. RC extraction and fresh post-PnR
++STA completed for all three corners. Magic and KLayout GDS streamouts exist.
++Magic DRC was active at observation; final DRC/LVS/precheck are still pending.
++
++Fresh `12-openroad-stapostpnr/summary.rpt` measures the following at 20 ns:
++
++| Corner | Setup worst slack ns | Setup TNS ns | Setup violations | Hold worst slack ns | Hold violations | Slew violations | Cap violations |
++| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
++| Fast | 11.063831 | 0 | 0 | -0.014600 | 1 | 0 | 14 |
++| Slow | -1.658124 | -7.441296 | 16 | 0.557382 | 0 | 290 | 12 |
++| Typical | 6.516529 | 0 | 0 | 0.191831 | 0 | 34 | 13 |
++
++These are measured extracted failures, not inherited pre-route metrics.
++The slow worst path starts and ends at `_59410_`, with launch Q on
++`loaded_runtime.active_control_0[32]` and logic through
++`loaded_runtime.execution_engine.branch_lookahead_0`. The fast failing hold
++path is `_59344_` to `_59349_`, launching
++`host_interface.program_loader.expected_word[2]`. These path identities are
++initial diagnosis only, not proof that an RTL ECO is necessary. Preserve
++the routed ODB/netlist/SDC/SPEF/GDS and complete the ongoing physical checks
++before selecting a repair. The run cannot pass the required timing/electrical
++gates in this measured state. 6x4 and 20 ns remain fixed; no timing relaxation,
++pipeline workaround, RTL/config edit, commit, or push occurred.
++
++At 22:36 IST, Magic DRC remained active: process elapsed 3,119 seconds,
++CPU time 51:47, 99.6% CPU, runnable state. The report file is still empty,
++so no DRC result can be claimed. Continue this check rather than infer a
++stall from its quiet log. Extracted path inspection found repeated slow
++setup paths through both `branch_lookahead_0/_500_/Y` and
++`branch_lookahead_1/_500_/Y` (`sg13cmos5l_a221oi_1`), with approximately
++0.10 pF load, 2.0 ns slew and 1.7 ns cell delay. The matched library has
++no stronger A221OI master; it does provide NOR3_2 and BUF_2/4/8/16.
++Buffer isolation/load partitioning is therefore a physical-repair candidate
++for those A221OI outputs, rather than assuming they can simply be upsized.
++This is not yet a selected or tested ECO. Slow electrical reports also
++identify specific over-capacitance drivers such as `fanout4971/X`
++(0.375201 pF against 0.300000 pF) and `fanout5005/X`
++(0.365579 pF against 0.300000 pF). Existing historical repair scripts were
++read for reusable validation patterns only; their old instance lists and
++hard-coded RC values were not applied to this run. Physical checks continue;
++no new layout or RTL mutation was made during this diagnosis.
++
++## 2026-10-17 — Completed single-wire trial: physical checks pass, timing fails
++
++At 00:23 IST, inspected the completed run rather than continuing to wait.
++`.local-cmos5l/cmos5l-single-wire-20261016.finished-at` records completion
++at **2026-10-16T23:12:38+05:30**, with exit code **2**. The flow completed
++all 80 stages and wrote `runs/cmos5l-single-wire-20261016/final/`.
++Final metrics report zero routing, Magic DRC and KLayout DRC errors,
++zero antenna net/pin violations, and zero LVS errors/device/net/property
++differences. GDS and extracted timing artifacts are present. The
++manufacturability report passes antenna, LVS and DRC.
++
++This is not signoff: the deferred setup/hold/slew/cap checkers failed.
++Final extracted metrics retain slow setup WNS -1.658124 ns (16 violations),
++fast hold WNS -0.014600 ns (one violation), slew counts FF/SS/TT 0/290/34,
++and cap counts 14/12/13. Tiny Tapeout precheck has not been established.
++Waiting on this completed run cannot improve these measured failures.
++Next work is to preserve the completed routed baseline and develop a
++separate targeted physical timing/electrical repair trial from its actual
++extracted drivers and loads, then repeat all required checks. Keep 6x4,
++20 ns, RTL behavior and all checking constraints unchanged. No commit,
++push, deletion or new layout mutation was performed in this status check.
+diff --git a/scripts/local-harden.sh b/scripts/local-harden.sh
+index b03ca52..c25e3b4 100755
+--- a/scripts/local-harden.sh
++++ b/scripts/local-harden.sh
+@@ -2,38 +2,42 @@
+ set -euo pipefail
+ 
+ repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+-librelane_venv="${LIBRELANE_VENV:-${HOME}/.venv/librelane}"
++tt_python="${TT_PYTHON:-${LIBRELANE_VENV:-}/bin/python}"
++if [[ "$tt_python" == "/bin/python" ]]; then
++  tt_python="python3"
++fi
++tt_dir="${TT_SUPPORT_TOOLS_DIR:-$repo_dir/tt}"
+ pdk_root="${PDK_ROOT:-}"
+ 
+-if [[ ! -x "$librelane_venv/bin/librelane" ]]; then
+-  echo "LibreLane not found at $librelane_venv" >&2
+-  echo "Set LIBRELANE_VENV to the local LibreLane virtualenv." >&2
++# Match Tiny Tapeout's current CMOS5L action: tt-support-tools derives the
++# 6x4 die/template from info.yaml and LibreLane runs in Docker.
++if ! command -v "$tt_python" >/dev/null 2>&1 && [[ ! -x "$tt_python" ]]; then
++  echo "Python for the Tiny Tapeout environment was not found: $tt_python" >&2
++  echo "Activate the guide's venv or set TT_PYTHON=/path/to/venv/bin/python." >&2
++  exit 2
++fi
++if [[ "$tt_python" == */* ]]; then
++  tt_bin_dir="$(cd "$(dirname "$tt_python")" && pwd)"
++else
++  tt_bin_dir="$(dirname "$(command -v "$tt_python")")"
++fi
++export PATH="$tt_bin_dir:$PATH"
++if [[ ! -f "$tt_dir/tt_tool.py" ]]; then
++  echo "tt-support-tools not found at $tt_dir" >&2
++  echo "Clone branch ihp-sg13cmos5l there as described in the local-hardening guide." >&2
+   exit 2
+ fi
+-
+ if [[ -z "$pdk_root" || ! -d "$pdk_root/ihp-sg13cmos5l" ]]; then
+-  echo "IHP SG13C5L PDK not found." >&2
+-  echo "Set PDK_ROOT to the Ciel version directory containing ihp-sg13cmos5l/." >&2
+-  echo "The required path can be obtained with:" >&2
+-  echo "  ciel path --pdk ihp-sg13g2 \"\$(ciel output --pdk ihp-sg13g2)\"" >&2
++  echo "Fresh IHP SG13C5L PDK not found under PDK_ROOT." >&2
++  echo "Run scripts/install-cmos5l-pdk.sh, then export PDK_ROOT." >&2
++  exit 2
++fi
++if ! grep -Fq 'tiles: "6x4"' "$repo_dir/info.yaml"; then
++  echo "Refusing to harden: info.yaml is not configured for the fixed 6x4 allocation." >&2
+   exit 2
+ fi
+-
+-for tool in yosys openroad klayout magic; do
+-  if ! command -v "$tool" >/dev/null 2>&1; then
+-    echo "Required native hardening tool not found: $tool" >&2
+-    exit 2
+-  fi
+-done
+ 
+ cd "$repo_dir"
+-exec "$librelane_venv/bin/librelane" \
+-  --manual-pdk \
+-  --pdk-root "$pdk_root" \
+-  --pdk ihp-sg13cmos5l \
+-  --design-dir "$repo_dir" \
+-  --flow classic \
+-  --run-tag chimaera-local \
+-  --overwrite \
+-  --jobs "${LIBRELANE_JOBS:-12}" \
+-  "$repo_dir/config.local.json"
++export PDK_ROOT="$pdk_root"
++"$tt_python" "$tt_dir/tt_tool.py" --create-user-config --ihp
++exec "$tt_python" "$tt_dir/tt_tool.py" --harden --ihp
+diff --git a/src/config.json b/src/config.json
+index 6396e6c..49bf552 100644
+--- a/src/config.json
++++ b/src/config.json
+@@ -64,19 +64,29 @@
+   "//": "Absolute die size",
+   "FP_SIZING": "absolute",
+ 
+-  "GRT_ALLOW_CONGESTION": 1,
++  "//": "Clear inherited 30% reduction; measured same-checkpoint Metal3 test clears all overflow.",
++  "GRT_ADJUSTMENT": 0.0,
++  "//": "Retain 30% reductions on other layers; use actual Metal3 track capacity (no extra layers).",
++  "GRT_LAYER_ADJUSTMENTS": [0.30, 0.30, 0.0, 0.30, 0.30],
++  "//": "Stop on global-route overflow instead of spending hours in detailed routing.",
++  "GRT_ALLOW_CONGESTION": 0,
+ 
+-  "FP_IO_HLENGTH": 2,
+-  "FP_IO_VLENGTH": 2,
++  "IO_PIN_H_LENGTH": 2,
++  "IO_PIN_V_LENGTH": 2,
+ 
+-  "FP_PDN_VPITCH": 50.0,
+-  "FP_PDN_VWIDTH": 2.1,
++  "PDN_VPITCH": 50.0,
++  "PDN_VWIDTH": 2.1,
+ 
+   "//": "Clock",
+   "RUN_CTS": 1,
+ 
++  "//": "Use all 12 host CPUs for parallel-capable physical-flow stages.",
++  "OPENROAD_THREADS": 12,
++  "STA_THREADS": 12,
++  "KLAYOUT_DRC_THREADS": 12,
++
+   "//": "Don't generate power rings",
+-  "FP_PDN_MULTILAYER": 0,
++  "PDN_MULTILAYER": 0,
+ 
+   "//": "MAGIC_DEF_LABELS may cause issues with LVS",
+   "MAGIC_DEF_LABELS": 0,

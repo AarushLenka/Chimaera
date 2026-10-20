@@ -1,0 +1,9 @@
+# Preserve generated and archived submission bytes, including original spacing.
+submission/evidence/** -text -whitespace
+submission/eco/** -text -whitespace
+submission/gds/** -text
+submission/lef/** -text -whitespace
+submission/nl/** -text
+submission/pnl/** -text
+submission/sdc/** -text
+submission/stub/** -text

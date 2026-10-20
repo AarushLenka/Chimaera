@@ -1,0 +1,60 @@
+{
+  "prepared_at": "2026-10-18T16:34:32.724761+00:00",
+  "parent_trial": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-load-isolation-signal-reroute-20261017",
+  "parent_manifest_sha256": "9dc9de941e82d0d0160d9ed553edf1469a8caab9d7eb52660656239f6156fe15",
+  "baseline_archive_sha256": "61fb92d8ed8414ed848696551ff1b7343156e2bf6fc151fddfd7e8456658063f",
+  "production_config_sha256": "46f5234857a31fdc45f306e8c22bd81f98f0b4cda1003d88e04cf4991428deca",
+  "sources": {
+    "odb": {
+      "path": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-load-isolation-signal-reroute-20261017/01-openroad-globalrouting/tt_um_chimaera.odb",
+      "sha256": "41fcc17bb3a1bef5a095b14e957a4b817993366b973e2adf206ca1e93a5290bc"
+    },
+    "def": {
+      "path": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-load-isolation-signal-reroute-20261017/01-openroad-globalrouting/tt_um_chimaera.def",
+      "sha256": "ed51ffb07a9a607b26982f66f0b4cc4d52364d2a4781c5f1f4ab6bf7fda948fe"
+    },
+    "nl": {
+      "path": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-load-isolation-signal-reroute-20261017/prepared/tt_um_chimaera.nl.v",
+      "sha256": "508e2d1c23729f16ab4abc9fd38d568cd05240ca870dbc8cdfd43f4d5229c70d"
+    },
+    "pnl": {
+      "path": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-load-isolation-signal-reroute-20261017/prepared/tt_um_chimaera.pnl.v",
+      "sha256": "c7ffb22e2ddd92323b2d84b1be2d3ef7f947903dca0adef382959c6d81aa7157"
+    },
+    "sdc": {
+      "path": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-load-isolation-signal-reroute-20261017/prepared/tt_um_chimaera.sdc",
+      "sha256": "82e73e6a0af5e995b41848d0a7a93adc45cbe044c3d65bd6d7ce90929d053b85"
+    },
+    "json_h": {
+      "path": "/home/aarushlenka/GitRepos/Chimaera/runs/wokwi/05-yosys-jsonheader/tt_um_chimaera.h.json",
+      "sha256": "c21eaa399ef84881afe3547bd763c94668bc546d3b29cd5d57c78e3b651c988e"
+    },
+    "vh": {
+      "path": "/home/aarushlenka/GitRepos/Chimaera/runs/wokwi/29-odb-writeverilogheader/tt_um_chimaera.vh",
+      "sha256": "ae26199eec28051424f1bfcb5af641da5cfea22d6c768bf2eecba55ea51f4c00"
+    }
+  },
+  "invariants": {
+    "instances": "9ef79b73cf14edbf155a2e39cfa3baf7840dbda41eba0e9ad19d4f6710ccef47",
+    "topology": "5d5bb5f57f7e82c300ac108bdbe2f1cb34ff7e9b449dbc2670879022f00954e9",
+    "special_routes": "b80f1dd25fc7ea488ecc7eedb20bc53efb09d7650aa397ab74cab98357535a54",
+    "die": [
+      0,
+      0,
+      1289280,
+      710640
+    ]
+  },
+  "protected_clock_routes": 458,
+  "traced_sequential_clock_sinks": 5827,
+  "signal_raw_wires": 0,
+  "prepared_odb_sha256": "41fcc17bb3a1bef5a095b14e957a4b817993366b973e2adf206ca1e93a5290bc",
+  "verification": "PASS: exact source checkpoint copies; original candidate topology, all cell attributes, clock wire encodings and power special routes unchanged",
+  "flow_start": "OpenROAD.DetailedRouting",
+  "flow_skip": [],
+  "reason": "Pre-DRT repair_antennas selected detailed-route mode with only retained clock wires and generated raw wires on 42231 signal nets before DRT. Test original zero-overflow GRT checkpoint without those pre-DRT mutations; official DRT post-route antenna checks/repair remain enabled for three rounds.",
+  "antenna_boundary": "Pre-DRT antenna stage excluded by checkpoint selection; no final antenna checker or repair bypass. All final extraction, all-corner timing/electrical and physical checkers remain required.",
+  "source_config_equality": "Exact JSON equality with single-wire routed baseline actual resolved config; experimental Metal2 reservation remains trial-only",
+  "launcher_pid": 55092,
+  "launched_at": "2026-10-18T22:04:40.238618+05:30"
+}

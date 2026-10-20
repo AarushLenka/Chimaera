@@ -1,0 +1,35 @@
+{
+  "image": "ghcr.io/librelane/librelane@sha256:d109140b8f17fc54f4fca998beb8124f4949404ec52e339eebd2250854a18b5a",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--user",
+    "1000:1000",
+    "--mount",
+    "type=bind,src=/home/aarushlenka/GitRepos/Chimaera,dst=/workspace,readonly",
+    "--mount",
+    "type=bind,src=/tmp/chimaera-grid-probe-1eid_n1n,dst=/probe",
+    "--workdir",
+    "/workspace",
+    "--env",
+    "CHIMAERA_CHECK_ODB=/workspace/runs/cmos5l-residual-sizing-20261019/final/odb/tt_um_chimaera.odb",
+    "--env",
+    "CHIMAERA_CHECK_LIB=/workspace/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib",
+    "--env",
+    "CHIMAERA_CHECK_REPORT_PREFIX=/probe/grid",
+    "ghcr.io/librelane/librelane@sha256:d109140b8f17fc54f4fca998beb8124f4949404ec52e339eebd2250854a18b5a",
+    "openroad",
+    "-no_splash",
+    "-exit",
+    "-metrics",
+    "/probe/grid.metrics.json",
+    "/workspace/scripts/check-eco-grid.tcl"
+  ],
+  "exit_code": 0,
+  "input_sha256": {
+    "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-residual-sizing-20261019/final/odb/tt_um_chimaera.odb": "e06c967255735b3d506523d54af13b8f2c4cecfdab98976d0223029c13cd7d7e",
+    "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib": "3ee222c580ba33acb2131ac2bf224ff8ee9700751835b73aaec72b670bb31d3c",
+    "/home/aarushlenka/GitRepos/Chimaera/scripts/check-eco-grid.tcl": "6bcba550ce8adca65e60a560598093e22252b8b4d61ab4de7eb20c329084b35e"
+  }
+}

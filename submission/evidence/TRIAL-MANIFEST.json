@@ -1,0 +1,873 @@
+{
+  "prepared_at": "2026-10-19T17:30:11.942745+00:00",
+  "source_run": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-load-isolation-grt-to-drt-20261018",
+  "source_odb_sha256": "991c13932da79eab736882cc8f9fcfe3863688d6452cf55442a02b1bbbda6ed0",
+  "archive_sha256": "50b772ce8c4dc923add72bc701cac74a58f662ed316b0d01c663790c881b936f",
+  "production_config_sha256": "46f5234857a31fdc45f306e8c22bd81f98f0b4cda1003d88e04cf4991428deca",
+  "config_sha256": "917c8f9123e8e2306587b159b42a514a870a670b397be3f3595aa524e53ed204",
+  "config_policy": "Exact source resolved JSON; trial-only Metal2 reservation retained",
+  "operations": [
+    {
+      "instance": "fanout4867",
+      "from": "sg13cmos5l_buf_1",
+      "to": "sg13cmos5l_buf_2",
+      "original": [
+        "sg13cmos5l_buf_1",
+        [
+          1204320,
+          313740
+        ],
+        "R180",
+        "PLACED",
+        [
+          [
+            "A",
+            "host_interface.config_spi.frame_data\\[14\\]"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net4867"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_buf_2",
+        [
+          1213920,
+          313740
+        ],
+        "MX",
+        "PLACED",
+        [
+          [
+            "A",
+            "host_interface.config_spi.frame_data\\[14\\]"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net4867"
+          ]
+        ]
+      ],
+      "bbox": [
+        1213920,
+        309960,
+        1216320,
+        313740
+      ],
+      "center_displacement_um": 11.76
+    },
+    {
+      "instance": "fanout4908",
+      "from": "sg13cmos5l_buf_1",
+      "to": "sg13cmos5l_buf_2",
+      "original": [
+        "sg13cmos5l_buf_1",
+        [
+          666720,
+          359100
+        ],
+        "R180",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4918"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net4908"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_buf_2",
+        [
+          664800,
+          359100
+        ],
+        "MX",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4918"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net4908"
+          ]
+        ]
+      ],
+      "bbox": [
+        664800,
+        355320,
+        667200,
+        359100
+      ],
+      "center_displacement_um": 0.24
+    },
+    {
+      "instance": "fanout5005",
+      "from": "sg13cmos5l_buf_1",
+      "to": "sg13cmos5l_buf_2",
+      "original": [
+        "sg13cmos5l_buf_1",
+        [
+          1257600,
+          343980
+        ],
+        "R180",
+        "PLACED",
+        [
+          [
+            "A",
+            "host_interface.config_spi.frame_data\\[2\\]"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net5005"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_buf_2",
+        [
+          1255680,
+          343980
+        ],
+        "MX",
+        "PLACED",
+        [
+          [
+            "A",
+            "host_interface.config_spi.frame_data\\[2\\]"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net5005"
+          ]
+        ]
+      ],
+      "bbox": [
+        1255680,
+        340200,
+        1258080,
+        343980
+      ],
+      "center_displacement_um": 0.24
+    },
+    {
+      "instance": "fanout513",
+      "from": "sg13cmos5l_buf_1",
+      "to": "sg13cmos5l_buf_2",
+      "original": [
+        "sg13cmos5l_buf_1",
+        [
+          1138080,
+          275940
+        ],
+        "MX",
+        "PLACED",
+        [
+          [
+            "A",
+            "host_interface.program_loader.context_read\\[1\\].read_slice\\[0\\].reader.select_row\\[26\\]"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net513"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_buf_2",
+        [
+          1133760,
+          275940
+        ],
+        "MX",
+        "PLACED",
+        [
+          [
+            "A",
+            "host_interface.program_loader.context_read\\[1\\].read_slice\\[0\\].reader.select_row\\[26\\]"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "X",
+            "net513"
+          ]
+        ]
+      ],
+      "bbox": [
+        1133760,
+        272160,
+        1136160,
+        275940
+      ],
+      "center_displacement_um": 4.08
+    },
+    {
+      "instance": "_31203_",
+      "from": "sg13cmos5l_nor2b_1",
+      "to": "sg13cmos5l_nor2b_2",
+      "original": [
+        "sg13cmos5l_nor2b_1",
+        [
+          588960,
+          177660
+        ],
+        "R0",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4841"
+          ],
+          [
+            "B_N",
+            "net4425"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_06642_"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_nor2b_2",
+        [
+          593280,
+          177660
+        ],
+        "R0",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4841"
+          ],
+          [
+            "B_N",
+            "net4425"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_06642_"
+          ]
+        ]
+      ],
+      "bbox": [
+        593280,
+        177660,
+        596640,
+        181440
+      ],
+      "center_displacement_um": 4.8
+    },
+    {
+      "instance": "_42024_",
+      "from": "sg13cmos5l_nor4_1",
+      "to": "sg13cmos5l_nor4_2",
+      "original": [
+        "sg13cmos5l_nor4_1",
+        [
+          81120,
+          177660
+        ],
+        "MX",
+        "PLACED",
+        [
+          [
+            "A",
+            "_15388_"
+          ],
+          [
+            "B",
+            "_15393_"
+          ],
+          [
+            "C",
+            "_15398_"
+          ],
+          [
+            "D",
+            "_15403_"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_15404_"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_nor4_2",
+        [
+          79680,
+          185220
+        ],
+        "MX",
+        "PLACED",
+        [
+          [
+            "A",
+            "_15388_"
+          ],
+          [
+            "B",
+            "_15393_"
+          ],
+          [
+            "C",
+            "_15398_"
+          ],
+          [
+            "D",
+            "_15403_"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_15404_"
+          ]
+        ]
+      ],
+      "bbox": [
+        79680,
+        181440,
+        85440,
+        185220
+      ],
+      "center_displacement_um": 7.56
+    },
+    {
+      "instance": "_50131_",
+      "from": "sg13cmos5l_nand2_1",
+      "to": "sg13cmos5l_nand2_2",
+      "original": [
+        "sg13cmos5l_nand2_1",
+        [
+          853440,
+          328860
+        ],
+        "R0",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4420"
+          ],
+          [
+            "B",
+            "_08638_"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_22175_"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_nand2_2",
+        [
+          853440,
+          328860
+        ],
+        "R0",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4420"
+          ],
+          [
+            "B",
+            "_08638_"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_22175_"
+          ]
+        ]
+      ],
+      "bbox": [
+        853440,
+        328860,
+        856320,
+        332640
+      ],
+      "center_displacement_um": 0.48
+    },
+    {
+      "instance": "_54147_",
+      "from": "sg13cmos5l_nand2_1",
+      "to": "sg13cmos5l_nand2_2",
+      "original": [
+        "sg13cmos5l_nand2_1",
+        [
+          813120,
+          328860
+        ],
+        "R180",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4420"
+          ],
+          [
+            "B",
+            "_23799_"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_24175_"
+          ]
+        ]
+      ],
+      "prepared": [
+        "sg13cmos5l_nand2_2",
+        [
+          806400,
+          313740
+        ],
+        "R0",
+        "PLACED",
+        [
+          [
+            "A",
+            "net4420"
+          ],
+          [
+            "B",
+            "_23799_"
+          ],
+          [
+            "VDD",
+            "VPWR"
+          ],
+          [
+            "VSS",
+            "VGND"
+          ],
+          [
+            "Y",
+            "_24175_"
+          ]
+        ]
+      ],
+      "bbox": [
+        806400,
+        313740,
+        809280,
+        317520
+      ],
+      "center_displacement_um": 15.66
+    }
+  ],
+  "removed_physical_only_instances": {
+    "FILLER_81_2523": [
+      "sg13cmos5l_decap_4",
+      [
+        1213920,
+        313740
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_81_2527": [
+      "sg13cmos5l_fill_1",
+      [
+        1215840,
+        313740
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_93_1383": [
+      "sg13cmos5l_fill_1",
+      [
+        666720,
+        359100
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_89_2614": [
+      "sg13cmos5l_fill_1",
+      [
+        1257600,
+        343980
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_71_2352": [
+      "sg13cmos5l_decap_8",
+      [
+        1131840,
+        275940
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_71_2359": [
+      "sg13cmos5l_fill_2",
+      [
+        1135200,
+        275940
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_46_1230": [
+      "sg13cmos5l_decap_8",
+      [
+        593280,
+        177660
+      ],
+      "R0",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_47_160": [
+      "sg13cmos5l_decap_8",
+      [
+        79680,
+        185220
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_47_167": [
+      "sg13cmos5l_decap_4",
+      [
+        83040,
+        185220
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_47_171": [
+      "sg13cmos5l_fill_2",
+      [
+        84960,
+        185220
+      ],
+      "MX",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_86_1776": [
+      "sg13cmos5l_decap_4",
+      [
+        855360,
+        328860
+      ],
+      "R0",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_82_1678": [
+      "sg13cmos5l_fill_2",
+      [
+        808320,
+        313740
+      ],
+      "R0",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ],
+    "FILLER_82_1674": [
+      "sg13cmos5l_decap_4",
+      [
+        806400,
+        313740
+      ],
+      "R0",
+      "PLACED",
+      [
+        [
+          "VDD",
+          "VPWR"
+        ],
+        [
+          "VSS",
+          "VGND"
+        ]
+      ]
+    ]
+  },
+  "selected_signal_routes": [
+    "_06642_",
+    "_08638_",
+    "_15388_",
+    "_15393_",
+    "_15398_",
+    "_15403_",
+    "_15404_",
+    "_22175_",
+    "_23799_",
+    "_24175_",
+    "host_interface.config_spi.frame_data\\[14\\]",
+    "host_interface.config_spi.frame_data\\[2\\]",
+    "host_interface.program_loader.context_read\\[1\\].read_slice\\[0\\].reader.select_row\\[26\\]",
+    "net4420",
+    "net4425",
+    "net4841",
+    "net4867",
+    "net4908",
+    "net4918",
+    "net5005",
+    "net513"
+  ],
+  "retained_route_hash": "183a0e5b5a842e34be199c1df2d96495e6c300d6eaef0caacfbb8552943084f5",
+  "retained_guides_hash": "97976532b57263d03fc1ba7e483537a633ed0ef3e86f487006f60d438b636cc6",
+  "retained_special_routes_hash": "b80f1dd25fc7ea488ecc7eedb20bc53efb09d7650aa397ab74cab98357535a54",
+  "prepared_odb_sha256": "6322d9d6ff16e7a45c0a9b05a3844c723c79c8012717b736d5a3e1dbd1ac194b",
+  "verification": "PASS: ODB round trip; all unselected instance attributes, connectivity, raw wires, guides and power routes unchanged; target bboxes non-overlapping",
+  "flow_start": "OpenROAD.DetailedRouting",
+  "flow_skip": [],
+  "placement_check": "PASS: official pinned OpenROAD check_placement -verbose",
+  "acceptance": "PENDING fresh routing, antenna, RCX/all-corner STA/electrical, Magic/KLayout DRC, LVS, GDS and Tiny Tapeout precheck; max-fanout audit and hosted reproducibility remain separate obligations",
+  "source_image": "ghcr.io/librelane/librelane@sha256:d109140b8f17fc54f4fca998beb8124f4949404ec52e339eebd2250854a18b5a",
+  "openroad_commit": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+  "screen_boundary": "All three baseline setup/hold slacks reproduced exactly; eight stronger masters clear reported slew/cap on old extracted wires. This is sizing evidence only, not fresh routed signoff.",
+  "launcher_pid": 4126892,
+  "launched_at": "2026-10-19T23:01:52.415930+05:30"
+}

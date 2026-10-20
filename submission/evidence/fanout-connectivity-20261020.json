@@ -1,0 +1,3430 @@
+{
+  "odb_sha256": "e06c967255735b3d506523d54af13b8f2c4cecfdab98976d0223029c13cd7d7e",
+  "report_sha256": "5938604e08c02a9fc8ab6e0da8c6645d19d104ff7e8ec430ab348b3d99e90707",
+  "rows": [
+    {
+      "pin": "clkbuf_leaf_148_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_148_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_1_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_1_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_215_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_215_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_21_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_21_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_22_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_22_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_254_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_254_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_255_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_255_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_257_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_257_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_261_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_261_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_262_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_262_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_270_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_270_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_271_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_271_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_277_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_277_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_31_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_31_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_338_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_338_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_348_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_348_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_385_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_385_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_64_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_64_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_65_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_65_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_71_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_71_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_7_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_7_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_83_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_83_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_84_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_84_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_89_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_89_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 18
+    },
+    {
+      "pin": "clkbuf_leaf_105_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_105_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_111_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_111_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_114_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_114_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_117_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_117_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_131_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_131_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_144_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_144_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_145_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_145_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_146_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_146_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_177_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_177_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_180_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_180_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_181_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_181_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_184_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_184_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_188_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_188_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_18_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_18_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_200_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_200_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_201_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_201_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_203_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_203_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_204_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_204_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_205_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_205_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_206_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_206_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_219_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_219_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_220_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_220_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_23_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_23_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_246_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_246_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_250_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_250_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_251_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_251_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_258_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_258_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_259_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_259_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_265_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_265_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_273_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_273_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_27_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_27_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_287_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_287_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_288_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_288_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_28_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_28_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_294_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_294_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_29_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_29_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_332_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_332_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_337_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_337_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_342_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_342_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_343_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_343_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_347_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_347_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_349_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_349_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_34_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_34_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_355_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_355_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_356_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_356_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_358_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_358_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_359_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_359_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_362_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_362_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_363_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_363_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_364_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_364_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_365_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_365_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_367_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_367_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_368_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_368_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_36_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_36_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_372_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_372_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_373_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_373_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_377_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_377_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_37_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_37_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_386_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_386_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_38_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_38_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_39_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_39_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_43_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_43_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_44_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_44_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_48_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_48_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_4_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_4_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_52_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_52_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_53_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_53_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_5_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_5_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_68_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_68_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_6_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_6_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_70_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_70_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_77_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_77_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_78_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_78_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_85_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_85_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_leaf_91_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_91_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 17
+    },
+    {
+      "pin": "clkbuf_2_0_0_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_2_0_0_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_2_1_0_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_2_1_0_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_2_2_0_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_2_2_0_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_2_3_0_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_2_3_0_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_0_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_0_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_104_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_104_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_109_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_109_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_10_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_10_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_112_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_112_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_118_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_118_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_11_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_11_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_121_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_121_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_122_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_122_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_123_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_123_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_124_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_124_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_12_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_12_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_133_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_133_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_135_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_135_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_136_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_136_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_13_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_13_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_143_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_143_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_147_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_147_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_149_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_149_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_14_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_14_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_150_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_150_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_158_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_158_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_15_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_15_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_161_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_161_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_163_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_163_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_164_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_164_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_165_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_165_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_166_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_166_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_16_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_16_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_17_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_17_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_183_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_183_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_186_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_186_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_189_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_189_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_190_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_190_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_192_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_192_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_193_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_193_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_194_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_194_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_196_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_196_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_197_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_197_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_198_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_198_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_199_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_199_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_202_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_202_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_208_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_208_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_209_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_209_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_212_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_212_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_213_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_213_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_216_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_216_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_222_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_222_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_223_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_223_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_224_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_224_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_226_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_226_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_228_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_228_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_229_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_229_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_230_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_230_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_232_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_232_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_234_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_234_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_235_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_235_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_236_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_236_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_237_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_237_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_239_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_239_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_240_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_240_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_243_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_243_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_244_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_244_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_249_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_249_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_24_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_24_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_25_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_25_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_260_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_260_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_264_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_264_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_266_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_266_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_269_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_269_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_272_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_272_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_275_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_275_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_276_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_276_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_278_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_278_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_279_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_279_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_280_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_280_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_282_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_282_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_284_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_284_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_285_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_285_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_289_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_289_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_290_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_290_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_291_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_291_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_292_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_292_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_297_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_297_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_298_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_298_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_299_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_299_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_2_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_2_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_300_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_300_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_301_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_301_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_302_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_302_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_303_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_303_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_304_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_304_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_305_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_305_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_306_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_306_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_308_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_308_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_30_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_30_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_313_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_313_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_314_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_314_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_315_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_315_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_322_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_322_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_324_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_324_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_325_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_325_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_32_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_32_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_331_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_331_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_339_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_339_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_33_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_33_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_341_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_341_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_344_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_344_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_346_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_346_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_350_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_350_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_351_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_351_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_35_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_35_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_360_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_360_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_366_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_366_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_369_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_369_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_371_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_371_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_375_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_375_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_376_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_376_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_378_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_378_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_379_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_379_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_380_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_380_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_381_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_381_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_382_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_382_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_384_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_384_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_3_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_3_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_40_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_40_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_41_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_41_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_46_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_46_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_47_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_47_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_49_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_49_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_50_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_50_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_51_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_51_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_55_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_55_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_60_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_60_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_63_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_63_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_66_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_66_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_69_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_69_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_76_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_76_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_80_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_80_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_81_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_81_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_82_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_82_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_86_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_86_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_87_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_87_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_90_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_90_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_94_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_94_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_95_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_95_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_9_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_9_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 16
+    },
+    {
+      "pin": "clkbuf_leaf_100_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_100_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_103_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_103_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_107_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_107_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_108_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_108_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_110_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_110_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_127_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_127_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_132_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_132_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_134_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_134_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_137_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_137_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_138_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_138_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_139_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_139_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_140_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_140_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_141_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_141_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_142_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_142_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_152_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_152_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_153_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_153_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_154_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_154_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_155_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_155_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_156_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_156_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_157_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_157_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_162_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_162_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_167_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_167_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_168_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_168_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_169_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_169_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_170_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_170_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_171_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_171_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_176_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_176_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_182_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_182_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_185_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_185_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_191_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_191_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_195_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_195_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_207_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_207_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_20_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_20_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_214_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_214_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_217_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_217_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_221_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_221_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_225_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_225_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_227_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_227_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_231_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_231_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_233_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_233_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_242_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_242_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_247_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_247_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_248_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_248_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_252_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_252_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_253_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_253_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_256_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_256_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_263_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_263_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_267_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_267_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_268_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_268_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_274_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_274_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_281_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_281_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_283_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_283_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_286_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_286_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_293_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_293_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_295_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_295_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_307_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_307_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_309_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_309_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_310_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_310_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_311_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_311_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_316_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_316_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_317_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_317_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_318_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_318_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_319_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_319_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_320_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_320_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_321_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_321_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_323_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_323_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_326_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_326_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_327_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_327_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_329_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_329_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_333_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_333_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_335_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_335_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_336_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_336_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_340_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_340_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_352_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_352_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_353_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_353_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_354_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_354_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_357_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_357_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_374_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_374_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_383_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_383_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_42_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_42_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_54_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_54_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_57_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_57_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_58_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_58_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_59_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_59_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_61_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_61_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_62_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_62_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_73_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_73_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_74_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_74_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_8_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_8_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_92_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_92_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_93_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_93_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_97_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_97_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_98_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_98_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_99_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_99_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 15
+    },
+    {
+      "pin": "clkbuf_leaf_101_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_101_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_102_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_102_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_106_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_106_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_113_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_113_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_119_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_119_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_125_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_125_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_130_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_130_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_151_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_151_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_160_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_160_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_173_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_173_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_174_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_174_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_175_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_175_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_178_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_178_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_179_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_179_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_19_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_19_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_210_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_210_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_211_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_211_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_218_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_218_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_238_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_238_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_26_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_26_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_296_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_296_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_312_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_312_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_328_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_328_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_345_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_345_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_361_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_361_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_370_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_370_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_45_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_45_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_56_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_56_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_67_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_67_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_72_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_72_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_75_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_75_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_79_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_79_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_88_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_88_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_96_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_96_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 14
+    },
+    {
+      "pin": "clkbuf_leaf_120_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_120_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 13
+    },
+    {
+      "pin": "clkbuf_leaf_126_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_126_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 13
+    },
+    {
+      "pin": "clkbuf_leaf_159_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_159_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 13
+    },
+    {
+      "pin": "clkbuf_leaf_187_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_187_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 13
+    },
+    {
+      "pin": "clkbuf_leaf_245_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_245_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 13
+    },
+    {
+      "pin": "clkbuf_leaf_334_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_334_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 13
+    },
+    {
+      "pin": "clkbuf_leaf_116_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_116_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 12
+    },
+    {
+      "pin": "eco_load_20261017_11/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_11_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 12
+    },
+    {
+      "pin": "eco_load_20261017_3/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_3_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 12
+    },
+    {
+      "pin": "eco_load_20261017_39/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_39_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 12
+    },
+    {
+      "pin": "eco_load_20261017_4/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_4_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 12
+    },
+    {
+      "pin": "eco_load_20261017_45/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_45_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 12
+    },
+    {
+      "pin": "eco_load_20261017_5/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_5_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 12
+    },
+    {
+      "pin": "_31096_/Y",
+      "master": "sg13cmos5l_nand2b_1",
+      "net": "_06567_",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 11
+    },
+    {
+      "pin": "clkbuf_leaf_129_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_129_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 11
+    },
+    {
+      "pin": "clkbuf_leaf_172_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_172_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 11
+    },
+    {
+      "pin": "clkbuf_leaf_241_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_241_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 11
+    },
+    {
+      "pin": "clkbuf_leaf_330_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_330_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 11
+    },
+    {
+      "pin": "fanout5001/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net5001",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 11
+    },
+    {
+      "pin": "fanout680/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net680",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 11
+    },
+    {
+      "pin": "clkbuf_leaf_115_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_115_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "clkbuf_leaf_128_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_128_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "clkbuf_leaf_387_clk/X",
+      "master": "sg13cmos5l_buf_8",
+      "net": "clknet_leaf_387_clk",
+      "signal_type": "CLOCK",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "eco_load_20261017_48/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_48_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "eco_load_20261017_49/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_49_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "fanout1772/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net1772",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "fanout1904/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net1904",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "fanout192/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net192",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "fanout2523/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net2523",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "fanout4834/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net4834",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "fanout4920/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net4920",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 10
+    },
+    {
+      "pin": "_31097_/Y",
+      "master": "sg13cmos5l_nand2_1",
+      "net": "_06568_",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "_31435_/Y",
+      "master": "sg13cmos5l_nand2_1",
+      "net": "_06780_",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "_50131_/Y",
+      "master": "sg13cmos5l_nand2_2",
+      "net": "_22175_",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "_59301_/Q",
+      "master": "sg13cmos5l_dfrbpq_1",
+      "net": "cfg_status_word\\[31\\]",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "eco_load_20261017_42/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_42_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "eco_load_20261017_47/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_47_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "eco_load_20261017_9/X",
+      "master": "sg13cmos5l_buf_4",
+      "net": "eco_load_20261017_9_net",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout109/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net109",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout123/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net123",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout1931/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net1931",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout2175/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net2175",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout257/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net257",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout2960/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net2960",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout4433/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net4433",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout4534/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net4534",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout4890/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net4890",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout4896/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net4896",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout615/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net615",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    },
+    {
+      "pin": "fanout779/X",
+      "master": "sg13cmos5l_buf_1",
+      "net": "net779",
+      "signal_type": "SIGNAL",
+      "limit": 8,
+      "fanout": 9
+    }
+  ]
+}

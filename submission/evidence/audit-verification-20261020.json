@@ -1,0 +1,14 @@
+{
+  "without_supplement": {
+    "exit_code": 2,
+    "stdout": "nom_fast_1p32V_m40C: setup/hold slack [11.099393718291335, 0.024948932514980517]; setup/hold/slew/cap counts [0, 0, 0, 0]\nnom_typ_1p20V_25C: setup/hold slack [7.9465360985140885, 0.24131952674743837]; setup/hold/slew/cap counts [0, 0, 0, 0]\nnom_slow_1p08V_125C: setup/hold slack [0.7806164824381031, 0.5979732434023052]; setup/hold/slew/cap counts [0, 0, 0, 0]\nINCOMPLETE: metric design__power_grid_violation__count\nINCOMPLETE: valid metric design__die__bbox\nINCOMPLETE: required physical evidence is missing\n"
+  },
+  "with_bound_probe": {
+    "exit_code": 0,
+    "stdout": "nom_fast_1p32V_m40C: setup/hold slack [11.099393718291335, 0.024948932514980517]; setup/hold/slew/cap counts [0, 0, 0, 0]\nnom_typ_1p20V_25C: setup/hold slack [7.9465360985140885, 0.24131952674743837]; setup/hold/slew/cap counts [0, 0, 0, 0]\nnom_slow_1p08V_125C: setup/hold slack [0.7806164824381031, 0.5979732434023052]; setup/hold/slew/cap counts [0, 0, 0, 0]\nPASS: recorded physical gates; functional proof and source provenance remain separate\n"
+  },
+  "mismatched_odb_probe_rejected": {
+    "exit_code": 1,
+    "stdout": "nom_fast_1p32V_m40C: setup/hold slack [11.099393718291335, 0.024948932514980517]; setup/hold/slew/cap counts [0, 0, 0, 0]\nnom_typ_1p20V_25C: setup/hold slack [7.9465360985140885, 0.24131952674743837]; setup/hold/slew/cap counts [0, 0, 0, 0]\nnom_slow_1p08V_125C: setup/hold slack [0.7806164824381031, 0.5979732434023052]; setup/hold/slew/cap counts [0, 0, 0, 0]\nFAIL: grid probe does not match the final ODB SHA-256\nINCOMPLETE: metric design__power_grid_violation__count\nINCOMPLETE: valid metric design__die__bbox\nFAIL: measured violations or incompatible build constraints\n"
+  }
+}
