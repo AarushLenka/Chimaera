@@ -4,7 +4,9 @@
 *.fst
 *.fst.hier
 runs
+tt
 .physical-checkpoints/
+.local-cmos5l/
 tt_submission
 src/user_config.json
 src/config_merged.json

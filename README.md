@@ -17,7 +17,10 @@ To learn more and get started, visit https://tinytapeout.com.
 3. Edit [docs/info.md](docs/info.md) and add a description of your project.
 4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+The GitHub GDS action packages the locally hardened ECO implementation using
+Tiny Tapeout's custom GDS action. The [submission package](submission/README.md)
+contains the GDS, matching LEF and Verilog, ECO scripts, tool/PDK versions and
+verification reports. Fanout closure and final submission validation remain open.
 
 ## Local verification and hardening
 
@@ -37,10 +40,24 @@ The local LibreLane entry point is:
 bash scripts/local-harden.sh
 ```
 
-It requires the native LibreLane tools and the IHP SG13C5L PDK in `PDK_ROOT`.
-The checked-in `config.local.json` mirrors the project hardening settings while
-leaving the generated `runs/` output untracked. The GitHub GDS workflow runs on
-push and is the authoritative verification gate for the design.
+It follows Tiny Tapeout's CMOS5L local-hardening flow: `tt-support-tools` must
+be checked out at `tt/` on branch `ihp-sg13cmos5l`, the selected Python
+environment must contain LibreLane `3.1.0.dev3`, Docker must be available, and
+`PDK_ROOT` must contain a fresh PDK installed with:
+
+```sh
+export PDK_ROOT=/tmp/chimaera-ttsetup/pdk
+bash scripts/install-cmos5l-pdk.sh
+export TT_PYTHON=/tmp/chimaera-ttsetup/venv/bin/python
+bash scripts/local-harden.sh
+```
+
+The wrapper regenerates `src/user_config.json` from `info.yaml`, which keeps
+the hardening template at the fixed 6x4 / 24-tile allocation. The checked-in
+`src/config.json` enables all-corner timing, slew/capacitance, Magic DRC,
+KLayout DRC, and LVS checks; generated `runs/` output remains untracked. The
+GitHub GDS workflow checks and packages the preserved custom GDS separately;
+running this local RTL flow does not recreate the physical ECO automatically.
 
 ## Enable GitHub actions to build the results page
 

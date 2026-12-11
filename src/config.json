@@ -64,19 +64,29 @@
   "//": "Absolute die size",
   "FP_SIZING": "absolute",
 
-  "GRT_ALLOW_CONGESTION": 1,
+  "//": "Clear inherited 30% reduction; measured same-checkpoint Metal3 test clears all overflow.",
+  "GRT_ADJUSTMENT": 0.0,
+  "//": "Retain 30% reductions on other layers; use actual Metal3 track capacity (no extra layers).",
+  "GRT_LAYER_ADJUSTMENTS": [0.30, 0.30, 0.0, 0.30, 0.30],
+  "//": "Stop on global-route overflow instead of spending hours in detailed routing.",
+  "GRT_ALLOW_CONGESTION": 0,
 
-  "FP_IO_HLENGTH": 2,
-  "FP_IO_VLENGTH": 2,
+  "IO_PIN_H_LENGTH": 2,
+  "IO_PIN_V_LENGTH": 2,
 
-  "FP_PDN_VPITCH": 50.0,
-  "FP_PDN_VWIDTH": 2.1,
+  "PDN_VPITCH": 50.0,
+  "PDN_VWIDTH": 2.1,
 
   "//": "Clock",
   "RUN_CTS": 1,
 
+  "//": "Use all 12 host CPUs for parallel-capable physical-flow stages.",
+  "OPENROAD_THREADS": 12,
+  "STA_THREADS": 12,
+  "KLAYOUT_DRC_THREADS": 12,
+
   "//": "Don't generate power rings",
-  "FP_PDN_MULTILAYER": 0,
+  "PDN_MULTILAYER": 0,
 
   "//": "MAGIC_DEF_LABELS may cause issues with LVS",
   "MAGIC_DEF_LABELS": 0,
