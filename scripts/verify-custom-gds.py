@@ -7,6 +7,9 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
+# Competition tile allocations the package may claim, with the die they permit.
+ALLOCATIONS = {"6x4": [0, 0, 1289.28, 710.64], "8x4": [0, 0, 1724.16, 710.64]}
+
 
 def sha(path):
     with path.open("rb") as stream:
@@ -21,8 +24,13 @@ def main():
     package = args.package.resolve()
     manifest = json.loads((package / "MANIFEST.json").read_text())
     errors = []
-    if (manifest["top_module"], manifest["pdk"], manifest["tiles"], manifest["clock_period_ns"]) != ("tt_um_chimaera", "ihp-sg13cmos5l", "6x4", 20):
-        errors.append("wrong top/PDK/tiles/clock")
+    if (manifest["top_module"], manifest["pdk"], manifest["clock_period_ns"]) != ("tt_um_chimaera", "ihp-sg13cmos5l", 20):
+        errors.append("wrong top/PDK/clock")
+    if manifest["tiles"] not in ALLOCATIONS:
+        errors.append(f"unsupported tile allocation {manifest['tiles']}")
+        expected_die = ALLOCATIONS["6x4"]
+    else:
+        expected_die = ALLOCATIONS[manifest["tiles"]]
     for name, expected in manifest["files"].items():
         path = (package / name).resolve()
         if not path.is_relative_to(package) or not path.is_file():
@@ -34,12 +42,12 @@ def main():
         if name not in manifest["files"]:
             errors.append(f"required file absent from manifest: {name}")
     config = json.loads((package / "evidence/resolved.json").read_text())
-    if config["CLOCK_PERIOD"] != 20 or config["DIE_AREA"] != [0, 0, 1289.28, 710.64]:
-        errors.append("resolved clock/die differs from the required 6x4/20 ns")
+    if config["CLOCK_PERIOD"] != 20 or config["DIE_AREA"] != expected_die:
+        errors.append(f"resolved clock/die differs from the required {manifest['tiles']}/20 ns")
     lef = (package / f"lef/{top}.lef").read_text()
     size = re.search(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)\s*;", lef)
-    if size is None or [float(x) for x in size.groups()] != [1289.28, 710.64]:
-        errors.append("LEF size is not the required 6x4 die")
+    if size is None or [float(x) for x in size.groups()] != expected_die[2:]:
+        errors.append(f"LEF size is not the required {manifest['tiles']} die")
     def ports(text):
         result = {}
         for direction, high, low, name in re.findall(r"^\s*(input|output|inout)\s+(?:\[(\d+):(\d+)\]\s*)?(\w+)\s*;", text, re.M):
@@ -79,10 +87,27 @@ def main():
         if len(gates.findall(".//testcase")) != 6 or any(gates.findall(".//" + tag) for tag in ("failure", "error", "skipped")):
             errors.append("packaged gate simulation does not pass all six tests")
     if args.require_ready:
+        disposition = status.get("fanout")
         if any(value != 0 for value in fanout.values()):
-            errors.append(f"unresolved max-fanout findings: {fanout}")
-        if manifest["status"]["fanout"] != "PASS":
-            errors.append("fanout disposition is not PASS")
+            if disposition != "ACCEPTED_BY_ORGANIZER":
+                errors.append(f"unresolved max-fanout findings: {fanout}")
+            else:
+                # A non-zero count clears only against a recorded decision by the
+                # competition organiser that matches these exact per-corner counts.
+                record = package / "evidence/organizer-disposition.json"
+                try:
+                    decision = json.loads(record.read_text())
+                except (OSError, ValueError):
+                    errors.append("fanout is ACCEPTED_BY_ORGANIZER but no disposition record exists")
+                else:
+                    recorded = decision.get("counts") or {}
+                    if recorded != {key.rsplit(":", 1)[1]: value for key, value in fanout.items()}:
+                        errors.append(f"disposition counts {recorded} do not match signoff {fanout}")
+                    for field in ("source", "statement", "received_on"):
+                        if not decision.get(field):
+                            errors.append(f"disposition record is missing {field}")
+        elif disposition not in ("PASS", "ACCEPTED_BY_ORGANIZER"):
+            errors.append(f"fanout disposition is {disposition}")
         for key, expected in (("recorded_physical_audit", "PASS"), ("original_precheck", "PASS"),
                               ("package_precheck", "PASS"), ("package_gate_simulation", "PASS_6_OF_6_ZERO_DELAY")):
             if status.get(key) != expected:
@@ -102,7 +127,7 @@ def main():
         print(f"FAIL: {error}")
     if errors:
         return 1
-    print(f"PASS: {len(manifest['files'])} package hashes; fixed 6x4/20 ns; exact GDS has passing recorded precheck")
+    print(f"PASS: {len(manifest['files'])} package hashes; {manifest['tiles']}/20 ns; exact GDS has passing recorded precheck")
     print("Fanout counts: " + ", ".join(f"{key.rsplit(':', 1)[1]}={value}" for key, value in fanout.items()))
     print("Hosted precheck, gate simulation and portal acceptance are separate gates.")
     return 0

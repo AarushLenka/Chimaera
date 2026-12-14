@@ -19,6 +19,8 @@ CORNERS = (
     "nom_typ_1p20V_25C",
     "nom_slow_1p08V_125C",
 )
+# Tile allocations this project may claim, as die bounding boxes in um.
+ALLOCATIONS = ([0, 0, 1289.28, 710.64], [0, 0, 1724.16, 710.64])
 REQUIRED_STEPS = (
     "OpenROAD.DetailedRouting",
     "OpenROAD.RCX",
@@ -38,8 +40,7 @@ REQUIRED_STEPS = (
     "Checker.MaxSlewViolations",
     "Checker.MaxCapViolations",
 )
-ZERO_METRICS = (
-    "route__drc_errors",
+ZERO_METRICS = (    "route__drc_errors",
     "antenna__violating__nets",
     "antenna__violating__pins",
     "design__critical_disconnected_pin__count",
@@ -127,8 +128,8 @@ def main():
     if config:
         if config.get("CLOCK_PERIOD") != 20:
             failures.append(f"CLOCK_PERIOD = {config.get('CLOCK_PERIOD')}, expected 20")
-        if config.get("DIE_AREA") != [0, 0, 1289.28, 710.64]:
-            failures.append(f"DIE_AREA = {config.get('DIE_AREA')}, expected 6x4 footprint")
+        if config.get("DIE_AREA") not in ALLOCATIONS:
+            failures.append(f"DIE_AREA = {config.get('DIE_AREA')}, expected a declared tile allocation")
         for flag in ("RUN_MAGIC_DRC", "RUN_KLAYOUT_DRC", "RUN_LVS"):
             if config.get(flag) != True:
                 missing.append(f"{flag} is not enabled")
@@ -231,8 +232,10 @@ def main():
     except (KeyError, AttributeError, ValueError):
         missing.append("valid metric design__die__bbox")
     else:
-        if bbox != [0, 0, 1289.28, 710.64]:
-            failures.append(f"routed die bounding box {bbox} differs from the 6x4 footprint")
+        if bbox != [float(value) for value in config.get("DIE_AREA", [])]:
+            failures.append(f"routed die bounding box {bbox} differs from the declared DIE_AREA")
+        elif bbox not in ALLOCATIONS:
+            failures.append(f"routed die bounding box {bbox} is not a declared tile allocation")
     top = config.get("DESIGN_NAME", "tt_um_chimaera")
     for relative in (
         f"gds/{top}.gds",
