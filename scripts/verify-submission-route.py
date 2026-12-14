@@ -17,7 +17,9 @@ from pathlib import Path
 from typing import Any
 
 
-EXPECTED_DIE = [0, 0, 1289.28, 710.64]
+# Tile allocations this project may claim; the pinned tile table below must agree.
+ALLOCATIONS = {"6x4": [0, 0, 1289.28, 710.64], "8x4": [0, 0, 1724.16, 710.64]}
+EXPECTED_DIE = ALLOCATIONS["6x4"]
 EXPECTED_PDK = "ihp-sg13cmos5l"
 TOP_RE = re.compile(r"^\s*top_module:\s*[\"']?([A-Za-z0-9_]+)")
 TILES_RE = re.compile(r"^\s*tiles:\s*[\"']?([^\"'#\s]+)")
@@ -65,14 +67,16 @@ def main() -> int:
     errors: list[str] = []
 
     top, tiles = info_values(repo / "info.yaml")
-    if tiles != "6x4":
-        errors.append(f"info.yaml tiles={tiles!r}, expected '6x4'")
+    if tiles not in ALLOCATIONS:
+        errors.append(f"info.yaml tiles={tiles!r}, expected one of {sorted(ALLOCATIONS)}")
+    EXPECTED_DIE = ALLOCATIONS.get(tiles, ALLOCATIONS["6x4"])
     config = read_json(repo / "src/config.json")
     if config.get("CLOCK_PERIOD") != 20:
         errors.append(f"src/config.json CLOCK_PERIOD={config.get('CLOCK_PERIOD')!r}")
     tile_table = (repo / "tt/tech/ihp-sg13cmos5l/tile_sizes.yaml").read_text()
-    if "6x4: \"0 0 1289.28 710.64\"" not in tile_table:
-        errors.append("pinned IHP tile table does not contain the required 6x4 die")
+    expected_entry = f'{tiles}: "0 0 {EXPECTED_DIE[2]} {EXPECTED_DIE[3]}"'
+    if expected_entry not in tile_table:
+        errors.append(f"pinned IHP tile table does not contain {expected_entry}")
 
     workflow = (repo / ".github/workflows/gds.yaml").read_text()
     if "TinyTapeout/tt-gds-action/custom_gds@" in workflow:
