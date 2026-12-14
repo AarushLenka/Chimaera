@@ -1,7 +1,7 @@
 {
-  "started_at": "2026-10-20T00:38:10.219939+05:30",
-  "gds": "/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-residual-sizing-20261019/final/gds/tt_um_chimaera.gds",
-  "gds_sha256": "ff87a5a21c3f39eaf80cefd0463491b97e6564252a05253065220aa94b8e998c",
+  "started_at": "2026-12-14T11:00:17.461208+05:30",
+  "gds": "/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/g4-eco4/final/gds/tt_um_chimaera.gds",
+  "gds_sha256": "d74d16310e5186ffd51c2233455402e23f747d718c12070252f668909a5e5642",
   "support_tools_commit": "d66cf179e7bc4d296362ab7e2e3b344dc3c4f665",
   "python": "3.11.15 (main, Jul  2 2026, 00:00:00) [GCC 15.2.1 20260123 (Red Hat 15.2.1-7)]",
   "packages": {
@@ -31,6 +31,6 @@
     "precheck/tech-files/update.sh": "8adf20a3643e15b1d4a0420073440a01ae6f9dd32defc1d8dade48b1dc22195d",
     "precheck/tech-files/zeroarea.rb.drc": "d36b0ac0d2c85901453d8308a0e04650ccaaeec0aac069b85430249742302b10"
   },
-  "finished_at": "2026-10-20T01:18:28.796529+05:30",
+  "finished_at": "2026-12-14T13:24:58.581607+05:30",
   "exit_code": 0
 }

@@ -1,6 +1,6 @@
 {
-  "finished_at": "2026-10-20T01:18:28.835151+05:30",
   "flow_exit_code": 0,
   "precheck_exit_code": 0,
-  "precheck_ran": true
+  "precheck_ran": true,
+  "gate_simulation_exit_code": 0
 }

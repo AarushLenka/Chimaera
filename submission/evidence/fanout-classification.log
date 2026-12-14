@@ -1,0 +1,50 @@
+FANOUT row pin=fanout17517/X    master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=14
+FANOUT row pin=_50378_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=12
+FANOUT row pin=fanout4856/X     master=sg13cmos5l_buf_2     type=SIGNAL  limit=8 fanout=12
+FANOUT row pin=fanout4862/X     master=sg13cmos5l_buf_2     type=SIGNAL  limit=8 fanout=12
+FANOUT row pin=fanout4869/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=11
+FANOUT row pin=_54147_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=10
+FANOUT row pin=fanout1035/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=10
+FANOUT row pin=fanout1470/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=10
+FANOUT row pin=fanout17520/X    master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=10
+FANOUT row pin=_30844_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_31435_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_32177_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_33729_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_49885_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_50885_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_51146_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_51655_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_52901_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=_53147_/Y        master=sg13cmos5l_nand2_2   type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout1172/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout124/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout1381/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout158/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout1608/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout1662/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout17523/X    master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout200/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout213/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout369/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout4713/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout4735/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout4744/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout4753/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout4794/X     master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout4816/X     master=sg13cmos5l_buf_2     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout522/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout733/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout752/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout772/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout782/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout918/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT row pin=fanout978/X      master=sg13cmos5l_buf_1     type=SIGNAL  limit=8 fanout=9
+FANOUT_TOTAL 42
+FANOUT_TYPE CLOCK 0
+FANOUT_TYPE SIGNAL 42
+FANOUT_TYPE POWER 0
+FANOUT_TYPE GROUND 0
+FANOUT_TYPE OTHER 0
+FANOUT_OVER_SDC10 5
+FANOUT_CLASSIFY_DONE

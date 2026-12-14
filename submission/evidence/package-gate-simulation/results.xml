@@ -1,11 +1,11 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
-    <property name="random_seed" value="1792508753" />
-    <testcase name="uart_receive_and_echo_has_exact_bit_timing" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/custom-gds-validation-20261020/test/test.py" lineno="156" time="3.926028251647949" sim_time_ns="6340.0" ratio_time="1614.863570413378" />
-    <testcase name="uart_false_start_is_rejected" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/custom-gds-validation-20261020/test/test.py" lineno="173" time="0.7056772708892822" sim_time_ns="1240.0" ratio_time="1757.1771844619193" />
-    <testcase name="i2c_target_acknowledges_address_and_data" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/custom-gds-validation-20261020/test/test.py" lineno="189" time="2.0009729862213135" sim_time_ns="3740.0" ratio_time="1869.0907002511353" />
-    <testcase name="i2c_wrong_address_is_nacked_and_never_drives_high" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/custom-gds-validation-20261020/test/test.py" lineno="206" time="1.0318338871002197" sim_time_ns="1880.0" ratio_time="1821.9986991156065" />
-    <testcase name="spi_target_shifts_response_and_captures_command" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/custom-gds-validation-20261020/test/test.py" lineno="221" time="0.919597864151001" sim_time_ns="1660.0" ratio_time="1805.1368589601493" />
-    <testcase name="spi_chip_select_abort_releases_miso" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/custom-gds-validation-20261020/test/test.py" lineno="236" time="0.26926422119140625" sim_time_ns="500.0" ratio_time="1856.9121355509592" />
+    <property name="random_seed" value="1797225161" />
+    <testcase name="uart_receive_and_echo_has_exact_bit_timing" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-eco4/test/test.py" lineno="156" time="5.0230748653411865" sim_time_ns="6340.0" ratio_time="1262.1750959249068" />
+    <testcase name="uart_false_start_is_rejected" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-eco4/test/test.py" lineno="173" time="0.8202862739562988" sim_time_ns="1240.0" ratio_time="1511.66737682857" />
+    <testcase name="i2c_target_acknowledges_address_and_data" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-eco4/test/test.py" lineno="189" time="2.5231447219848633" sim_time_ns="3740.0" ratio_time="1482.2772421305594" />
+    <testcase name="i2c_wrong_address_is_nacked_and_never_drives_high" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-eco4/test/test.py" lineno="206" time="1.295602560043335" sim_time_ns="1880.0" ratio_time="1451.0622763335064" />
+    <testcase name="spi_target_shifts_response_and_captures_command" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-eco4/test/test.py" lineno="221" time="1.1834022998809814" sim_time_ns="1660.0" ratio_time="1402.7351477743043" />
+    <testcase name="spi_chip_select_abort_releases_miso" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-eco4/test/test.py" lineno="236" time="0.3571767807006836" sim_time_ns="500.0" ratio_time="1399.8670322833868" />
   </testsuite>
 </testsuites>

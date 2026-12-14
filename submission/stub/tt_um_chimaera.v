@@ -1,4 +1,4 @@
-// Physical interface only. Functional verification uses the matching nl netlist.
+// Physical interface. Functional verification uses the matching nl netlist.
 (* blackbox *)
 module tt_um_chimaera (clk,
     ena,

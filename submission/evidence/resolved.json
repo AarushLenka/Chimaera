@@ -4,9 +4,9 @@
     "VDD_PIN": "VPWR",
     "GND_PIN": "VGND",
     "TECH_LEFS": {
-        "nom_*": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef",
-        "min_*": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef",
-        "max_*": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef"
+        "nom_*": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef",
+        "min_*": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef",
+        "max_*": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef"
     },
     "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
     "DEFAULT_MAX_TRAN": null,
@@ -37,36 +37,36 @@
     ],
     "CELL_LIBS": {
         "nom_typ_1p20V_25C": [
-            "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib",
-            "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_typ_1p2V_3p3V_25C.lib"
+            "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib",
+            "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_typ_1p2V_3p3V_25C.lib"
         ],
         "nom_fast_1p32V_m40C": [
-            "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib",
-            "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_fast_1p32V_3p6V_m40C.lib"
+            "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib",
+            "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_fast_1p32V_3p6V_m40C.lib"
         ],
         "nom_slow_1p08V_125C": [
-            "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib",
-            "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_slow_1p08V_3p0V_125C.lib"
+            "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib",
+            "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_slow_1p08V_3p0V_125C.lib"
         ]
     },
     "CELL_LEFS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef"
     ],
     "CELL_GDS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/gds/sg13cmos5l_stdcell.gds"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/gds/sg13cmos5l_stdcell.gds"
     ],
     "CELL_VERILOG_MODELS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v"
     ],
     "CELL_BB_VERILOG_MODELS": null,
     "CELL_SPICE_MODELS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/spice/sg13cmos5l_stdcell.spice"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/spice/sg13cmos5l_stdcell.spice"
     ],
     "CELL_CDLS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/cdl/sg13cmos5l_stdcell.cdl"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/cdl/sg13cmos5l_stdcell.cdl"
     ],
-    "SYNTH_EXCLUDED_CELL_FILE": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/synth_exclude.cells",
-    "PNR_EXCLUDED_CELL_FILE": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/pnr_exclude.cells",
+    "SYNTH_EXCLUDED_CELL_FILE": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/synth_exclude.cells",
+    "PNR_EXCLUDED_CELL_FILE": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/pnr_exclude.cells",
     "OUTPUT_CAP_LOAD": 6,
     "MAX_FANOUT_CONSTRAINT": 10,
     "MAX_TRANSITION_CONSTRAINT": null,
@@ -88,8 +88,8 @@
     "DIODE_CELL": "sg13cmos5l_antennanp",
     "WELLTAP_CELL": null,
     "ENDCAP_CELL": null,
-    "DESIGN_DIR": "/home/aarushlenka/GitRepos/Chimaera/src",
-    "PDK_ROOT": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk",
+    "DESIGN_DIR": "/work/scoping/8x4",
+    "PDK_ROOT": "/work/.local-cmos5l/pdk",
     "DESIGN_NAME": "tt_um_chimaera",
     "PDK": "ihp-sg13cmos5l",
     "CLOCK_PERIOD": 20,
@@ -100,7 +100,7 @@
     "DIE_AREA": [
         0,
         0,
-        1289.28,
+        1724.16,
         710.64
     ],
     "EXTRA_EXCLUDED_CELLS": null,
@@ -114,19 +114,19 @@
     "FALLBACK_SDC": "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/scripts/base.sdc",
     "PAD_LIBS": {},
     "PAD_LEFS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lef/sg13cmos5l_io.lef"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lef/sg13cmos5l_io.lef"
     ],
     "PAD_GDS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/gds/sg13cmos5l_io.gds"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/gds/sg13cmos5l_io.gds"
     ],
     "PAD_VERILOG_MODELS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v"
     ],
     "PAD_SPICE_MODELS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/spice/sg13cmos5l_io.spi"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/spice/sg13cmos5l_io.spi"
     ],
     "PAD_CDLS": [
-        "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/cdl/sg13cmos5l_io.cdl"
+        "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/cdl/sg13cmos5l_io.cdl"
     ],
     "PAD_CORNER": [
         "sg13cmos5l_Corner"
@@ -179,20 +179,20 @@
     "RUN_EQY": false,
     "RUN_LINTER": true,
     "VERILOG_FILES": [
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_input_frontend.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_uart_program.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_i2c_program.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_spi_program.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_port_b_program.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_execution_engine.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_reaction_cell.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_config_spi.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_program_loader.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_host_interface.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_generic_execution_engine.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_contract_monitor.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/chimaera_program_runtime.v",
-        "/home/aarushlenka/GitRepos/Chimaera/src/project.v"
+        "/work/src/chimaera_input_frontend.v",
+        "/work/src/chimaera_uart_program.v",
+        "/work/src/chimaera_i2c_program.v",
+        "/work/src/chimaera_spi_program.v",
+        "/work/src/chimaera_port_b_program.v",
+        "/work/src/chimaera_execution_engine.v",
+        "/work/src/chimaera_reaction_cell.v",
+        "/work/src/chimaera_config_spi.v",
+        "/work/src/chimaera_program_loader.v",
+        "/work/src/chimaera_host_interface.v",
+        "/work/src/chimaera_generic_execution_engine.v",
+        "/work/src/chimaera_contract_monitor.v",
+        "/work/src/chimaera_program_runtime.v",
+        "/work/src/project.v"
     ],
     "VERILOG_INCLUDE_DIRS": null,
     "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
@@ -214,8 +214,8 @@
     "ERROR_ON_LINTER_TIMING_CONSTRUCTS": true,
     "ERROR_ON_LINTER_ERRORS": true,
     "ERROR_ON_LINTER_WARNINGS": false,
-    "SYNTH_LATCH_MAP": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/latch_map.v",
-    "SYNTH_TRISTATE_MAP": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/tribuff_map.v",
+    "SYNTH_LATCH_MAP": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/latch_map.v",
+    "SYNTH_TRISTATE_MAP": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/tribuff_map.v",
     "SYNTH_CSA_MAP": null,
     "SYNTH_RCA_MAP": null,
     "SYNTH_FA_MAP": null,
@@ -274,13 +274,13 @@
     "PDN_ENABLE_GLOBAL_CONNECTIONS": true,
     "STA_EXTRA_CORNER_TCL_FILE": null,
     "DEDUPLICATE_CORNERS": false,
-    "OPENROAD_THREADS": 12,
+    "OPENROAD_THREADS": 10,
     "STA_MACRO_PRIORITIZE_NL": true,
     "STA_MAX_VIOLATOR_COUNT": null,
     "EXTRA_SPEFS": null,
-    "STA_THREADS": 12,
+    "STA_THREADS": 10,
     "FP_FLIP_SITES": null,
-    "FP_TRACKS_INFO": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/tracks.info",
+    "FP_TRACKS_INFO": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/tracks.info",
     "FP_SIZING": "absolute",
     "FP_ASPECT_RATIO": 1,
     "FP_CORE_UTIL": 50,
@@ -338,7 +338,7 @@
     "GRT_MACRO_EXTENSION": 0,
     "GRT_LAYER_ADJUSTMENTS": [
         0.3,
-        0.4,
+        0.3,
         0,
         0.3,
         0.3
@@ -350,7 +350,7 @@
     "RSZ_DONT_TOUCH_RX": "$^",
     "RSZ_DONT_TOUCH_LIST": null,
     "RSZ_CORNERS": null,
-    "PL_TARGET_DENSITY_PCT": 70,
+    "PL_TARGET_DENSITY_PCT": 60,
     "PL_SKIP_INITIAL_PLACEMENT": false,
     "PL_WIRE_LENGTH_COEF": 0.25,
     "PL_MIN_PHI_COEFFICIENT": null,
@@ -361,7 +361,7 @@
     "PL_GENERATE_GIF_PAUSE": 100000,
     "IO_PIN_PLACEMENT_MODE": "matching",
     "IO_PIN_ORDER_CFG": null,
-    "FP_DEF_TEMPLATE": "/home/aarushlenka/GitRepos/Chimaera/tt/tech/ihp-sg13cmos5l/def/tt_block_6x4_pgvdd.def",
+    "FP_DEF_TEMPLATE": "/work/tt/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def",
     "IO_PIN_H_LAYER": "Metal3",
     "IO_PIN_V_LAYER": "Metal2",
     "IO_PIN_V_EXTENSION": 0,
@@ -402,7 +402,7 @@
     "CTS_DELAY_BUFFER_DERATE_PCT": null,
     "CTS_OBSTRUCTION_AWARE": null,
     "CTS_SINK_CLUSTERING_ENABLE": true,
-    "CTS_SINK_CLUSTERING_SIZE": null,
+    "CTS_SINK_CLUSTERING_SIZE": 8,
     "CTS_SINK_CLUSTERING_MAX_DIAMETER": null,
     "CTS_MACRO_CLUSTERING_SIZE": null,
     "CTS_MACRO_CLUSTERING_MAX_DIAMETER": null,
@@ -454,12 +454,12 @@
     "GRT_RESIZER_HOLD_MAX_UTIL_PCT": null,
     "GRT_RESIZER_FIX_HOLD_FIRST": false,
     "DRT_OPT_ITERS": 64,
-    "DRT_SAVE_SNAPSHOTS": true,
+    "DRT_SAVE_SNAPSHOTS": false,
     "DRT_ANTENNA_REPAIR_ITERS": 3,
     "DRT_ANTENNA_REPAIR_MARGIN": 10,
     "DRT_ANTENNA_REPAIR_JUMPER_ONLY": false,
     "DRT_ANTENNA_REPAIR_DIODE_ONLY": false,
-    "DRT_SAVE_DRC_REPORT_ITERS": 1,
+    "DRT_SAVE_DRC_REPORT_ITERS": null,
     "NON_DEFAULT_RULES": null,
     "DRT_ASSIGN_NDR": null,
     "DRT_DISABLE_AUTO_TAPER": null,
@@ -471,7 +471,7 @@
     "RCX_MERGE_VIA_WIRE_RES": true,
     "RCX_SDC_FILE": null,
     "RCX_RULESETS": {
-        "nom_*": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/IHP_rcx_patterns.rules"
+        "nom_*": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/librelane/IHP_rcx_patterns.rules"
     },
     "VSRC_LOC_FILES": null,
     "MAGIC_DEF_LABELS": false,
@@ -479,18 +479,18 @@
     "MAGIC_GDS_MERGE": true,
     "MAGIC_DEF_NO_BLOCKAGES": true,
     "MAGIC_INCLUDE_GDS_POINTERS": false,
-    "MAGICRC": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.magicrc",
-    "MAGIC_TECH": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.tech",
-    "MAGIC_PDK_SETUP": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.tcl",
+    "MAGICRC": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.magicrc",
+    "MAGIC_TECH": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.tech",
+    "MAGIC_PDK_SETUP": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.tcl",
     "CELL_MAGS": [],
     "CELL_MAGLEFS": [],
     "MAGIC_CAPTURE_ERRORS": true,
     "MAGIC_ZEROIZE_ORIGIN": false,
     "MAGIC_DISABLE_CIF_INFO": true,
     "MAGIC_MACRO_STD_CELL_SOURCE": "macro",
-    "KLAYOUT_TECH": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyt",
-    "KLAYOUT_PROPERTIES": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyp",
-    "KLAYOUT_DEF_LAYER_MAP": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.map",
+    "KLAYOUT_TECH": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyt",
+    "KLAYOUT_PROPERTIES": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyp",
+    "KLAYOUT_DEF_LAYER_MAP": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.map",
     "KLAYOUT_CONFLICT_RESOLUTION": "RenameCell",
     "KLAYOUT_RENDER_GRID_VISBLE": false,
     "KLAYOUT_RENDER_SHOW_RULER": false,
@@ -508,12 +508,12 @@
     "MAGIC_DRC_USE_GDS": true,
     "MAGIC_GDS_FLATGLOB": null,
     "MAGIC_DRC_MAGLEFS": null,
-    "KLAYOUT_DRC_RUNSET": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/ihp-sg13cmos5l.drc",
+    "KLAYOUT_DRC_RUNSET": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/ihp-sg13cmos5l.drc",
     "KLAYOUT_DRC_OPTIONS": {
         "no_recommended": 1,
         "run_mode": "deep"
     },
-    "KLAYOUT_DRC_THREADS": 12,
+    "KLAYOUT_DRC_THREADS": 10,
     "ERROR_ON_MAGIC_DRC": true,
     "ERROR_ON_KLAYOUT_DRC": true,
     "MAGIC_EXT_USE_GDS": false,
@@ -523,7 +523,7 @@
     "MAGIC_EXT_ABSTRACT": false,
     "MAGIC_FEEDBACK_CONVERSION_THRESHOLD": 10000,
     "ERROR_ON_ILLEGAL_OVERLAPS": true,
-    "NETGEN_SETUP": "/home/aarushlenka/GitRepos/Chimaera/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/netgen/ihp-sg13cmos5l_setup.tcl",
+    "NETGEN_SETUP": "/work/.local-cmos5l/pdk/ihp-sg13cmos5l/libs.tech/netgen/ihp-sg13cmos5l_setup.tcl",
     "LVS_INCLUDE_MARCO_NETLISTS": false,
     "LVS_FLATTEN_CELLS": null,
     "LVS_IGNORE_CELLS": null,

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <report-database>
- <description>pin_label_purposes_overlapping_drawing.rb.drc, input=/home/aarushlenka/GitRepos/Chimaera/runs/cmos5l-residual-sizing-20261019/final/gds/tt_um_chimaera.gds, topcell=</description>
+ <description>pin_label_purposes_overlapping_drawing.rb.drc, input=/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/g4-eco4/final/gds/tt_um_chimaera.gds, topcell=</description>
  <original-file/>
  <generator>drc: script='tech-files/pin_label_purposes_overlapping_drawing.rb.drc'</generator>
  <top-cell>tt_um_chimaera</top-cell>

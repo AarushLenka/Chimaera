@@ -1,8 +1,0 @@
-{
-  "gds_sha256": "ff87a5a21c3f39eaf80cefd0463491b97e6564252a05253065220aa94b8e998c",
-  "started_at": "2026-10-20T20:30:48.065879+05:30",
-  "stage": "COMPLETED",
-  "gate_simulation_exit_code": 2,
-  "precheck_exit_code": 0,
-  "finished_at": "2026-10-20T21:17:03.869781+05:30"
-}

@@ -7,9 +7,10 @@ project:
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     50000000 # Phase 4 target: 50 MHz
 
-  # The competition allocation is 24 tiles. Current IHP support tools express
-  # that rectangular allocation as 6 columns by 4 rows.
-  tiles: "6x4"
+  # The competition allocates 24 tiles (6 columns by 4 rows). Jane Street
+  # confirmed in writing on 2026-12-14 that 32 tiles may be submitted, and that
+  # Tiny Tapeout confirmed 8x4 as the maximum allocation for this shuttle.
+  tiles: "8x4"
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
   top_module:  "tt_um_chimaera"
