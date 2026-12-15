@@ -3,9 +3,9 @@
   "source": "Jane Street ASIC Competition team, reply to the project author",
   "received_on": "2026-12-14",
   "counts": {
-    "nom_fast_1p32V_m40C": 42,
-    "nom_slow_1p08V_125C": 42,
-    "nom_typ_1p20V_25C": 42
+    "nom_fast_1p32V_m40C": 17,
+    "nom_slow_1p08V_125C": 17,
+    "nom_typ_1p20V_25C": 17
   },
   "tiles": "8x4",
   "statement": "Tiny Tapeout confirmed 8x4 as the maximum tile size for the March 2027 CMOS5L shuttle. Tiny Tapeout precheck does not enforce a max-fanout limit, and max-fanout warnings against the Liberty default of 8 do not block acceptance when slew, capacitance, setup, hold, DRC and LVS are clean.",

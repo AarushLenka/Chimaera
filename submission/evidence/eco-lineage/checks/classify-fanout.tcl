@@ -1,10 +1,13 @@
-# Classify the surviving max-fanout rows of the g4-eco4 signoff.
+# Classify the surviving max-fanout rows of a signoff run (default g6-fanout-split2;
+# set FANOUT_RUN to choose another run).
 # Read-only: opens the final ODB, reads the slow-corner checks.rpt fanout table,
 # and prints one line per row with its master, driver net, ODB signal type and
 # sink count. No timing analysis, no repair, no writes.
 
-set odb  /work/scoping/8x4/runs/g4-eco4/final/odb/tt_um_chimaera.odb
-set rpt  /work/scoping/8x4/runs/g4-eco4/18-openroad-stapostpnr/nom_slow_1p08V_125C/checks.rpt
+set run  g6-fanout-split2
+if {[info exists ::env(FANOUT_RUN)]} { set run $::env(FANOUT_RUN) }
+set odb  /work/scoping/8x4/runs/$run/final/odb/tt_um_chimaera.odb
+set rpt  /work/scoping/8x4/runs/$run/18-openroad-stapostpnr/nom_slow_1p08V_125C/checks.rpt
 
 read_db $odb
 set block [ord::get_db_block]

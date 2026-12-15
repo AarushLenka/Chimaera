@@ -14,17 +14,19 @@ quoted in `evidence/organizer-disposition.json`.
 
 | Corner | Setup (ns) | Hold (ns) |
 |---|---:|---:|
-| nom_fast_1p32V_m40C | +11.160 | +0.092 |
-| nom_typ_1p20V_25C | +7.803 | +0.289 |
-| nom_slow_1p08V_125C | +0.446 | +0.621 |
+| nom_fast_1p32V_m40C | +11.153 | +0.110 |
+| nom_typ_1p20V_25C | +7.751 | +0.298 |
+| nom_slow_1p08V_125C | +0.375 | +0.621 |
 
 Zero setup, hold, max-slew and max-capacitance violations at every corner. Zero
 routing DRC, zero Magic DRC, zero KLayout DRC, zero illegal overlaps, zero LVS
-errors, zero antenna violations. Utilisation 0.621.
+errors, zero antenna violations. Utilisation 0.622.
 
-**Max fanout: 42 rows at every corner**, all signal nets (fanout 9-14) counted
+**Max fanout: 17 rows at every corner**, all signal nets, counted
 at the Liberty default limit of 8; the signoff SDC value is 10. These are
 recorded, not waived. `evidence/fanout-classification.log` is the exact list.
+Setup margin at the slow corner is 71 ps lower than the g4-eco4 build; the drop
+was accepted on 2026-12-15 and all slacks stay positive.
 
 ## Files
 
