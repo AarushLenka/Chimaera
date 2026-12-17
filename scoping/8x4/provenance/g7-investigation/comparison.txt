@@ -1,0 +1,37 @@
+27/27 splits retained, both branches at or below 8. All three signoff tables agree.
+pin net master g5 eco6 grt antenna rsz drt0 drt1 drt2 final new_diode_pins
+fanout2220/X net2220 sg13cmos5l_buf_1 8 8 8 8 8 8 12 12 12 ANTENNA_571/A ANTENNA_572/A ANTENNA_573/A ANTENNA_574/A
+fanout4827/X net4827 sg13cmos5l_buf_2 8 8 8 8 8 8 12 12 12 ANTENNA_580/A ANTENNA_581/A ANTENNA_582/A ANTENNA_583/A
+_32684_/Y _07399_ sg13cmos5l_nand2_2 8 8 8 10 10 10 10 10 10 ANTENNA_518/A ANTENNA_519/A
+_31931_/Y _07024_ sg13cmos5l_nand2_2 8 8 8 9 9 9 9 9 9 ANTENNA_516/A
+_50885_/Y _22551_ sg13cmos5l_nand2_2 7 7 7 8 8 8 9 9 9 ANTENNA_521/A ANTENNA_542/A
+_52655_/Y _23439_ sg13cmos5l_nand2_2 8 8 8 8 8 8 9 9 9 ANTENNA_545/A
+_53394_/Y _23800_ sg13cmos5l_nand2_2 8 8 8 8 8 8 9 9 9 ANTENNA_547/A
+fanout1054/X net1054 sg13cmos5l_buf_1 8 8 8 9 9 9 9 9 9 ANTENNA_530/A
+fanout1386/X net1386 sg13cmos5l_buf_1 8 8 8 8 8 8 9 9 9 ANTENNA_565/A
+fanout1644/X net1644 sg13cmos5l_buf_1 8 8 8 8 8 8 9 9 9 ANTENNA_566/A
+fanout17517/X net17516 sg13cmos5l_buf_1 8 8 8 9 9 9 9 9 9 ANTENNA_534/A
+fanout17521/X net17520 sg13cmos5l_buf_1 8 8 8 9 9 9 9 9 9 ANTENNA_535/A
+fanout250/X net250 sg13cmos5l_buf_1 8 8 8 8 8 8 9 9 9 ANTENNA_557/A
+fanout270/X net270 sg13cmos5l_buf_1 8 8 8 8 8 8 9 9 9 ANTENNA_558/A
+fanout4114/X net4114 sg13cmos5l_buf_1 8 8 8 8 8 8 9 9 9 ANTENNA_577/A
+fanout4821/X net4821 sg13cmos5l_buf_1 8 8 8 8 8 8 9 9 9 ANTENNA_579/A
+fanout888/X net888 sg13cmos5l_buf_1 8 8 8 8 8 8 9 9 9 ANTENNA_562/A
+eco6 added 0 over8 0
+grt added 0 over8 0
+antenna added 7 over8 5
+rsz added 0 over8 5
+drt0 added 0 over8 5
+drt1 added 18 over8 17
+drt2 added 0 over8 17
+final added 0 over8 17
+over10 fanout2220/X fanout4827/X
+c9ef45672002d52361db451e83a4d568415083a7186ceea2ece6f60fe3c47e97 g5-fanout-split/final/odb/tt_um_chimaera.odb
+0bae5a51d785312fc5390620c682e975f9a4fa9ef446bc7d79fa56d124ef97a4 eco-pre-route6/tt_um_chimaera.eco.odb
+cf706149366961a804a2d92f050d89d62c13bea386df9c2b778c1d10e5c425db g6-fanout-split2/01-openroad-globalrouting/tt_um_chimaera.odb
+b28aae987a1dd5def3031630746dfba349baee5a876b2f32ed75cc6de13c653f g6-fanout-split2/04-openroad-repairantennas/1-openroad-diodeinsertion/tt_um_chimaera.odb
+d195b081aca63ca2a0b19bf59bda7a660de2938ddcd0101733785f8d90987ba8 g6-fanout-split2/05-openroad-resizertimingpostgrt/tt_um_chimaera.odb
+2970847b6da63979505fd8e6aaaaf871e705ce5ad06efd7011e19b5381efd3bc g6-fanout-split2/07-openroad-detailedrouting/drt-run-0/tt_um_chimaera.odb
+33ee63100d116c040a32333e90a88a2135b91be7d31da855ae1ca901caaf5951 g6-fanout-split2/07-openroad-detailedrouting/drt-run-1/tt_um_chimaera.odb
+456bb50b78be77bde1dd70dbf625cd6172119c6dbe1f91f5987f078170aef110 g6-fanout-split2/07-openroad-detailedrouting/drt-run-2/tt_um_chimaera.odb
+29b5de798a71e4c6bab3b39bcc941208d43adeba880e00cc2f10ca02dbbe06d3 g6-fanout-split2/final/odb/tt_um_chimaera.odb

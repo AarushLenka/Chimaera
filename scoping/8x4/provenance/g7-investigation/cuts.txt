@@ -1,0 +1,34 @@
+  fanout2220/X {net2220 12 186890 360990 {fanout2218/A ANTENNA_571/A ANTENNA_573/A fanout2219/A ANTENNA_572/A ANTENNA_574/A}}
+  # 7 + 6 loads, parent/child wire proxies 256/220 um
+  fanout4827/X {net4827 12 1281300 350043 {_31124_/A _31176_/A _31278_/A _48929_/A1 ANTENNA_581/A ANTENNA_583/A}}
+  # 7 + 6 loads, parent/child wire proxies 982/862 um
+  _32684_/Y {_07399_ 10 919200 272632 {_32685_/B _32692_/B _32791_/B _32888_/B}}
+  # 7 + 4 loads, parent/child wire proxies 603/542 um
+  _31931_/Y {_07024_ 9 915312 267813 {_31932_/B _31965_/B _31998_/B _32016_/B ANTENNA_516/A}}
+  # 5 + 5 loads, parent/child wire proxies 627/604 um
+  _50885_/Y {_22551_ 9 822912 282217 {_51018_/B ANTENNA_521/A _51051_/B ANTENNA_379/A _51084_/B _51117_/B ANTENNA_542/A}}
+  # 3 + 7 loads, parent/child wire proxies 584/509 um
+  _52655_/Y {_23439_ 9 883177 277239 {_52656_/B _52689_/B _52722_/B _52740_/B}}
+  # 6 + 4 loads, parent/child wire proxies 583/608 um
+  _53394_/Y {_23800_ 9 901447 283736 {_53395_/B _53428_/B _53461_/B _53479_/B}}
+  # 6 + 4 loads, parent/child wire proxies 645/676 um
+  fanout1054/X {net1054 9 369825 274522 {_42397_/A1 _42423_/A1 fanout1053/A ANTENNA_530/A}}
+  # 6 + 4 loads, parent/child wire proxies 390/410 um
+  fanout1386/X {net1386 9 386730 436117 {_45665_/A1 _45744_/A1 _45770_/A1 _45796_/A1 _45822_/A1 _45848_/A1}}
+  # 4 + 6 loads, parent/child wire proxies 413/387 um
+  fanout1644/X {net1644 9 1279848 326592 {_34153_/A _41083_/A _41153_/A _41202_/A _41507_/A}}
+  # 5 + 5 loads, parent/child wire proxies 611/575 um
+  fanout17517/X {net17516 9 711408 254016 {_50757_/B ANTENNA_235/A _50790_/B ANTENNA_236/A _50856_/B}}
+  # 5 + 5 loads, parent/child wire proxies 521/371 um
+  fanout17521/X {net17520 9 832098 249669 {_31801_/B _31834_/B ANTENNA_6/A _31867_/B _31900_/B}}
+  # 5 + 5 loads, parent/child wire proxies 579/553 um
+  fanout250/X {net250 9 283542 110187 {_36012_/A2 _36101_/B1 _46210_/A2 fanout249/A ANTENNA_557/A}}
+  # 5 + 5 loads, parent/child wire proxies 312/378 um
+  fanout270/X {net270 9 400536 155736 {_36005_/B1 _36057_/B1 _36077_/B1 _36104_/A2 _36393_/B1}}
+  # 5 + 5 loads, parent/child wire proxies 313/322 um
+  fanout4114/X {net4114 9 855380 623463 {fanout4096/A ANTENNA_349/A ANTENNA_351/A fanout4099/A ANTENNA_350/A ANTENNA_352/A}}
+  # 4 + 6 loads, parent/child wire proxies 754/629 um
+  fanout4821/X {net4821 9 274680 432810 {_30916_/A _30968_/A _34731_/A ANTENNA_579/A}}
+  # 6 + 4 loads, parent/child wire proxies 783/595 um
+  fanout888/X {net888 9 638100 299092 {_35639_/B2 _35679_/A1 _35731_/B2 _35793_/B2 _35820_/A1}}
+  # 5 + 5 loads, parent/child wire proxies 434/337 um
