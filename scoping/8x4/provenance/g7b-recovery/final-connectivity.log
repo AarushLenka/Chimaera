@@ -1,0 +1,9 @@
+g6-fanout-split2/final/def/tt_um_chimaera.def d8e96ab2c17e8f5c5c8f7d3c72d06a5ef8cd72c55b4fb91faabbf6a9ef073e15
+g7b-fanout-antenna/final/def/tt_um_chimaera.def 6200bf2cd158431f5d5e15770263b8e53c0231f7d01b71fffb09a1133fd4a97b
+pass 0 new splits 3 [('_52394_/Y', '9'), ('_53640_/Y', '11'), ('fanout441/X', '9')]
+pass 1 new splits 12 [('_50131_/Y', '9'), ('_53901_/Y', '9'), ('fanout1115/X', '9'), ('fanout133/X', '9'), ('fanout168/X', '9'), ('fanout386/X', '9'), ('fanout412/X', '9'), ('fanout4909/X', '9'), ('fanout765/X', '9'), ('fanout808/X', '9'), ('fanout881/X', '9'), ('fanout908/X', '9')]
+pass 2 new splits 1 [('fanout4097/X', '9')]
+pass 3 new splits 0 []
+nets 51351 buffers added 33 diodes added 69
+nets with more than nine terminals {}
+PASS: original non-filler masters and regular net endpoints preserved after collapsing logged buffers

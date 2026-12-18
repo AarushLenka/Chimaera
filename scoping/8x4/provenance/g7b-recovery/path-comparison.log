@@ -1,0 +1,31 @@
+G7b added buffers 33
+nom_slow_1p08V_125C setup
+g4-eco4 _59447_ -> _60024_ arrival 20.327423 required 20.773716 slack +0.446292 ns
+g6-fanout-split2 _59447_ -> _60024_ arrival 20.429451 required 20.804770 slack +0.375319 ns
+g7b-fanout-antenna _59447_ -> _60024_ arrival 20.455210 required 20.809309 slack +0.354099 ns
+same pin sequence vs g4 False vs g6 False new buffers on first path []
+nom_slow_1p08V_125C hold
+g4-eco4 _60174_ -> _60178_ arrival 1.972115 required 1.351222 slack +0.620894 ns
+g6-fanout-split2 _60174_ -> _60178_ arrival 1.993690 required 1.372919 slack +0.620771 ns
+g7b-fanout-antenna _60174_ -> _60178_ arrival 2.010013 required 1.385436 slack +0.624576 ns
+same pin sequence vs g4 True vs g6 True new buffers on first path []
+nom_typ_1p20V_25C setup
+g4-eco4 _59447_ -> _60024_ arrival 12.632831 required 20.435608 slack +7.802777 ns
+g6-fanout-split2 _59447_ -> _60024_ arrival 12.705023 required 20.456234 slack +7.751211 ns
+g7b-fanout-antenna _59447_ -> _60024_ arrival 12.717219 required 20.459000 slack +7.741781 ns
+same pin sequence vs g4 True vs g6 True new buffers on first path []
+nom_typ_1p20V_25C hold
+g4-eco4 _54712_ -> _59491_ arrival 1.354343 required 1.065338 slack +0.289005 ns
+g6-fanout-split2 _60174_ -> _60178_ arrival 1.281220 required 0.983351 slack +0.297869 ns
+g7b-fanout-antenna _59924_ -> _54540_ arrival 1.291427 required 0.994959 slack +0.296468 ns
+same pin sequence vs g4 False vs g6 False new buffers on first path []
+nom_fast_1p32V_m40C setup
+g4-eco4 ui_in[0] -> uio_oe[6] arrival 4.589843 required 15.750001 slack +11.160158 ns
+g6-fanout-split2 ui_in[0] -> uio_oe[6] arrival 4.596564 required 15.750001 slack +11.153438 ns
+g7b-fanout-antenna ui_in[0] -> uio_oe[6] arrival 4.599265 required 15.750001 slack +11.150736 ns
+same pin sequence vs g4 True vs g6 True new buffers on first path []
+nom_fast_1p32V_m40C hold
+g4-eco4 _54712_ -> _59491_ arrival 0.898833 required 0.807053 slack +0.091780 ns
+g6-fanout-split2 _59924_ -> _54540_ arrival 0.861716 required 0.751924 slack +0.109792 ns
+g7b-fanout-antenna _59924_ -> _54540_ arrival 0.866465 required 0.758095 slack +0.108370 ns
+same pin sequence vs g4 False vs g6 True new buffers on first path []

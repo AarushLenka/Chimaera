@@ -1,0 +1,17 @@
+{
+  "id": "2a43d216edbad82e5b4b375e484e76436ecbb95b9100db73a3ad34e924b87e82",
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-18T06:29:10.867462584Z",
+    "FinishedAt": "2026-12-18T17:23:20.667121804Z"
+  },
+  "checked_at": "2026-12-18T22:53:20.888559+05:30"
+}
