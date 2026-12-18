@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Local to the g7b precheck process, leaving the pinned scripts untouched.
+set -euo pipefail
+[[ $1 == run ]]
+shift
+exec rtk proxy /usr/local/bin/docker run --network none --cpus=10 --memory=16g "$@"
