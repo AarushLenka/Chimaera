@@ -258,3 +258,41 @@ def test_guard(chip):
         assert got == (3 if opcode == 3 and bits == 8 else None)
         observed.append([f'{opcode:02x}', bits, got, len(marked)])
     chip.report(transactions=observed, select=[2,104], clock_rises=list(range(8,104,12)))
+
+
+def fault_oracle(seed, count):
+    # Clock a separate 16-stage bit array twice per pulse (rise, fall).
+    stages = [(seed >> i) & 1 for i in range(16)]
+    result = []
+    for _ in range(count):
+        result.append(stages[7] == stages[15])  # high bit of XOR clear for threshold 127
+        for _ in range(2):
+            feedback = sum(stages[i] for i in (15,13,12,10)) % 2
+            stages = [feedback] + stages[:-1]
+    return ''.join('1' if hit else '0' for hit in result)
+
+
+def test_fault(chip):
+    seeds = (0x1234, 0x1234, 0xbeef)
+    stimulus = [0]*8 + ([1]*4 + [0]*6)*16 + [1]*3 + [0]*8
+    for i, seed in enumerate(seeds):
+        if i:
+            chip.reset()
+        chip.load('loaded/fault.chi', roles('fault', probe=0, flag=1),
+                  seed=seed, fault_threshold=127)
+        chip.play(str(i), stimulus)
+        chip.frame(0x30000000, expected=9, mask=15)  # sticky trigger and one violation
+    traces = chip.execute()
+    replies = []
+    for i, seed in enumerate(seeds):
+        trace = traces[str(i)]
+        bits = ''.join(str(t.driven >> 1) for t in trace[14:174:10])
+        assert bits == fault_oracle(seed, 16)
+        replies.append(bits)
+        # Four clocks just meet the contract. The last, three-clock pulse fails.
+        assert all(t.oe == 2 and not t.uo & 128 for t in trace[14:173])
+        assert trace[173].oe == 0 and all(t.uo & 128 for t in trace[173:])
+        assert all(t.oe == 2 for t in trace[174:])
+    assert traces['0'] == traces['1'] and replies[0] != replies[2]
+    chip.report(seeds=[f'{s:04x}' for s in seeds], flags=replies, threshold=127,
+                trigger=173, released_cycles=1, status_low_nibble=9)

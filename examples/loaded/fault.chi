@@ -1,0 +1,36 @@
+// Probe a rising input. A gated flip changes a one into a zero.
+// The falling edge publishes that decision and clears the sample.
+protocol fault {
+    pin probe input
+    pin flag output
+    state idle {
+        on rise(probe) {
+            sample probe into bit
+        }
+        when bit == 0 -> hit
+        goto miss
+    }
+    state hit {
+        on fall(probe) {
+            drive flag high
+            reset bit
+            goto idle
+        }
+    }
+    state miss {
+        on fall(probe) {
+            drive flag low
+            reset bit
+            goto idle
+        }
+    }
+}
+
+mutation inject for fault {
+    when bit == 1
+    flip bits 1 in bit
+}
+
+contract width for fault {
+    assert high_width(probe) >= 4 cycles
+}

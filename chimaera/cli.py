@@ -30,6 +30,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="non-zero 16-bit seed for the deterministic fault LFSR",
     )
     parser.add_argument(
+        "--fault-threshold",
+        type=lambda value: int(value, 0),
+        default=255,
+        help="inclusive LFSR threshold for flip and delay records (0..255, default 255)",
+    )
+    parser.add_argument(
         "--bind",
         action="append",
         type=_binding,
@@ -58,6 +64,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             clock_hz=arguments.clock_hz,
             bindings=bindings,
             fault_seed=arguments.fault_seed,
+            fault_threshold=arguments.fault_threshold,
         )
     except (OSError, ChimaeraError) as error:
         parser.exit(1, f"chimaera: error: {error}\n")

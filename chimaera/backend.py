@@ -226,6 +226,9 @@ def _pack_mutations(
     index; those effects are deterministic and do not consume a random gate.
     """
 
+    gate = ir.get("fault_threshold", 255)
+    if type(gate) is not int or not 0 <= gate <= 255:
+        raise PackingError("fault threshold must fit one byte")
     seed = int(ir.get("fault_seed", 1))
     if not 1 <= seed <= 0xFFFF:
         raise PackingError("fault seed must be a non-zero 16-bit value")
@@ -274,13 +277,13 @@ def _pack_mutations(
                 raise PackingError("flip bits mutation mask must fit a non-zero byte")
             effect_code = effect_codes[effect_kind]
             effect_payload = mask
-            threshold = 0xFF
+            threshold = gate
         elif effect_kind == "delay":
             if not 1 <= amount <= 0xFF:
                 raise PackingError("delay mutation amount must fit one to 255 cycles")
             effect_code = effect_codes[effect_kind]
             effect_payload = amount
-            threshold = 0xFF
+            threshold = gate
         elif effect_kind in {"nack", "drop_byte"}:
             effect_code = effect_codes[effect_kind]
             effect_payload = 0

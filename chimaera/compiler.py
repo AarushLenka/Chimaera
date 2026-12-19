@@ -710,6 +710,7 @@ def compile_source(
     clock_hz: int,
     bindings: Mapping[str, str],
     fault_seed: int = 1,
+    fault_threshold: int = 255,
 ) -> Compilation:
     """Parse, statically check, and compile DSL source into a host object."""
 
@@ -717,6 +718,8 @@ def compile_source(
         raise CompileError("clock_hz must be greater than zero")
     if not 1 <= fault_seed <= 0xFFFF:
         raise CompileError("fault_seed must be a non-zero 16-bit value")
+    if type(fault_threshold) is not int or not 0 <= fault_threshold <= 255:
+        raise CompileError("fault threshold must be an integer in 0..255")
     program = parse(source)
     protocols_by_name: dict[str, Protocol] = {}
     for protocol in program.protocols:
@@ -767,6 +770,11 @@ def compile_source(
         "mutations": mutation_ir,
         "contracts": contract_ir,
     }
+    # Omit the default to retain byte-for-byte compatibility with v1 objects.
+    if fault_threshold != 255:
+        if not any(m["effect"]["kind"] in {"flip_bits", "delay"} for m in mutation_ir):
+            raise CompileError("a fault threshold requires a flip or delay mutation")
+        ir["fault_threshold"] = fault_threshold
     packed_program = None
     try:
         packed_program = pack_program(ir)
@@ -801,6 +809,7 @@ def compile_source(
             f"{packed_program.crc16:04x}" if packed_program is not None else None
         ),
         "fault_seed": f"{fault_seed:04x}",
+        **({"fault_threshold": fault_threshold} if fault_threshold != 255 else {}),
         "timing_contracts": sum(len(contract["records"]) for contract in contract_ir),
         "owned_pins": sorted(owner),
         "open_drain_pins": sorted(open_drain),

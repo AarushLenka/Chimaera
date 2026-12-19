@@ -95,6 +95,7 @@ class ReferenceModel:
         self.protocol = matches[0]
         self.states = {state["id"]: state for state in self.protocol["states"]}
         self.pin_indexes = {pin["name"]: pin["index"] for pin in self.protocol["pins"]}
+        self.fault_threshold = compilation.ir.get("fault_threshold", 255)
         self.mutations = [
             mutation
             for mutation in compilation.ir.get("mutations", [])
@@ -246,6 +247,10 @@ class ReferenceModel:
                     raise CompileError(
                         f"reference model cannot execute mutation effect {effect['kind']!r}"
                     )
+                if effect["kind"] in {"flip_bits", "delay"}:
+                    draw = (self.fault_lfsr >> 8) ^ (self.fault_lfsr & 0xff)
+                    if draw > self.fault_threshold:
+                        continue
                 if _eval_expr(mutation["condition"], mutation_values):
                     if effect["kind"] == "flip_bits":
                         variable = effect["variable"]
