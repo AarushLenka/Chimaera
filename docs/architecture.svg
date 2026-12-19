@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="475" viewBox="0 0 1120 475" role="img">
+<title>Chimaera loaded datapath</title>
+<desc>The offline compiler loads a shared table over four pins. Two contexts read separate successors. An arbiter enables one reload per cycle. Inputs feed both contexts and the timing monitor. Outputs are masked for release and open drain.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="#36566b" d="M0 0L10 5L0 10Z"/></marker>
+  <style>
+    text { font-family:DejaVu Sans,sans-serif;fill:#142d43;font-size:17px }
+    .head { font-size:20px;font-weight:bold }
+    .group { font-size:15px;letter-spacing:2px;font-weight:bold;fill:#006b60 }
+    .signal { stroke:#36566b;stroke-width:2;fill:none;marker-end:url(#arrow) }
+    .block { fill:#fff;stroke:#8ba1b0;stroke-width:1.5 }
+    .context { fill:#e4f3ee;stroke:#00796b;stroke-width:1.5 }
+  </style>
+</defs>
+<rect width="1120" height="475" fill="#fbfcf8"/>
+<text x="24" y="31" class="group">HOST</text>
+<text x="292" y="31" class="group">CONFIGURATION</text>
+<text x="585" y="31" class="group">SHARED STORAGE</text>
+<path d="M260 12V156H16" stroke="#8ba1b0" stroke-dasharray="5 5" fill="none"/>
+<rect class="block" x="22" y="47" width="208" height="86" rx="5"/>
+<text x="39" y="80" class="head">DSL compiler</text>
+<text x="39" y="108">32-bit frames</text>
+<path class="signal" d="M230 90H290"/>
+<rect class="block" x="292" y="47" width="225" height="86" rx="5"/>
+<text x="311" y="80" class="head">Serial loader</text>
+<text x="311" y="108">CRC + bounds</text>
+<path class="signal" d="M517 90H583"/>
+<rect class="block" x="585" y="47" width="514" height="86" rx="5"/>
+<text x="605" y="80" class="head">32 × 128 bits</text>
+<text x="605" y="108">Two read paths</text>
+<text x="810" y="80" class="head">Reload arbiter</text>
+<text x="810" y="108">One grant per cycle</text>
+<path class="signal" d="M663 133V175H503V208"/>
+<path class="signal" d="M746 133V334H642"/>
+<text x="767" y="168">Successor rows</text>
+<text x="24" y="192" class="group">PROTOCOL PINS</text>
+<rect class="block" x="22" y="240" width="208" height="102" rx="5"/>
+<text x="39" y="271" class="head">UIO inputs</text>
+<text x="39" y="298">Synchronizers</text>
+<text x="39" y="322">Edges + levels</text>
+<path class="signal" d="M230 270H265V244H311"/>
+<path class="signal" d="M230 308H265V334H311"/>
+<path class="signal" d="M126 342V423H311"/>
+<rect class="context" x="313" y="210" width="327" height="69" rx="5"/>
+<rect class="context" x="313" y="300" width="327" height="69" rx="5"/>
+<text x="331" y="237" class="head">Context 0</text>
+<text x="331" y="262">Match · timer · shift · count</text>
+<text x="331" y="327" class="head">Context 1</text>
+<text x="331" y="352">Match · timer · shift · count</text>
+<path class="signal" d="M640 244H736Q746 230 756 244H836"/>
+<path class="signal" d="M640 355H811V320H836"/>
+<rect class="block" x="838" y="217" width="261" height="145" rx="5"/>
+<text x="857" y="248" class="head">UIO outputs</text>
+<text x="857" y="279">Merge pin actions</text>
+<text x="857" y="306">Open-drain mask</text>
+<text x="857" y="333">Value + enable</text>
+<rect x="313" y="394" width="327" height="58" fill="#fff1e8" stroke="#b34022" stroke-width="1.5" rx="5"/>
+<text x="331" y="430" class="head">Timing monitor</text>
+<text x="533" y="430">UO 7</text>
+<path class="signal" d="M640 423H985V364"/>
+<text x="681" y="411">Release on violation</text>
+</svg>

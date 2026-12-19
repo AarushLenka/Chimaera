@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 436" width="1040" height="436" role="img">
+<title>JTAG   /   Final eight shifts and return to idle</title><desc>Samples relative to the request. The peer changes TDO on falling clocks. The last shift exits DR.</desc>
+<rect width="100%" height="100%" fill="#fbfcf8"/>
+<text x="24" y="36" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="bold" fill="#142d43">JTAG   /   Final eight shifts and return to idle</text>
+<text x="24" y="66" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">Samples relative to the request. The peer changes TDO on falling clocks. The last shift exits DR.</text>
+<text x="24" y="102" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="normal" fill="#445d71">Clock sample</text>
+<text x="228.4" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">522</text>
+<path d="M228.4 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="293.2" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">538</text>
+<path d="M293.2 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="358.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">554</text>
+<path d="M358.0 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="422.8" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">570</text>
+<path d="M422.8 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="487.6" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">586</text>
+<path d="M487.6 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="552.4" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">602</text>
+<path d="M552.4 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="617.2" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">618</text>
+<path d="M617.2 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="682.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">634</text>
+<path d="M682.0 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="746.8" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">650</text>
+<path d="M746.8 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="811.6" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">666</text>
+<path d="M811.6 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="876.4" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">682</text>
+<path d="M876.4 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="941.2" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">698</text>
+<path d="M941.2 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="24" y="140" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">TCK</text>
+<path d="M196.0 144 H228.4 V120 H260.8 V144 H293.2 V120 H325.6 V144 H358.0 V120 H390.4 V144 H422.8 V120 H455.2 V144 H487.6 V120 H520.0 V144 H552.4 V120 H584.8 V144 H617.2 V120 H649.6 V144 H682.0 V120 H714.4 V144 H746.8 V120 H779.2 V144 H811.6 V120 H844.0 V144 H876.4 V120 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="186" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">TMS</text>
+<path d="M196.0 190 H714.4 V166 H844.0 V190 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="232" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">1B   /   TDO</text>
+<path d="M196.0 212 H390.4 V236 H455.2 V212 H584.8 V236 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="278" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">Match</text>
+<path d="M196.0 282 H779.2 V258 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="324" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#b34022">1A   /   TDO</text>
+<path d="M196.0 304 H260.8 V328 H325.6 V304 H390.4 V328 H455.2 V304 H584.8 V328 H1006.0" fill="none" stroke="#b34022" stroke-width="3"/>
+<text x="24" y="370" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#b34022">Match</text>
+<path d="M196.0 374 H1006.0" fill="none" stroke="#b34022" stroke-width="3"/>
+<text x="293.2" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="358.0" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="422.8" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="487.6" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="552.4" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="617.2" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="682.0" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="746.8" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+</svg>

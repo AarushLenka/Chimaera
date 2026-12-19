@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 252" width="1040" height="252" role="img">
+<title>Pixel   /   Last green bit and first red bit</title><desc>The lower row is a deliberate decoder control. Its first high falls between the two valid widths.</desc>
+<rect width="100%" height="100%" fill="#fbfcf8"/>
+<text x="24" y="36" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="bold" fill="#142d43">Pixel   /   Last green bit and first red bit</text>
+<text x="24" y="66" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">The lower row is a deliberate decoder control. Its first high falls between the two valid widths.</text>
+<text x="24" y="102" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="normal" fill="#445d71">Clock sample</text>
+<text x="196.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">0</text>
+<path d="M196.0 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="300.52" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">16</text>
+<path d="M300.52 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="346.24" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">23</text>
+<path d="M346.24 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="405.03" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">32</text>
+<path d="M405.03 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="601.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">62</text>
+<path d="M601.0 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="705.52" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">78</text>
+<path d="M705.52 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="810.03" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">94</text>
+<path d="M810.03 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="1006.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">124</text>
+<path d="M1006.0 111 V210" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="24" y="140" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">UIO 1</text>
+<path d="M196.0 120 H405.03 V144 H601.0 V120 H705.52 V144 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="186" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#b34022">Mutated copy</text>
+<path d="M196.0 166 H346.24 V190 H601.0 V166 H705.52 V190 H1006.0" fill="none" stroke="#b34022" stroke-width="3"/>
+<text x="300.52" y="235" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1   /   640 ns</text>
+<text x="653.26" y="235" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0   /   320 ns</text>
+</svg>

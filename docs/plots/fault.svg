@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 298" width="1040" height="298" role="img">
+<title>Width monitor   /   One clock of release</title><desc>The final pulse lasts three clocks. At 173 the output goes high impedance and the trigger sets.</desc>
+<rect width="100%" height="100%" fill="#fbfcf8"/>
+<text x="24" y="36" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="bold" fill="#142d43">Width monitor   /   One clock of release</text>
+<text x="24" y="66" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">The final pulse lasts three clocks. At 173 the output goes high impedance and the trigger sets.</text>
+<text x="24" y="102" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="normal" fill="#445d71">Clock sample</text>
+<text x="196.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">156</text>
+<path d="M196.0 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="266.43" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">158</text>
+<path d="M266.43 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="407.3" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">162</text>
+<path d="M407.3 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="618.61" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">168</text>
+<path d="M618.61 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="724.26" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">171</text>
+<path d="M724.26 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="794.7" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">173</text>
+<path d="M794.7 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="829.91" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">174</text>
+<path d="M829.91 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="1006.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">179</text>
+<path d="M1006.0 111 V256" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="24" y="140" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">Probe</text>
+<path d="M196.0 144 H266.43 V120 H407.3 V144 H618.61 V120 H724.26 V144 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="186" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">Flag enable</text>
+<path d="M196.0 166 H794.7 V190 H829.91 V166 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="232" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#b34022">UO 7 trigger</text>
+<path d="M196.0 236 H794.7 V212 H1006.0" fill="none" stroke="#b34022" stroke-width="3"/>
+<text x="336.87" y="281" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">4 clocks</text>
+<text x="671.43" y="281" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">3 clocks</text>
+</svg>
