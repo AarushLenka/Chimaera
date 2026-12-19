@@ -13,7 +13,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / 'test/pins'
-CASES = ['reconfigure']
+CASES = ['reconfigure', 'scan', 'pixel']
 
 
 def digest(path):

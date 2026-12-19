@@ -1,0 +1,100 @@
+// Hold start high through one V5/W pixel. Green FF, red 00, blue FF.
+protocol pixel {
+    pin start input
+    pin data output
+
+    state idle {
+        on rise(start) {
+            drive data low
+            reset bits
+        }
+        goto clear
+    }
+
+    state clear {
+        within 15000 cycles else -> green
+    }
+
+    // 32 high clocks, 30 low. The level test takes one clock.
+    state green {
+        on level(start, 1) {
+            drive data high
+            count bits
+        }
+        when bits == 8 -> green_end
+        goto green_fall
+    }
+
+    state green_fall {
+        drive data low
+        within 32 cycles else -> green_low
+    }
+
+    state green_low {
+        within 29 cycles else -> green
+    }
+
+    state green_end {
+        drive data low
+        reset bits
+        within 32 cycles else -> green_gap
+    }
+
+    state green_gap {
+        within 29 cycles else -> red
+    }
+
+    // 16 high clocks, 46 low. The level test takes one clock.
+    state red {
+        on level(start, 1) {
+            drive data high
+            count bits
+        }
+        when bits == 8 -> red_end
+        goto red_fall
+    }
+
+    state red_fall {
+        drive data low
+        within 16 cycles else -> red_low
+    }
+
+    state red_low {
+        within 45 cycles else -> red
+    }
+
+    state red_end {
+        drive data low
+        reset bits
+        within 16 cycles else -> red_gap
+    }
+
+    state red_gap {
+        within 45 cycles else -> blue
+    }
+
+    // 32 high clocks, 30 low. The level test takes one clock.
+    state blue {
+        on level(start, 1) {
+            drive data high
+            count bits
+        }
+        when bits == 8 -> blue_end
+        goto blue_fall
+    }
+
+    state blue_fall {
+        drive data low
+        within 32 cycles else -> blue_low
+    }
+
+    state blue_low {
+        within 29 cycles else -> blue
+    }
+
+    state blue_end {
+        drive data low
+        reset bits
+        within 32 cycles else -> idle
+    }
+}

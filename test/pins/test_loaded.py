@@ -56,3 +56,94 @@ def test_reconfigure(chip):
     assert not ack[-1].oe
     chip.report(rejections=["short frame", "word order", "bad CRC"], pulse_cycles=4,
                 first_active_sample=8, i2c={"0x43":"NACK","0x42":"ACK"}, reset_between=False)
+
+
+def rising(trace, mask):
+    return [i for i in range(1, len(trace))
+            if trace[i].driven & mask and not trace[i-1].driven & mask]
+
+
+def decode_pixel(trace):
+    # V5/W timing windows in integer 20 ns clocks. The last low is the latch.
+    starts = rising(trace, 2)
+    assert len(starts) == 24
+    first = next(i for i, s in enumerate(trace) if s.oe)
+    assert starts[0] - first > 14_000
+    assert all(s.oe == 2 for s in trace[first:])
+    bits, widths = [], []
+    for k, start in enumerate(starts):
+        end = starts[k+1] if k < 23 else len(trace)
+        high = next(i-start for i in range(start, end) if not trace[i].driven)
+        low = end - start - high
+        assert 11 <= high <= 19 or 29 <= high <= 50, f"illegal high {high}"
+        assert (29 <= low <= 50 if k < 23 else low > 14_000)
+        widths.append(high)
+        bits.append(int(high >= 29))
+    return int(''.join(map(str, bits)), 2), widths, starts
+
+
+def test_pixel(chip):
+    chip.load('loaded/pixel.chi', roles('pixel', start=0, data=1))
+    chip.play('pixel', [0]*8 + [1]*32_000 + [0]*8)
+    trace = chip.execute()['pixel']
+    grb, widths, starts = decode_pixel(trace)
+    assert grb == 0xff00ff
+    assert widths == [32]*8 + [16]*8 + [32]*8
+    assert all(b-a == 62 for a,b in zip(starts, starts[1:]))
+    damaged = trace.copy()
+    i = starts[0]
+    damaged[i+23:i+32] = [trace[i+32]]*9
+    with pytest.raises(AssertionError, match="illegal high 23"):
+        decode_pixel(damaged)
+    chip.report(grb=f"{grb:06x}", high_cycles=widths, period=62, rejected_high=23,
+                first_rise=i, latch_low=len(trace)-starts[-1]-widths[-1])
+
+
+def scan_peer(word):
+    # A chain with a single IDCODE-selected device. Present a new TDO bit on
+    # each falling clock after entry to Shift-DR, then let the TAP checker
+    # verify that the actual TCK/TMS sequence visited exactly those states.
+    inputs = [1]*720
+    for i in range(32):
+        start = 2 + 9*16 + i*16
+        inputs[start:start+16] = [1 | (((word >> i) & 1) << 1)]*16
+    return inputs + [0]*24
+
+
+def decode_scan(trace):
+    # State transitions from the TAP diagram, indexed by the sampled TMS.
+    transitions = {
+        'reset': ('idle', 'reset'), 'idle': ('idle', 'select'),
+        'select': ('capture', 'select_ir'), 'capture': ('shift', 'exit'),
+        'shift': ('shift', 'exit'), 'exit': ('pause', 'update'),
+        'update': ('idle', 'select'),
+    }
+    edges = rising(trace, 4)
+    assert edges == [10+16*i for i in range(43)]
+    assert all(t.oe == 0x3c and not t.driven & 16 for t in trace[2:])
+    assert all(trace[i].driven & 8 for i in edges[:5])
+    state = 'reset'
+    bits = []
+    for i in edges[5:]:
+        tms = bool(trace[i].driven & 8)
+        assert all(bool(t.driven & 8) == tms for t in trace[i-8:i+8])
+        if state == 'shift':
+            bits.append((trace[i].bus >> 1) & 1)
+        state = transitions[state][tms]
+    assert state == 'idle' and len(bits) == 32
+    for i in edges[:-1]:
+        assert all(t.driven & 4 for t in trace[i:i+8])
+        assert all(not t.driven & 4 for t in trace[i+8:i+16])
+    assert all(t.driven & 4 for t in trace[edges[-1]:])
+    return sum(bit << n for n,bit in enumerate(bits)), bool(trace[-1].driven & 32)
+
+
+def test_scan(chip):
+    chip.load('loaded/scan.chi', roles('scan', start=0, tdo=1, tck=2, tms=3, tdi=4, match=5))
+    words = [0x1ba00477, 0x1aa00477, 0x1ba00475]
+    chip.play('scans', [0]*8 + sum((scan_peer(w) for w in words), []))
+    trace = chip.execute()['scans'][8:]
+    decoded = [decode_scan(trace[i:i+744]) for i in range(0,len(trace),744)]
+    assert decoded == list(zip(words, (True, False, True)))
+    chip.report(idcodes=[f"{w:08x}" for w,_ in decoded], match=[m for _,m in decoded],
+                rising_edges=43, period=16)

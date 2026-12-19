@@ -1,0 +1,210 @@
+// Hold start high. Clock a reset-to-IDCODE scan, check the top byte for 0x1B.
+protocol scan {
+    pin start input
+    pin tdo input
+    pin tck output
+    pin tms output
+    pin tdi output
+    pin match output
+
+    state idle {
+        on rise(start) {
+            drive tck low
+            drive tms high
+            drive tdi low
+            drive match low
+            reset bits
+        }
+        goto reset_low
+    }
+
+    // 5 TCK pulses. The level test takes the eighth low clock.
+    state reset_low {
+        within 7 cycles else -> reset_rise
+    }
+
+    state reset_rise {
+        on level(start, 1) {
+            drive tck high
+            count bits
+        }
+        when bits == 5 -> reset_last
+        goto reset_fall
+    }
+
+    state reset_fall {
+        drive tck low
+        within 8 cycles else -> reset_low
+    }
+
+    state reset_last {
+        drive tck low
+        reset bits
+        drive tms low
+        within 8 cycles else -> to_idle
+    }
+
+    state to_idle {
+        drive tck high
+        within 8 cycles else -> to_idle_fall
+    }
+
+    state to_idle_fall {
+        drive tck low
+        drive tms high
+        within 8 cycles else -> select_dr
+    }
+
+    state select_dr {
+        drive tck high
+        within 8 cycles else -> select_dr_fall
+    }
+
+    state select_dr_fall {
+        drive tck low
+        drive tms low
+        within 8 cycles else -> capture_dr
+    }
+
+    state capture_dr {
+        drive tck high
+        within 8 cycles else -> capture_dr_fall
+    }
+
+    state capture_dr_fall {
+        drive tck low
+        drive tms low
+        within 8 cycles else -> enter_shift
+    }
+
+    state enter_shift {
+        drive tck high
+        within 8 cycles else -> enter_shift_fall
+    }
+
+    state enter_shift_fall {
+        drive tck low
+        drive tms low
+        within 8 cycles else -> first_low
+    }
+
+    // 12 TCK pulses. The level test takes the eighth low clock.
+    state first_low {
+        within 7 cycles else -> first_rise
+    }
+
+    state first_rise {
+        on level(start, 1) {
+            drive tck high
+            count bits
+        }
+        when bits == 12 -> first_last
+        goto first_fall
+    }
+
+    state first_fall {
+        drive tck low
+        within 8 cycles else -> first_low
+    }
+
+    state first_last {
+        drive tck low
+        reset bits
+        within 8 cycles else -> second_low
+    }
+
+    // 12 TCK pulses. The level test takes the eighth low clock.
+    state second_low {
+        within 7 cycles else -> second_rise
+    }
+
+    state second_rise {
+        on level(start, 1) {
+            drive tck high
+            count bits
+        }
+        when bits == 12 -> second_last
+        goto second_fall
+    }
+
+    state second_fall {
+        drive tck low
+        within 8 cycles else -> second_low
+    }
+
+    state second_last {
+        drive tck low
+        reset bits
+        reset data
+        within 8 cycles else -> tail_low
+    }
+
+    // 7 TCK pulses. The level test takes the eighth low clock.
+    state tail_low {
+        within 7 cycles else -> tail_rise
+    }
+
+    state tail_rise {
+        on level(start, 1) {
+            drive tck high
+            count bits
+            sample tdo into data
+        }
+        when bits == 7 -> tail_last
+        goto tail_fall
+    }
+
+    state tail_fall {
+        drive tck low
+        within 8 cycles else -> tail_low
+    }
+
+    state tail_last {
+        drive tck low
+        reset bits
+        drive tms high
+        within 8 cycles else -> exit_low
+    }
+
+    state exit_low {
+        within 7 cycles else -> exit_rise
+    }
+
+    // LSB first. The last byte 0x1B appears as 0xD8 in the left shifter.
+    state exit_rise {
+        on level(start, 1) {
+            drive tck high
+            sample tdo into data
+        }
+        when data == 0xd8 -> hit
+        goto miss
+    }
+
+    state hit {
+        drive tck low
+        drive match high
+        within 8 cycles else -> update
+    }
+
+    state miss {
+        drive tck low
+        within 8 cycles else -> update
+    }
+
+    state update {
+        drive tck high
+        within 8 cycles else -> leave
+    }
+
+    state leave {
+        drive tck low
+        drive tms low
+        within 8 cycles else -> park
+    }
+
+    // Park TCK high in Run-Test/Idle until the next request.
+    state park {
+        drive tck high
+        within 8 cycles else -> idle
+    }
+}
