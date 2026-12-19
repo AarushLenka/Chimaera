@@ -23,3 +23,14 @@ examples/phase5/*.manifest.json
 examples/phase5/*.random_test.py
 examples/phase5/*.states.dot
 examples/phase5/*.wave.txt
+
+# Local tools, scratch directories and retained historical copies
+/.venv/
+/.runs-stale-original/
+/runs-stale/
+/.claude/
+/.freebuff/
+/.vscode/
+/graphify-out/
+/scoping/8x4/submission-*-retired/
+/scoping/8x4/submission-*-candidate/

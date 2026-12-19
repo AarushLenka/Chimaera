@@ -4747,3 +4747,20 @@ at the start of this session. A duplicate tree would add no evidence.
 **Consequences** — Keep the action and support tool pins. The live ttihp27a
 tag differs, so check its compatibility separately. No change to any physical
 gate or organizer record. **Status** — Owner authorized.
+
+## 2026-12-19 — Keep a recoverable physical history outside the working tree
+
+**Context** — The first normal push was verified at `c93359ad7fb6a0ebe78f86ce3668a4a226a30aea`.
+The working directory occupied about 70 GiB, largely old runs and 6×4 screens.
+
+**Decision** — Keep g7b and its audit run, local tool environments, support
+tools, active ECO scripts and all sealed files intact. Archive superseded
+diagnostics, duplicate snapshots, generated products and 6×4 build paths.
+The optional development container now uses the package support revision
+and no longer pulls a moving branch into an existing tools checkout.
+
+**Alternatives considered** — Moving virtual environments risks breaking
+absolute paths. Rewriting the logs would destroy historical evidence.
+
+**Consequences** — Older launchers require restored run state. Public
+validation uses the frozen package. **Status** — Owner authorized.

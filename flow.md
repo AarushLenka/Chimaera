@@ -4826,3 +4826,19 @@ The packaging script snapshot saved on December 17 is identified as such.
 Local readiness, physical audit and submission route all passed on g7b.
 The recorded precheck and six functional simulations predate this push.
 A fresh hosted check and owner submission remain separate steps.
+
+## 2026-12-19 — Verified the archive and refreshed baseline tests
+
+The first publication created only the requested branch. The local fetch
+configuration originally covered only cmos5l, so the default branch was
+fetched explicitly before comparing history. The 127 tracked removals
+match their checkpoint blobs and the archive. The inventory verifies 39,221
+entries including directories. One root-owned stale run tree could only be
+copied and verified. Its protected original remains ignored. Representative
+restores of a directory and a single-document tree passed. The working
+directory is about 4.3 GiB. Package, physical and route checks still pass.
+
+A clean checkpoint run passed 30 host tests, five runtime demo groups, the
+standalone benches, smoke, lint and three Yosys block checks. The generic
+hierarchy reported 50,540 cells before flattening. Cocotb passed all six
+fallback tests on RTL and the functional g7b netlist, with zero skips.
