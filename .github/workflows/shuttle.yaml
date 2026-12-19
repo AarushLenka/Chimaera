@@ -1,0 +1,35 @@
+# Additional release check. Keep the characterized gds.yaml path intact.
+# Use a separate run because custom_gds always names its artifact tt_submission.
+name: shuttle
+on:
+  push:
+    branches: [submission-8x4]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gds:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 scripts/verify-custom-gds.py --require-ready
+      - name: Publish the same g7b inputs using ttihp27a
+        uses: TinyTapeout/tt-gds-action/custom_gds@715292c32fb10dbb8efe8e4378e66828e6977c05
+        with:
+          pdk: ihp-sg13cmos5l
+          top_module: tt_um_chimaera
+          gds_path: submission/gds/tt_um_chimaera.gds
+          lef_path: submission/lef/tt_um_chimaera.lef
+          verilog_path: submission/nl/tt_um_chimaera.nl.v
+          tools-ref: a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd
+
+  precheck:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the release artifact with ttihp27a
+        uses: TinyTapeout/tt-gds-action/precheck@715292c32fb10dbb8efe8e4378e66828e6977c05
+        with:
+          tools-ref: a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd
