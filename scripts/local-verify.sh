@@ -51,10 +51,7 @@ if [[ "${RUN_COCOTB:-0}" == "1" ]]; then
   fi
   make -C test clean
   make -C test
-  if grep -Eq '<(failure|error)([[:space:]>])' test/results.xml; then
-    echo "cocotb reported failures in test/results.xml" >&2
-    exit 1
-  fi
+  python3 scripts/check-cocotb.py test/results.xml
 else
   echo "== cocotb simulation skipped (set RUN_COCOTB=1 to require it) =="
 fi

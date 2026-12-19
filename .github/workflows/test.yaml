@@ -28,8 +28,7 @@ jobs:
           cd test
           make clean
           make
-          # make will return success even if the test fails, so check for failure in the results.xml
-          ! grep failure results.xml
+          python3 ../scripts/check-cocotb.py results.xml
 
       - name: Test Summary
         uses: test-summary/action@v2.4
@@ -46,3 +45,39 @@ jobs:
             test/tb.fst
             test/results.xml
             test/output/*
+
+  loaded:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install simulator and tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+          python3 -m pip install -r test/requirements.txt
+      - name: Check host tools and replay
+        run: |
+          python3 -m unittest discover -s phase5_tests
+          python3 scripts/phase6_demos.py
+      - name: Check eight loaded applications and controls at RTL
+        run: python3 scripts/pin-tests.py --jobs 3 --out samples/rtl
+      - name: Run the same checks on the sealed g7b netlist
+        env:
+          PDK_ROOT: ${{ runner.temp }}/ihp-models
+        run: |
+          python3 scripts/pin-tests.py --gates --fetch-models --jobs 3 --out samples/gl
+          cmp samples/rtl/results.json samples/gl/results.json
+          cmp samples/gl/results.json docs/pin-results.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: loaded-results
+          path: |
+            samples/*/*.xml
+            samples/*/results.json
+          if-no-files-found: error
