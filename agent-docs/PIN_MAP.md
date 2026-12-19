@@ -19,6 +19,11 @@ since this document was drafted before template setup.
 
 ## 2. Current allocation
 
+Individual UIO assignments below describe the reset programs. BEGIN
+transfers ownership to the loader. The [loaded bindings](../docs/programming.md)
+replace every UIO role, including pins reserved in the bootstrap programs.
+The UI and UO assignments stay fixed.
+
 | Pin group | Assignment | Notes |
 |---|---|---|
 | `uio[3:0]` | Port A (Device A side) | UART baseline: `uio[0]` RX and `uio[1]` TX; `uio[3:2]` released/input. |
@@ -74,5 +79,5 @@ construction, not by testing coincidence.
 The wrapper names and widths in §1 have been verified against the checked-out
 Tiny Tapeout template. The UART and Port B fallback assignments and the Phase 5
 configuration pins in §2 match the current RTL. The loader command encoding is
-fixed in `PHASE5_ABI_PROPOSAL.md`; Phase 6 may add status/trace commands but must
-not silently move these pins.
+documented in the [programming guide](../docs/programming.md). The
+original proposal is historical. No loaded trace command is available.

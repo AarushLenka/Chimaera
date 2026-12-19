@@ -1,12 +1,8 @@
 # ARCHITECTURE.md — Chimaera Hardware Architecture
 
-This document describes the hardware block structure implementing `SPEC.md`.
-Where this document gives specific numbers (bit widths, memory sizes, cell
-counts), treat them as a **starting point for synthesis, not a fixed constraint**
-— `SPEC.md` §2 and Jane Street's own guidance require verifying real numbers via
-synthesis and place-and-route rather than assuming these are correct. When real
-numbers are obtained, update this document and log the change in `decisions.md`
-per `AGENTS.md` §8.
+The g7b implementation is frozen. See the [block diagram](../docs/architecture.svg),
+[bit layout](../docs/programming.md) and [physical results](../docs/physical.md).
+The final section preserves the original build order.
 
 ## 1. Top-level split: fast reaction path vs. shared execution path
 
@@ -14,14 +10,9 @@ The chip is split into two cooperating parts:
 
 - **Reaction cells** (§2) — small, fast, per-context state holders that sleep
   until a specific event or timeout occurs, then react with fixed latency.
-- **Shared execution engine** (§3) — a slower, shared datapath that does
-  bookkeeping (shifting bits, counting, comparing, computing CRCs) and loads the
-  next state into a reaction cell after it fires.
-
-This split is what lets multiple "logical protocol machines" exist without
-duplicating a full processor per protocol — the expensive, general-purpose part
-(the execution engine) is shared and time-multiplexed; the cheap, fast part
-(reaction cells) is duplicated because it's small.
+- **Execution and reload** (§3) — each context keeps local shift, count
+  and successor logic. Both use the same store and share reload service.
+  The loader computes descriptor CRC separately.
 
 ## 2. Reaction cells
 
@@ -58,8 +49,7 @@ Each reaction cell's event-kind/mask/level comparison is a retained combinationa
 `chimaera_event_matcher` module. This synthesis boundary separates synchronized
 pin matching from the action, timeout and descriptor-reload cones; it adds no
 register or reaction cycle. Universal SAT checks all sixteen event-kind encodings
-and arbitrary pin, mask and value vectors. The boundary is a timing candidate;
-its benefit still requires fresh routed/extracted validation.
+and arbitrary pin, mask and value vectors. The final extracted results cover the assembled chip.
 
 ## 3. Shared execution engine
 
@@ -79,19 +69,16 @@ inclusive cycles without making reaction latency contention-dependent.
 The private read buses intentionally trade duplicated combinational read logic
 and area for a shorter arbitration-sensitive timing cone. The local
 equivalence proof covers both context buses for all candidate addresses,
-decisions, and descriptor contents; fresh routed timing and utilization are
-still required before this trade can be accepted physically.
+decisions and descriptor contents. The routed result is recorded in
+the [gate report](../submission/evidence/gate-result.json).
 
 A deferred cell is unarmed during its reload edge, so an external event arriving
 on that edge is not captured. Until the DSL can declare and prove protocol timing
 requirements, a two-context manifest therefore records a minimum safe two-cycle
 inter-event spacing assumption rather than claiming unconditional schedulability.
 
-The small counter/shift successor calculation is retained per context in this
-checkpoint so both next-state decisions are captured on a simultaneous fire. The
-logic costs 276 generic cells, versus 9,214 for the descriptor loader, and avoids
-adding another queued sample/control record. Revisit that trade only if physical
-hardening shows it is worthwhile.
+Keeping each context's successor calculation local allows both decisions
+to be captured on a simultaneous fire.
 
 Each loaded context precomputes its branch predicate for both possible serial
 sample bits from registered shift/count/control, mutation records, and LFSR state.
@@ -103,25 +90,12 @@ the same-edge action/reload schedule. A universal SAT check covers arbitrary
 state, samples, and all four mutation records; the runtime comparison uses frozen
 pre-lookahead execution logic as its reference.
 
-Starting components:
-
-- 16-bit datapath.
-- One serial shift unit (for sampling/emitting protocol bits).
-- One counter/comparator.
-- One CRC/LFSR unit (doubles as the fault-injection pseudo-random source, per
-  `SPEC.md` §8 — reuse rather than duplicate this block if the timing/area budget
-  allows; log the decision either way).
-- A small register bank per context.
-- A shared mailbox/FIFO (for transducer-mode data passing between ports, and for
-  data reaching the host configuration interface).
-- The scheduler itself.
+The implementation has one eight-bit shifter and one four-bit counter per
+context, a shared 16-bit fault LFSR, and a separate loader CRC16. No mailbox
+or FIFO is exposed for application data.
 
 ## 4. Real-time front end (shared, before reaction cells)
 
-- Input synchronizers (standard 2-flop or configurable 2-/3-stage synchronizers
-  for every external input, to correctly handle asynchronous signals — this is
-  also *why* the timing guarantee in §2 is phrased "after the synchronized event,"
-  not "instantaneous").
 - The loaded runtime uses one shared first-stage sampler and three separate,
   hierarchy-preserved consumer banks: one for the contract monitor and one for
   each loaded reaction cell. Each consumer has its own registered second-stage
@@ -132,12 +106,6 @@ Starting components:
   no added external-input latency or pipeline cycle.
 - Rising/falling-edge detectors.
 - Pin-pattern comparator (for masked-pattern wait conditions).
-- Per-pin inversion (cheap way to support polarity differences between
-  protocols/devices without separate logic).
-- Optional 2- or 3-sample glitch filtering (configurable, since some protocols
-  need it and some don't — don't pay the area cost unconditionally if it can be
-  gated).
-- Input snapshot register.
 - Configurable push-pull/open-drain output control per pin — this is the hardware
   mechanism enforcing `SPEC.md` §13's "open-drain pins never actively drive high"
   static-check guarantee; the RTL must make driving high on an open-drain-mode pin
@@ -145,41 +113,12 @@ Starting components:
 
 ## 5. Memories
 
-Starting point (verify and adjust via synthesis, per the note at the top of this
-document):
-
-- 32 fixed 128-bit state descriptors (4,096 bits), runtime-writable as eight
-  16-bit words per descriptor. This replaces the original 128-entry synthesis
-  starting point after the measured comparison in `PHASE5_ABI_PROPOSAL.md`.
-- 32–64 compressed trace entries (supports both `SPEC.md` §9's contract-violation
-  capture and §10's capture/replay trace buffer — these can likely share the same
-  physical buffer; if implemented separately, log why in `decisions.md`).
-- A few bytes of mailbox storage.
-
-The descriptor memory has one shared combinational 128-bit read bus and one
-shared write port. Each context has one selector decoding its four registered
-event, alternate, timeout, and pending successor state IDs. A separate
-pending-first grant chooses between the two already-decoded one-hot rows, then
-two read selector banks feed adjacent 32-bit slices. The grant therefore adds
-one shallow row mux after local decode instead of selecting among binary
-addresses before the decoder. Decoder and selector hierarchy is retained
-through technology mapping; storage and read-data logic can still optimize
-across the top level.
-
-The runtime exposes registered candidates, six local decision bits, and the
-separate final-row grant. The loader duplicates the shared 128-bit result into
-the existing 256-bit interface, while only one reload is serviced per edge.
-The memory contents, loader stream/CRC, load enables, same-edge actions, and
-inclusive two-cycle rearm schedule retain their prior behavior, with no added
-register. Local SAT proves a complete 32-bit read slice against the selected
-context reference for arbitrary candidates, decisions, grant, and memory data;
-the four identical slice instances are structurally checked in the top-level
-netlist. Physical signoff still requires a new exact-commit routed report.
-
-Trace memory should stay small by design (see `SPEC.md` §9's "capture the first
-violation plus a small window" property) — resist the temptation to grow trace
-depth "to be safe." Small, well-targeted capture is a deliberate feature, not a
-limitation to work around.
+The descriptor table stores 32 × 128 bits and accepts eight 16-bit words
+per row. Each context has its own 128-bit successor path as described in
+§3. Each also has four 32-bit mutation records and four 32-bit contract
+records. The monitor RTL has four internal trace entries. Its timestamp,
+record ID and trace are unconnected at the wrapper and may be pruned by
+synthesis. External observation uses the trigger and compact status.
 
 ## 6. Host configuration interface
 
@@ -223,7 +162,8 @@ hold a selected pin low, repeat a selected action, or defer a selected release
 by a bounded byte-sized interval. Open-drain output drive remains behind the
 existing low-only mask, including all fault paths. Pin-targeted records carry
 the bound physical pin in their low three bits; data/action records retain the
-seeded threshold there.
+seeded threshold in the low byte for flip and delay. The host option
+`--fault-threshold` selects an inclusive value from 0 to 255, default 255.
 
 ## 8. Contract/assertion checker
 
@@ -259,8 +199,7 @@ bidirectional pins to the loaded runtime and releases them while loading/halted.
 The compiler emits the accepted 32 × 128-bit descriptor format and a CRC-protected
 loader stream for protocol and supported Phase 6 sources. Two generic reaction
 cells execute the loaded descriptors. Their event/action fast paths are
-independent; descriptor rearm uses two local candidate decoders followed by a
-shared final read bus with the bounded pending-first reload policy in §3.
+independent; descriptor rearm uses two local candidate decoders followed by private read paths and the pending-first reload policy in §3.
 Mutation and contract records stay outside the descriptor fast
 path. The final output stage masks values on compiler-declared open-drain pins,
 making an active high drive structurally impossible even for malformed
@@ -269,8 +208,8 @@ descriptor or fault action bits.
 Unit simulation covers frame synchronization and partial-frame recovery, ordered
 writes, CRC and target rejection, compiler-stream loading, event/timeout execution,
 simultaneous two-context arbitration, halt-time pin release, and full top-level
-serial loading. Generic synthesis reports 12,344 cells. This is not a physical-fit
-claim; IHP hardening is still required.
+serial loading. The [verification guide](../docs/verification.md)
+lists the corresponding tests and proof boundaries.
 
 ## 11. What to build in what order (mirrors `IMPLEMENTATION.md`, restated here for
 build-time reference)

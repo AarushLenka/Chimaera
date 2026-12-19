@@ -16,6 +16,14 @@ without an explicit logged decision is the *shape* of what the language expresse
 contract blocks) — that shape is load-bearing for the architecture in
 `ARCHITECTURE.md`.
 
+## Implemented subset at g7b
+
+See the [programming guide](../docs/programming.md), [loaded examples](../examples/loaded/)
+and [lowering code](../chimaera/backend.py). A parsed host object may
+exceed the hardware subset. Check the loader flag and packed row count.
+The optional host fault threshold applies to flip and delay records.
+The original grammar and goals below include proposed syntax.
+
 ## 1. Design goals for the language itself
 
 - Human-readable enough that Hausen (a competent engineer, new to this specific

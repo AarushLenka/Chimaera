@@ -2,16 +2,21 @@
 
 ## 1. One-sentence description
 
-A two-port, event-driven timed-transducer ASIC with fixed-latency reaction cells,
-deterministic fault injection, runtime temporal-protocol assertions, and a formally
-checked protocol DSL — submitted to Tiny Tapeout for the Jane Street–sponsored
-competition, deadline **January 18, 2027**.
+A programmable protocol transducer with two event-driven contexts,
+deterministic fault injection, runtime timing checks and a statically
+checked host language.
+
+**Scope at g7b.** The implementation is frozen. The feature lists and
+demo goals below describe the original design targets. Use the
+[verification matrix](../docs/verification.md) for demonstrated subsets.
+Simulation covers selected programs. No fabrication or portal acceptance
+is implied. Separate block equivalence checks cover selector, lookahead
+and event logic. The compiler has conditional scheduling assumptions.
 
 ## 2. Competition constraints (hard limits)
 
-- **Area budget:** 24 Tiny Tapeout tiles, ≈0.7 mm², roughly 24,000 logic cells
-  *before* routing/overhead is subtracted. Treat the real usable budget as lower
-  than the raw cell figure.
+- **Area budget** — 32 Tiny Tapeout tiles (8 × 4), 1724.16 × 710.64 µm.
+  See the [disposition](../submission/evidence/organizer-disposition.json).
 - **Deadline:** January 18, 2027.
 - **Judging emphasis (per Jane Street):** unique functionality and novel design and
   verification methods — not "supports the most protocols."
@@ -116,10 +121,9 @@ defines the actual expressible fault grammar):
 - Bit/CRC corruption while preserving payload structure.
 - Clock stretching, duplicated edges, late-released open-drain lines.
 
-**Reproducibility requirement:** every fault run must be exactly replayable from
-`(program hash, random seed, trigger count)`. Use a small LFSR (linear-feedback
-shift register) for the pseudo-randomness source — this is a hardware-cheap,
-well-understood, and fully deterministic-from-seed choice.
+**Replay requirement** — Retain the loader bytes, seed, threshold, reset
+schedule and sampled inputs. The shared LFSR advances on any cycle with a
+fire, including simultaneous activity in two contexts.
 
 ## 9. Runtime protocol contracts (timing assertions)
 
@@ -137,11 +141,11 @@ On violation, the chip must (all four, not a subset):
 ...while continuing to operate and incrementing a violation counter (a violation
 is recorded, not fatal to the chip's operation).
 
-**Key hardware property:** the monitor must capture the *first* violating
-transition plus a small window of events immediately before and after it — not
-attempt to buffer large amounts of normal, non-violating traffic. This keeps trace
-memory small (see `ARCHITECTURE.md` §5) while still being maximally useful for
-debugging.
+**Implemented boundary** — The monitor RTL has a four-entry circular
+trace through the first violation. Only trigger and compact counter
+status are exposed. There is no serial trace readout or post-trigger
+window. Release lasts a clock per violation and the trigger persists
+until chip reset.
 
 ## 10. Capture → compile → replay (host-side)
 
@@ -186,16 +190,10 @@ fabrication (Phase 9 of `IMPLEMENTATION.md`).
 
 ## 12. Host configuration interface
 
-A small SPI-like configuration interface (not a general-purpose CPU — see
-`ARCHITECTURE.md` §6 for why a full CPU is explicitly avoided here) used to:
-
-- Halt/resume execution.
-- Load program memory.
-- Set per-pin modes (push-pull vs. open-drain, direction).
-- Read counters and trace data.
-- Start a context at a selected timestamp.
-- Seed the fault-injection LFSR.
-- Read contract violations.
+A serial link controls halt, resume, descriptor writes, context entries,
+open-drain modes, seed, mutation and contract records. Every select
+returns a pre-command status word. The [programming guide](../docs/programming.md)
+gives the exact format. The hardware has no timestamped start command.
 
 ## 13. Proof-carrying microcode (compiler-side static checks)
 
