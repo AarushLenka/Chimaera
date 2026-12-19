@@ -4776,3 +4776,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The challenge images fit the original compiler. A different seed now gives a direct external control. A complete byte requires its own select interval and a gap. Pin timing is checked at specific rates. The release precheck uses a different PDK revision from the signoff run. No physical change or new signoff claim.
 
 **Status** — Implemented under the authorized post-freeze scope. Hosted results belong to their tested commits.
+
+## 2026-12-19 — Publish the test boundary and bind downloaded files to a full Git revision
+
+**Context** — A valid-looking commit marker does not say which revision produced an upload. Some early design goals, such as a serial trace dump, did not reach the wrapper. Pin traces can also be misread as physical measurements.
+
+**Decision** — Add an explicit expected revision option to the route verifier. Keep the sealed package untouched. Document operation, coverage and caveats separately, including the reset programs, status timing, conditional scheduling, independent decoder logic, failure controls, AI assistance and the accepted physical trade. Draw the plots from raw samples and retain only compact results in Git. Mark design targets and historical checkpoints as such.
+
+**Alternatives considered** — A rolling update to the sealed status or a new commit for each run would lose the link between evidence and tested revision. The owner instructions derive permalinks from the checkout. Run receipts stay outside the package.
+
+**Consequences** — Reviewers can reproduce the loaded experiment and bind the exact GDS, LEF and full netlist to an Actions run. Internal timestamp, trace and violation ID have no host read command. The public checkout does not contain the large working databases required to rerun the entire physical flow.
+
+**Status** — Implemented and checked locally. Final hosted evidence is keyed to the pushed revision.
