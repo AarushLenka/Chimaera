@@ -33,16 +33,17 @@ def test_reconfigure(chip):
     chip.frame(0, expected=0xc0000000, mask=0xf0000000)
     chip.load("phase5/i2c_ack.chi", roles("i2c_ack", sda=4, scl=5), idle=48)
     # Open-drain I²C master. A released SDA reads high unless the device sinks it.
-    bus = [48]*10
+    bus = [48]*250
     windows = []
-    for address in (0x43, 0x42):
-        bus.extend([32]*8)
-        for n in reversed(range(8)):
-            sda = ((address * 2 >> n) & 1) << 4
-            bus.extend([sda]*8 + [sda | 32]*8)
-        bus.extend([16]*8)
-        windows.append(len(bus))
-        bus.extend([48]*8 + [0]*8 + [32]*8 + [48]*10)
+    for low, high in [(250, 250), (65, 60)]:  # 100 and 400 kHz at 50 MHz
+        for address in (0x43, 0x42):
+            bus.extend([32]*high)  # START
+            for n in reversed(range(8)):
+                sda = ((address * 2 >> n) & 1) << 4
+                bus.extend([sda]*low + [sda | 32]*high)
+            bus.extend([16]*low)  # master releases SDA for the ninth clock
+            windows.append((len(bus), high, address != 0x42))
+            bus.extend([48]*high + [0]*low + [32]*high + [48]*250)  # STOP
     chip.play("ack", bus)
     traces = chip.execute()
     pulse_trace = traces["pulse"]
@@ -50,12 +51,13 @@ def test_reconfigure(chip):
     assert all(s.oe == 2 for s in pulse_trace[8:])
     ack = traces["ack"]
     assert all(s.oe in (0,16) and not s.driven for s in ack)
-    for start, nack in zip(windows, (True, False)):
+    for start, high, nack in windows:
         assert all(bool(s.bus & 16) == nack and s.oe == (0 if nack else 16)
-                   for s in ack[start:start+8])
+                   for s in ack[start:start+high])
+        assert all(not s.oe for s in ack[start+high+2:start+high+60])
     assert not ack[-1].oe
     chip.report(rejections=["short frame", "word order", "bad CRC"], pulse_cycles=4,
-                first_active_sample=8, i2c={"0x43":"NACK","0x42":"ACK"}, reset_between=False)
+                first_active_sample=8, i2c={"0x43":"NACK","0x42":"ACK"}, i2c_khz=[100, 400], reset_between=False)
 
 
 def rising(trace, mask):
@@ -235,12 +237,12 @@ def downstream(trace):
     return sum(bool(trace[i].driven & 2) << (7-n) for n,i in enumerate(edges))
 
 
-def test_guard(chip):
+def guard_run(chip, transfers):
     bindings = roles('guard', cs=7, sclk=4, mosi=5, clock=0, data=1, select=2)
     bindings.update(roles('observer', cs=7, mark=3))
     chip.load('loaded/guard.chi', bindings, idle=128)
     bus, intervals = [128]*12, []
-    for opcode, bits in [(2,8),(32,8),(159,8),(7,8),(3,7),(3,8),(2,8),(3,8)]:
+    for opcode, bits in transfers:
         begin = len(bus)
         _, stop = spi(bus, opcode, bits)
         intervals.append((begin,stop,opcode,bits))
@@ -257,7 +259,20 @@ def test_guard(chip):
         got = downstream(tail)
         assert got == (3 if opcode == 3 and bits == 8 else None)
         observed.append([f'{opcode:02x}', bits, got, len(marked)])
+    return observed
+
+
+def test_guard(chip):
+    observed = guard_run(chip, [(2,8),(32,8),(159,8),(7,8),(3,7),(3,8),(2,8),(3,8)])
     chip.report(transactions=observed, select=[2,104], clock_rises=list(range(8,104,12)))
+
+
+def test_sweep(chip):
+    # Exhaust the one-byte policy at this single spacing and clock rate.
+    observed = guard_run(chip, [(byte, 8) for byte in range(256)])
+    forwarded = [byte for byte, _, got, _ in observed if got is not None]
+    assert forwarded == ['03']
+    chip.report(forwarded=forwarded, blocked=255)
 
 
 def fault_oracle(seed, count):

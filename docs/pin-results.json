@@ -1,0 +1,389 @@
+{
+  "fault": {
+    "cycles": 18831,
+    "images": [
+      {
+        "bindings": {
+          "fault.flag": 1,
+          "fault.probe": 0
+        },
+        "crc": "9388",
+        "descriptors": 3,
+        "frames": 34,
+        "loader_sha256": "71cb8cb687762e86a487c703039ec833a7a55aea0053fb1c3209f58c947f70fc",
+        "options": {
+          "fault_threshold": 127
+        },
+        "seed": 4660,
+        "source": "loaded/fault.chi"
+      },
+      {
+        "bindings": {
+          "fault.flag": 1,
+          "fault.probe": 0
+        },
+        "crc": "9388",
+        "descriptors": 3,
+        "frames": 34,
+        "loader_sha256": "71cb8cb687762e86a487c703039ec833a7a55aea0053fb1c3209f58c947f70fc",
+        "options": {
+          "fault_threshold": 127
+        },
+        "seed": 4660,
+        "source": "loaded/fault.chi"
+      },
+      {
+        "bindings": {
+          "fault.flag": 1,
+          "fault.probe": 0
+        },
+        "crc": "9388",
+        "descriptors": 3,
+        "frames": 34,
+        "loader_sha256": "ff78b2098d4895c1e7e9bf2ef58a8b40081ec739f6960c7c75a5db702419917b",
+        "options": {
+          "fault_threshold": 127
+        },
+        "seed": 48879,
+        "source": "loaded/fault.chi"
+      }
+    ],
+    "result": {
+      "flags": [
+        "1010000111000001",
+        "1010000111000001",
+        "1111011100000110"
+      ],
+      "released_cycles": 1,
+      "seeds": [
+        "1234",
+        "1234",
+        "beef"
+      ],
+      "status_low_nibble": 9,
+      "threshold": 127,
+      "trigger": 173
+    },
+    "status_reads": 12
+  },
+  "guard": {
+    "cycles": 24653,
+    "images": [
+      {
+        "bindings": {
+          "guard.clock": 0,
+          "guard.cs": 7,
+          "guard.data": 1,
+          "guard.mosi": 5,
+          "guard.sclk": 4,
+          "guard.select": 2,
+          "observer.cs": 7,
+          "observer.mark": 3
+        },
+        "crc": "26a1",
+        "descriptors": 16,
+        "frames": 134,
+        "loader_sha256": "9f47a18aea58eeb7240e1b4cf9dd19fa8a6c7746f946b3e78a04c28eac5b72fd",
+        "options": {},
+        "seed": 1,
+        "source": "loaded/guard.chi"
+      }
+    ],
+    "result": {
+      "clock_rises": [
+        8,
+        20,
+        32,
+        44,
+        56,
+        68,
+        80,
+        92
+      ],
+      "select": [
+        2,
+        104
+      ],
+      "transactions": [
+        [
+          "02",
+          8,
+          null,
+          3
+        ],
+        [
+          "20",
+          8,
+          null,
+          3
+        ],
+        [
+          "9f",
+          8,
+          null,
+          3
+        ],
+        [
+          "07",
+          8,
+          null,
+          3
+        ],
+        [
+          "03",
+          7,
+          null,
+          2
+        ],
+        [
+          "03",
+          8,
+          3,
+          3
+        ],
+        [
+          "02",
+          8,
+          null,
+          3
+        ],
+        [
+          "03",
+          8,
+          3,
+          3
+        ]
+      ]
+    },
+    "status_reads": 3
+  },
+  "identity": {
+    "cycles": 21466,
+    "images": [
+      {
+        "bindings": {
+          "spi_flash_rewrite.cs": 7,
+          "spi_flash_rewrite.miso": 6,
+          "spi_flash_rewrite.mosi": 5,
+          "spi_flash_rewrite.sclk": 4
+        },
+        "crc": "0d5d",
+        "descriptors": 14,
+        "frames": 117,
+        "loader_sha256": "543e245449d8c3dd1fe708f508edb6be628d1a19740d5e97b5ba99a0a13447ec",
+        "options": {},
+        "seed": 1,
+        "source": "phase6/spi_flash_rewrite.chi"
+      }
+    ],
+    "result": {
+      "opcode": "9f",
+      "other": "9e",
+      "partial_bits": 4,
+      "recovery": "halt and resume",
+      "released_after_cs": 2,
+      "response": "ef"
+    },
+    "status_reads": 4
+  },
+  "pixel": {
+    "cycles": 54676,
+    "images": [
+      {
+        "bindings": {
+          "pixel.data": 1,
+          "pixel.start": 0
+        },
+        "crc": "1141",
+        "descriptors": 16,
+        "frames": 133,
+        "loader_sha256": "622266ffe7784680135483c0b05c1188402c13837f571a7ea94c8bbb58a6c368",
+        "options": {},
+        "seed": 1,
+        "source": "loaded/pixel.chi"
+      }
+    ],
+    "result": {
+      "first_rise": 15011,
+      "grb": "ff00ff",
+      "high_cycles": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "latch_low": 15547,
+      "period": 62,
+      "rejected_high": 23
+    },
+    "status_reads": 3
+  },
+  "reconfigure": {
+    "cycles": 32244,
+    "images": [
+      {
+        "bindings": {
+          "loader_pulse.request": 0,
+          "loader_pulse.response": 1
+        },
+        "crc": "ca08",
+        "descriptors": 2,
+        "frames": 21,
+        "loader_sha256": "7fc42421c3a97ab9796e027bcdcee3e283f58470a68fb230ff9e82f7a4c70fd0",
+        "options": {},
+        "seed": 1,
+        "source": "phase5/loader_pulse.chi"
+      },
+      {
+        "bindings": {
+          "i2c_ack.scl": 5,
+          "i2c_ack.sda": 4
+        },
+        "crc": "e435",
+        "descriptors": 6,
+        "frames": 55,
+        "loader_sha256": "6206a77e6cc8ad5088ea875e6c27226cb102326d5de54be2445d34cb0c84b01b",
+        "options": {},
+        "seed": 1,
+        "source": "phase5/i2c_ack.chi"
+      }
+    ],
+    "result": {
+      "first_active_sample": 8,
+      "i2c": {
+        "0x42": "ACK",
+        "0x43": "NACK"
+      },
+      "i2c_khz": [
+        100,
+        400
+      ],
+      "pulse_cycles": 4,
+      "rejections": [
+        "short frame",
+        "word order",
+        "bad CRC"
+      ],
+      "reset_between": false
+    },
+    "status_reads": 12
+  },
+  "scan": {
+    "cycles": 46532,
+    "images": [
+      {
+        "bindings": {
+          "scan.match": 5,
+          "scan.start": 0,
+          "scan.tck": 2,
+          "scan.tdi": 4,
+          "scan.tdo": 1,
+          "scan.tms": 3
+        },
+        "crc": "3c1a",
+        "descriptors": 32,
+        "frames": 261,
+        "loader_sha256": "8f57654e022e1c8fad403e18ccef5e2081b75663c267fac864f556df0c2e295b",
+        "options": {},
+        "seed": 1,
+        "source": "loaded/scan.chi"
+      }
+    ],
+    "result": {
+      "idcodes": [
+        "1ba00477",
+        "1aa00477",
+        "1ba00475"
+      ],
+      "match": [
+        true,
+        false,
+        true
+      ],
+      "period": 16,
+      "rising_edges": 43
+    },
+    "status_reads": 3
+  },
+  "sweep": {
+    "cycles": 81209,
+    "images": [
+      {
+        "bindings": {
+          "guard.clock": 0,
+          "guard.cs": 7,
+          "guard.data": 1,
+          "guard.mosi": 5,
+          "guard.sclk": 4,
+          "guard.select": 2,
+          "observer.cs": 7,
+          "observer.mark": 3
+        },
+        "crc": "26a1",
+        "descriptors": 16,
+        "frames": 134,
+        "loader_sha256": "9f47a18aea58eeb7240e1b4cf9dd19fa8a6c7746f946b3e78a04c28eac5b72fd",
+        "options": {},
+        "seed": 1,
+        "source": "loaded/guard.chi"
+      }
+    ],
+    "result": {
+      "blocked": 255,
+      "forwarded": [
+        "03"
+      ]
+    },
+    "status_reads": 3
+  },
+  "uart": {
+    "cycles": 29028,
+    "images": [
+      {
+        "bindings": {
+          "uart.rx": 0,
+          "uart.tx": 1
+        },
+        "crc": "d10f",
+        "descriptors": 19,
+        "frames": 157,
+        "loader_sha256": "45cce417c4a0ece31c25f68040b41e41517955fe880fd244e274b584ee072a39",
+        "options": {},
+        "seed": 1,
+        "source": "loaded/uart.chi"
+      }
+    ],
+    "result": {
+      "baud": 1000000,
+      "clocks_per_bit": 50,
+      "rejected": [
+        "52",
+        "low stop"
+      ],
+      "reply_after_start": 527,
+      "rx": "53",
+      "tx": "a6"
+    },
+    "status_reads": 3
+  }
+}

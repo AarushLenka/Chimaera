@@ -13,14 +13,39 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / 'test/pins'
-CASES = ['reconfigure', 'scan', 'pixel', 'uart', 'identity', 'guard', 'fault']
+CASES = ['reconfigure', 'scan', 'pixel', 'uart', 'identity', 'guard', 'fault', 'sweep']
+MODELS = {
+    'stdcell/verilog/sg13cmos5l_stdcell.v': 'b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2',
+    'stdcell/verilog/sg13cmos5l_udp.v': '5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055',
+    'io/verilog/sg13cmos5l_io.v': '204e15c480c16215bbf3eec9edba94104924a28fb81075ed63041f907c514ff9',
+}
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def sources(gates, work):
+def check_models(package, pdk, fetch):
+    marker = (package / 'evidence/PDK-SOURCES.txt').read_bytes()
+    revision = marker.decode().split()[1]
+    if fetch:
+        pdk.mkdir(parents=True)  # refuse an existing installation
+    elif (pdk / 'SOURCES').read_bytes() != marker:
+        raise SystemExit('The PDK marker differs from g7b')
+    for model, expected in MODELS.items():
+        path = pdk / ('libs.ref/sg13cmos5l_' + model)
+        if fetch:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            url = (f'https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/{revision}/'
+                   f'{path.relative_to(pdk.parent)}')
+            subprocess.run(['curl', '-fsSL', '--retry', '3', '-o', path, url], check=True)
+        if digest(path) != expected:
+            raise SystemExit(f'IHP model checksum mismatch for {path}')
+    if fetch:
+        (pdk / 'SOURCES').write_bytes(marker)
+
+
+def sources(gates, work, fetch):
     if not gates:
         return sorted((ROOT / 'src').glob('*.v'))
     package = ROOT / 'submission'
@@ -30,8 +55,7 @@ def sources(gates, work):
     if digest(nl) != manifest['files'][name]['sha256']:
         raise SystemExit('Gate netlist differs from the sealed manifest')
     pdk = Path(os.environ['PDK_ROOT']).resolve() / manifest['pdk']
-    if (pdk / 'SOURCES').read_bytes() != (package / 'evidence/PDK-SOURCES.txt').read_bytes():
-        raise SystemExit('The PDK marker differs from g7b')
+    check_models(package, pdk, fetch)
     std = pdk / 'libs.ref/sg13cmos5l_stdcell/verilog'
     functional = work / 'functional.v'
     subprocess.run([sys.executable, ROOT / 'scripts/prepare-ihp-functional-model.py',
@@ -44,10 +68,16 @@ def sources(gates, work):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--gates', action='store_true', help='use the g7b netlist and PDK_ROOT')
+    parser.add_argument('--fetch-models', action='store_true',
+                        help='download only three verified simulation files into a fresh PDK_ROOT')
     parser.add_argument('--jobs', type=int, default=2, choices=range(1, 9))
     parser.add_argument('--out', type=Path, help='new directory for raw samples and XML')
     parser.add_argument('--case', action='append', choices=CASES)
     args = parser.parse_args()
+    if args.fetch_models and not args.gates:
+        parser.error('--fetch-models requires --gates')
+    if args.gates and not os.environ.get('PDK_ROOT'):
+        parser.error('set PDK_ROOT for --gates')
     names = args.case or CASES
     if len(set(names)) != len(names):
         parser.error('each case may be selected once')
@@ -59,13 +89,13 @@ def main():
     print('Raw samples and XML in', work, flush=True)
     sim = work / 'pins.vvp'
     subprocess.run(['iverilog', '-g2012', '-s', 'pins_tb', '-o', sim,
-                    *sources(args.gates, work), BENCH/'pins_tb.v'], check=True)
+                    *sources(args.gates, work, args.fetch_models), BENCH/'pins_tb.v'], check=True)
     env = dict(os.environ, CHIMAERA_WORK=str(work), CHIMAERA_SIM=str(sim),
                PYTHONDONTWRITEBYTECODE='1', PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
 
     def test(name):
         xml = work / (name + '.xml')
-        node = f'test/pins/test_loaded.py::test_{name}'
+        node = f'test/pins/loaded.py::test_{name}'
         result = subprocess.run([sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider',
                                  '-q', '-s', node, '--junitxml', xml], env=env, cwd=ROOT,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
