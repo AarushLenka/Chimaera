@@ -1541,3 +1541,10 @@ capacitance, and signoff evidence remain mandatory.
 
 **Status:** RTL candidate implemented and locally verified; hosted physical
 validation pending
+
+## 2026-12-19 — Retire generated graph files
+
+This historical branch included an old Graphify report, indexes and tool paths.
+No build, test or document consumes them. The owner approved removing the
+45 generated files while retaining the branch history, design and evidence.
+The project now ignores the output directory so a local scan stays local.

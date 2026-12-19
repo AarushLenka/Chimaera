@@ -21,3 +21,5 @@ examples/phase5/*.manifest.json
 examples/phase5/*.random_test.py
 examples/phase5/*.states.dot
 examples/phase5/*.wave.txt
+
+/graphify-out/

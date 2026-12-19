@@ -1194,3 +1194,10 @@ path is no longer selected by the cross-context grant. The local gate passes
 host/compiler tests, RTL benches, runtime equivalence, lint, generic Yosys,
 and topology/SAT checks. The duplicated read logic may increase area, so an
 exact hosted GDS rerun must decide whether this is a viable physical repair.
+
+## 2026-12-19 — Check the legacy branch cleanup
+
+All 45 generated files matched the copies recorded in the private inventory.
+A search of the tracked source and workflows found no consumer. The cleanup
+keeps this branch's own parent and leaves the design, tests and workflows
+unchanged. The competition revision has a separate validation record.
