@@ -1,0 +1,89 @@
+// 1 Mbaud 8N1 at 50 MHz. A request of 0x53 elicits 0xA6.
+// The left shifter receives 0xCA because the wire sends bit zero first.
+protocol uart {
+    pin rx input
+    pin tx output
+
+    state init {
+        on level(rx, 1) {
+            drive tx high
+            goto idle
+        }
+    }
+    state idle {
+        on fall(rx) {
+            reset data
+            goto bit0
+        }
+    }
+    state bit0 {
+        sample rx into data
+        within 75 cycles else -> bit1
+    }
+    state bit1 {
+        sample rx into data
+        within 50 cycles else -> bit2
+    }
+    state bit2 {
+        sample rx into data
+        within 50 cycles else -> bit3
+    }
+    state bit3 {
+        sample rx into data
+        within 50 cycles else -> bit4
+    }
+    state bit4 {
+        sample rx into data
+        within 50 cycles else -> bit5
+    }
+    state bit5 {
+        sample rx into data
+        within 50 cycles else -> bit6
+    }
+    state bit6 {
+        sample rx into data
+        within 50 cycles else -> bit7
+    }
+    state bit7 {
+        sample rx into data
+        within 50 cycles else -> stop_delay
+    }
+    state stop_delay {
+        within 49 cycles else -> stop
+    }
+    state stop {
+        on level(rx, 1) {
+        }
+        when data == 0xca -> start
+        goto idle
+        within 1 cycle else -> idle
+    }
+    // Coalesce consecutive equal symbols. Start and b0 are both low.
+    state start {
+        drive tx low
+        within 50 cycles else -> b1
+    }
+    state b1 {
+        drive tx high
+        within 100 cycles else -> b3
+    }
+    state b3 {
+        drive tx low
+        within 100 cycles else -> b5
+    }
+    state b5 {
+        drive tx high
+        within 100 cycles else -> b6
+    }
+    state b6 {
+        drive tx low
+        within 50 cycles else -> b7
+    }
+    state b7 {
+        drive tx high
+        within 50 cycles else -> quiet
+    }
+    state quiet {
+        within 100 cycles else -> idle
+    }
+}

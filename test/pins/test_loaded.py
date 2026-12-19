@@ -147,3 +147,71 @@ def test_scan(chip):
     assert decoded == list(zip(words, (True, False, True)))
     chip.report(idcodes=[f"{w:08x}" for w,_ in decoded], match=[m for _,m in decoded],
                 rising_edges=43, period=16)
+
+
+def uart_word(byte, stop=1):
+    bits = [0] + [(byte >> bit) & 1 for bit in range(8)] + [stop]
+    return [b for b in bits for _ in range(50)]
+
+
+def test_uart(chip):
+    chip.load('loaded/uart.chi', roles('uart', rx=0, tx=1), idle=1)
+    # Wrong data and broken stop bit precede a valid 8N1 request.
+    rx = [1]*12 + uart_word(0x52) + [1]*100 + uart_word(0x53, 0) + [1]*100
+    start = len(rx)
+    chip.play('uart', rx + uart_word(0x53) + [1]*600)
+    trace = chip.execute()['uart']
+    assert all(t.oe == 2 for t in trace)
+    edge = next(i for i,t in enumerate(trace) if not t.driven)
+    assert edge == start + 525 + 2
+    reply = trace[edge:edge+500]
+    bits = [int(bool(t.driven)) for t in reply[25::50]]
+    assert len(bits) == 10 and bits[0] == 0 and bits[9] == 1
+    byte = sum(bit << n for n,bit in enumerate(bits[1:9]))
+    assert byte == 0xa6
+    assert [int(bool(t.driven)) for t in trace[edge:]] == uart_word(byte) + [1]*(len(trace)-edge-500)
+    chip.report(rx='53', tx=f'{byte:02x}', baud=1_000_000, clocks_per_bit=50,
+                reply_after_start=edge-start, rejected=['52', 'low stop'])
+
+
+def spi(inputs, byte, bits=8, gap=120):
+    """Drive MSB first, change data on falling edges and sample on rising."""
+    inputs.extend([0]*6)
+    samples = []
+    for n in range(bits):
+        mosi = ((byte >> (7-n)) & 1) << 5 if n < 8 else 0
+        inputs.extend([mosi]*6)
+        samples.append(len(inputs))
+        inputs.extend([mosi | 16]*6)
+    inputs.extend([0]*6)
+    end = len(inputs)
+    inputs.extend([128]*gap)
+    return samples, end
+
+
+def test_identity(chip):
+    chip.load('phase6/spi_flash_rewrite.chi',
+              roles('spi_flash_rewrite', cs=7, sclk=4, mosi=5, miso=6), idle=128)
+    bus = [128]*10
+    _, rejected = spi(bus, 0x9e, 16)
+    samples, end = spi(bus, 0x9f, 16)
+    # Abort a new command before the first response. The existing firmware
+    # needs host intervention to re-arm capture after a partial byte.
+    spi(bus, 0x9f, 4)
+    chip.play('identity', bus)
+    chip.frame(0x30000000, 128)
+    chip.frame(RESUME, 128, expected=0xc0000000, mask=0xf0000000)
+    again = [128]*10
+    retry, _ = spi(again, 0x9f, 16)
+    chip.play('retry', again)
+    traces = chip.execute()
+    data = traces['identity']
+    assert all(not t.oe for t in data[:rejected])
+    assert all(t.oe == (64 if samples[7]+8 <= i < end+2 else 0) for i,t in enumerate(data))
+    for name, edges in [('identity',samples), ('retry',retry)]:
+        trace = traces[name]
+        assert all(trace[i].oe == 64 for i in edges[8:])
+        value = sum(bool(trace[i].driven & 64) << (15-n) for n,i in enumerate(edges) if n>=8)
+        assert value == 0xef and not trace[-1].oe
+    chip.report(opcode='9f', response='ef', released_after_cs=2, other='9e',
+                partial_bits=4, recovery='halt and resume')
