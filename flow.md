@@ -4328,3 +4328,487 @@ and the argument for starting it weakened rather than strengthened: the repair s
 between `DetailedRouting` and signoff in 3.1.0.dev3, only `RCX` -> `STAPostPNR`), so a clean 8x4
 signoff is a code change plus a reroute, not a config rerun. The 6x4 package in `submission/` is
 untouched: `submission/MANIFEST.json` 78bd2bf09f0e..., GDS ff87a5a21c3f..., zero dirty files.
+
+## 2026-12-11 — 8×4 residual closure attempt: probe, ECO, reroute
+
+Branch `submission-8x4` (commit `4f299a4`), pinned image, PDK under
+`/work/.local-cmos5l/pdk`. Everything below is scoping output under
+`scoping/8x4/runs/`; `submission/` is untouched.
+
+### Evidence that came first
+
+| Script | Output | Result |
+|---|---|---|
+| `checks/repair-probe2.tcl` | `runs/repair-probe2/` | one `repair_design -slew_margin 0.5 -cap_margin 0.2`: 466 → 26 violating rows, fanout 0 |
+| `checks/residual-classify.tcl` | stdout | survivors are logic nets (`nand2_1`/`nand3_1`) and CTS clock buffers |
+| `checks/residual-classify2.tcl` | stdout | survivor nets carry 1–2 loads after splitting — the SPEF was stale |
+| `checks/eco-close.tcl` | `runs/eco-close/` | first ECO: cap fixed, slew 53 → 12, buffers placed at the load end |
+| `checks/eco-close2.tcl` | `runs/eco-close2/` | midpoint placement, six rounds, stuck at 12 — stale-SPEF trap |
+| `checks/eco-close3.tcl` | `runs/eco-close3/` | single pass, but placement-estimated parasitics are useless: 1,690 pseudo-violations |
+| `checks/eco-close5.tcl` | `runs/eco-close5/` | final ECO: 8 upsizes + 8 midpoint splits, `tt_um_chimaera.eco.odb`, 750,057 µm² |
+
+Why the screen stalled, in one line: `repair_design` clears what it can (fanout,
+most slew), the survivors are nets it will not split and clock nets it cannot
+touch, and the cap limit is a library-wide 0.3 pF that upsizing does not raise.
+
+### Reroute invocation
+
+State injection rather than a full rebuild: the ECO database replaces the `odb`
+(and `sdc`) of the routed step's saved state, and the flow restarts at detailed
+routing, continuing through TrDRC, fill, RCX, signoff STA, Magic/KLayout DRC, LVS
+and the prechecks.
+
+```
+python3 - <<'PY'
+import json
+d = json.load(open("scoping/8x4/runs/g2-fanout8/84-openroad-detailedrouting/state_out.json"))
+d["odb"] = "/work/scoping/8x4/runs/eco-close5/tt_um_chimaera.eco.odb"
+d["sdc"] = "/work/scoping/8x4/runs/eco-close5/tt_um_chimaera.eco.sdc"
+d.pop("def", None)
+json.dump(d, open("scoping/8x4/runs/eco-close5/eco-state.json", "w"), indent=2)
+PY
+
+docker run -d --rm --name chimaera-g4-eco --network none --user 1000:1000 \
+  --cpus=10 --memory=16g -v "$PWD":/work -w /work \
+  ghcr.io/librelane/librelane@sha256:d109140b8f17fc54f4fca998beb8124f4949404ec52e339eebd2250854a18b5a \
+  librelane --pdk-root /work/.local-cmos5l/pdk --pdk ihp-sg13cmos5l --manual-pdk \
+  --design-dir /work/scoping/8x4 /work/scoping/8x4/config-g2-fanout8.json \
+  --run-tag g4-eco -j 10 -F OpenROAD.DetailedRouting \
+  -i /work/scoping/8x4/runs/eco-close5/eco-state.json
+```
+
+Measured open items at the time of writing: the reroute was in track assignment;
+no DRC, extraction or signoff number exists for it yet, and the 8×4 package still
+has no G4 evidence.
+
+## 2026-12-12 — 8×4 G4 attempt 1 (`g4-repair`) and attempt 2 (`g4-eco3`)
+
+### Attempt 1 — rebuild the tail with the post-GRT design repair enabled
+
+```
+docker run -d --rm --name chimaera-g4-repair --network none --user 1000:1000 \
+  --cpus=10 --memory=16g -v "$PWD":/work -w /work \
+  ghcr.io/librelane/librelane@sha256:d109140b8f17fc54f4fca998beb8124f4949404ec52e339eebd2250854a18b5a \
+  librelane --pdk-root /work/.local-cmos5l/pdk --pdk ihp-sg13cmos5l --manual-pdk \
+  --design-dir /work/scoping/8x4 /work/scoping/8x4/config-g2-fanout8.json \
+  --run-tag g4-repair -j 10 -F OpenROAD.GlobalRouting \
+  -i /work/scoping/8x4/runs/g4-repair-state.json \
+  -c RUN_POST_GRT_DESIGN_REPAIR=true \
+  -c GRT_DESIGN_REPAIR_MAX_SLEW_PCT=30 -c GRT_DESIGN_REPAIR_MAX_CAP_PCT=20
+```
+
+State came from `g2-fanout8/77-openroad-stamidpnr-2/state_out.json`. Step runtimes:
+global route 00:00:26, post-GRT design repair 00:00:53, detailed routing 05:44:16,
+Magic DRC 02:12:12, KLayout DRC 00:13:50, LVS 00:00:22, signoff STA 00:00:42.
+
+Result: route DRC 0, Magic DRC 0, KLayout DRC 0, LVS 0, setup 0, hold 0, but
+slew 0/0/307 and cap 27/26/23, fanout 47, one antenna-violating net. The
+`Checker.MaxSlewViolations` and `Checker.MaxCapViolations` steps ran and did not
+pass; the flow still wrote `final/`.
+
+### Attempt 2 — repair on real parasitics before routing (`g4-eco3`)
+
+`runs/g4-eco` is kept as the recorded negative for rerouting a routed database
+(181k violations at iteration 0). Attempt 2 instead repairs the wireless
+database `g4-repair/06-openroad-resizertimingpostgrt` using the extracted SPEF
+from `g4-repair/18-openroad-rcx`:
+
+```
+openroad -exit -threads 10 -no_splash scoping/8x4/checks/eco-pre-route2.tcl
+openroad -exit -threads 10 -no_splash scoping/8x4/checks/eco-pre-route3.tcl
+```
+
+`eco-pre-route2`: 1,464 violating rows → 12 after
+`repair_design -slew_margin 30 -cap_margin 20` (49 resized, 14 buffers in 52
+nets) → 8 rows after one split. `eco-pre-route3`: splits the three input nets of
+`_30837_` (nand3_1, no stronger cell, inputs driven by a22oi_1). Output
+`runs/eco-pre-route3/tt_um_chimaera.eco.odb`, 749,048 µm².
+
+Reroute launched from `OpenROAD.GlobalRouting` with the same `-c` overrides and
+state `runs/eco-pre-route3/eco-state.json`, run tag `g4-eco3`. At the time of
+writing it was in antenna repair; no DRC, extraction or signoff number exists for
+it yet.
+
+### Attempt 2 finished (`g4-eco3`)
+
+`g4-eco3` completed. Runtimes: global routing 00:00:26, detailed routing
+03:28:58, Magic DRC 02:09:31, KLayout DRC 00:13:40, RCX 00:00:17. Routing DRC 0
+(44 iterations), Magic DRC 0, KLayout DRC 0, LVS 0, hold 0, max slew
+0/0/0 (fast/typ/slow), max cap 1/0/0, max fanout 38, setup 26 violations at the
+slow corner (WNS -1.9525 ns, TNS -29.758 ns). Files in
+`scoping/8x4/runs/g4-eco3/final/`.
+
+The setup regression comes from two inserted buffers placed at
+(1716480, 703080) and (1718880, 703080) instead of the requested midpoint
+(1334160, 156870) of their net: see `decisions.md`, "Result of attempt 2".
+
+### Attempt 3 — ECO with hand placement (`g4-eco4`)
+
+```
+docker run --rm -v "$PWD":/work -w /work <image> openroad -exit -threads 10 \
+  -no_splash scoping/8x4/checks/eco-pre-route4.tcl
+```
+
+`eco-pre-route4.tcl`: reads `g4-repair/06-openroad-resizertimingpostgrt` and the
+`g4-repair/18-openroad-rcx` SPEF, runs `repair_design -slew_margin 30 -cap_margin
+20`, splits `_06370_`, then places all 15 new instances by its own legal-site
+search (mean origin of the connected cells as the target, two sites of clearance).
+Baseline 75 overlapping pairs, 35 after placement, 0 that involve a new cell.
+`report.estimate` after global routing and estimated parasitics: 0 violating pins.
+Output `runs/eco-pre-route4/tt_um_chimaera.eco.odb` and `.eco.sdc`.
+
+Reroute launched as `chimaera-g4-eco4` from `OpenROAD.GlobalRouting` with
+`-i runs/eco-pre-route4/eco-state.json` and
+`-c RUN_POST_GRT_DESIGN_REPAIR=false`. At the time of writing it was in antenna
+repair. No DRC, extraction or signoff number exists for it yet.
+
+## 2026-12-14 — 8x4 packaged and gated locally
+
+`g4-eco4` finished at 07:46 with every electrical and physical gate clean except
+42 fanout rows per corner. Steps taken after that:
+
+- `scoping/8x4/checks/classify-fanout.tcl` (read-only, ODB only) parsed the
+  slow-corner fanout table and printed each row with its master, driver net and
+  ODB signal type: 42 SIGNAL, 0 CLOCK, 0 POWER/GROUND; fanout 9-14; 5 rows above
+  the SDC limit of 10. Raw output in `scoping/8x4/runs/eco4-fanout-classify.log`.
+- `info.yaml` tiles changed from "6x4" to "8x4". `info.yaml` drives the precheck
+  template, so this was required before the precheck could be meaningful.
+- `scoping/8x4/checks/run-precheck.py` ran the unchanged pinned precheck on the
+  exact final GDS with the isolated KLayout wrapper. First attempt read the old
+  `info.yaml` and picked `tt_block_6x4_pgvdd.def`; it was killed at 16 minutes
+  and rerun. Second attempt picked `tt_block_8x4_pgvdd.def`, spent 2 h 18 m in
+  the DRC connectivity step, and passed: 9/9 checks, exit 0, GDS
+  `d74d16310e5186ff…`. Both `tt_block_8x4_pgvdd.def` and the 8x4 tile entry
+  exist in the pinned tools, so nothing was hand-made for this.
+- Gate simulation on the shipped netlist in `scoping/8x4/runs/gl-test-eco4`:
+  TESTS=6 PASS=6 FAIL=0 SKIP=0.
+- `audit-physical-signoff.py` on `g4-eco4`: PASS on recorded gates, after its die
+  check was changed from the fixed 6x4 box to a declared allocation.
+- `scoping/8x4/checks/build-8x4-package.py` assembled 247 hashed files, then
+  `verify-custom-gds.py --package … --require-ready` passed. The package was
+  moved into `submission/`; the 6x4 package moved to
+  `scoping/8x4/submission-6x4-retired/`.
+- `verify-submission-route.py` also passes with tiles 8x4 against the pinned
+  tile table.
+
+Open, unchanged by this: hosted workflow not run, portal acceptance not
+submitted, and the 42 signal-net fanout rows still exist.
+
+## 2026-12-14 21:4x — attempt 6: ECO on the g5 signoff view, reroute launched
+
+Input: `runs/g5-fanout-split/final/odb` and `final/sdc`, the first 8x4 signoff view
+whose DRC, LVS, antenna, setup, hold and slew checks are all clean.
+
+g5 numbers (`final/metrics.json`): fanout 27 per corner, cap 1 per corner, slew 0,
+setup ws +0.384329 ns, hold ws +0.105354 ns, `design__violations` 0, LVS error 0.
+
+ECO script `scoping/8x4/checks/eco-pre-route6.tcl` (copy of the attempt 5 script,
+two edits: input paths, and cap rows can now trigger a buffer as well as fanout
+rows). Log `runs/eco-pre-route6.log`:
+
+```
+ECO_FANOUT_ROWS_BEFORE 81
+ECO_APPLIED split=27 failed=0
+ECO_PLACE_SUMMARY far=22 moved=27 unmoved=0 travel_over_44um=2
+ECO_NEW_OVERLAPS 0
+ECO_DONE
+```
+
+81 rows = 27 nets x 3 corners, so the split covers every remaining fanout net. All
+27 buffers reached a legal site; none was left unplaced; no new instance overlaps
+another. `net4890` is among the 27, so its cap row is addressed by the same buffer.
+
+State for the resume: `runs/eco-pre-route6/eco-state.json` (odb and sdc from
+`eco-pre-route6`; downstream entries point at the g5 steps so no stale g4 file is
+read).
+
+Flow: container `chimaera-g6`, tag `g6-fanout-split2`, started 21:42, resumed with
+`-F OpenROAD.GlobalRouting`, `-c RUN_POST_GRT_DESIGN_REPAIR=false`, same config
+`config-g2-fanout8.json`. First steps 02-04 ran, so the resume took.
+
+Note: `report.estimate` is 0 bytes again after `estimate_parasitics
+-global_routing`, so there is no pre-route electrical screen. The first electrical
+numbers come from step 18 after the reroute.
+
+## 2026-12-14 22:10 — g6 checked early, gate armed
+
+`g6-fanout-split2` resumed from `eco-pre-route6/eco-state.json` at 21:42 and
+reached `07-openroad-detailedrouting` at 21:45. Detailed routing is the long
+step: it took 4 h 22 m on `g5`, so the expected end is about 02:00-03:00 IST on
+15 December, not 05:00-06:00 as first stated.
+
+Early signals are the same or slightly better than `g5`: the first routing pass
+reports 8193 violations at 30 % against 8441 for `g5`, CPU use went from 1 core
+to 10 cores when the parallel phase started, and memory is 2.6 GB of 16 GB.
+
+The ECO itself was checked before the run: 27 nets split, 27 buffers placed,
+0 new overlaps, no clock, reset or power net in the split list, no net split
+twice. 22 of the 27 buffers were moved from their first site because the block
+is full; 2 moved more than 44 um (worst 59.04 um). That is the one real risk in
+this attempt, and only STA can price it.
+
+`scoping/8x4/checks/gate-run.py` decides accept or reject from the final
+reports. `wait-and-gate.sh` is running now (pid 126205) and will run that gate
+when the container exits, into `scoping/8x4/runs/g6-gate.log`.
+
+## 2026-12-15: `g6-fanout-split2` finished; gate says FAIL
+
+The flow ran GlobalRouting through ReportManufacturability with no error. All
+clear lines are in `flow.log` (route DRC, Magic DRC, KLayout DRC, LVS, antenna,
+power grid, setup, hold, slew, cap). Max fanout is 17 per corner; die area is
+1225260 um^2, same as g4-eco4. The `chimaera-g6` container is gone.
+
+The watcher (pid 126205) failed early: it could not open the log path before the
+directory existed and exited. The gate was run by hand instead and wrote
+`scoping/8x4/runs/g6-fanout-split2/gate-result.json`.
+
+Gate result: FAIL. Setup slow corner 0.446292 -> 0.375319 ns (-71 ps) and setup
+typ corner 7.802777 -> 7.751211 ns (-52 ps), both worse than the 25 ps limit.
+Fanout record also differs (17 vs 42 in the record) but in the safe direction.
+Cap, slew, DRC, LVS, antenna, power grid are clean. Shipped package stays at
+g4-eco4.
+
+
+## 2026-12-15: g6 gate PASS after user acceptance; finish chain armed
+
+User accepted the g6 setup drop (all slacks still positive). `gate-run.py` was
+changed to take `--accept-setup-drop=<reason>` and to treat a fanout record as
+an upper bound. With that, `g6-fanout-split2` passes: setup slow +0.375319 ns
+(-71 ps vs g4-eco4), typ +7.751211 ns (-52 ps), fast +11.153438 ns (-7 ps); hold
++0.109792 / +0.297869 / +0.620771 ns; fanout 17 per corner; cap, slew, DRC, LVS,
+antenna and power grid clean. g4-eco4 still passes the same script.
+
+Done so far: gate sim on the g6 netlist in `scoping/8x4/runs/gl-test-g6` passes
+6/6; fanout classification on the g6 ODB is 17 signal rows, 0 clock, 2 rows
+above SDC 10; precheck is running in `scoping/8x4/runs/g6-precheck` (about 2 h
+on the g4 run). `scoping/8x4/checks/finish-g6.sh` runs in the background. It
+waits for the precheck, builds the candidate package, runs the two verifier
+scripts and the physical audit, then swaps `submission/`. Log:
+`scoping/8x4/runs/g6-finish.log`.
+
+## 2026-12-16 — g6-fanout-split2 swap complete
+
+- Precheck g6 GDS exit_code 0 (finished_at 2026-12-16T00:09:03+05:30).
+- finish-g6.sh: build done; candidate verified; swap submission/ -> scoping/8x4/submission-g4-eco4-retired; candidate -> submission; re-verify PASS; verify-submission-route PASS; SWAP_DONE 2026-12-16T00:09:25+05:30; GDS_SHA e84e68b5a5cdfcdaea75087a650585cbe8a3edbde9c412c232bc22dd14235914; FILES 249.
+- Manifest fanout status ACCEPTED_BY_ORGANIZER; disposition counts 17 per corner; old GDS archived at scoping/8x4/submission-g4-eco4-retired with sha256 d74d16310e5186ffd51c2233455402e23f747d718c12070252f668909a5e5642.
+- Local commit, hosted workflow and portal submission still open.
+
+## 2026-12-17 — Tracing the remaining g6 fanout rows before attempt 7
+
+The current g6 GDS SHA-256 is `e84e68b5a5cdfcdaea75087a650585cbe8a3edbde9c412c232bc22dd14235914`.
+The 249-file verifier, recorded physical audit and custom route check passed again.
+The pinned classifier reproduced 17 SIGNAL, zero CLOCK and two above ten.
+All three extracted reports give the same pins and counts.
+
+The first read-only probe used a dbITerm method unavailable in this build. Its
+short log is retained. The corrected `scoping/8x4/checks/trace-g6-fanout.tcl`
+compares names. In `scoping/8x4/runs/g7-investigation/`, `odb-steps-v2.log`
+contains every driver and sink, master and cell centre in DBU. `compare.py`
+checked all nine snapshots and wrote the per-driver counts and hashes in
+`comparison.txt`. All 27 g6 splits stayed intact. The 17 new findings came
+from diode insertion, five at global route and twelve during detailed routing.
+The timing resizer reversed none. No design was changed by this investigation.
+
+## 2026-12-17 — Attempt 7 launched from g6 at 22:24 IST
+
+`runs/eco-pre-route7.log` under `scoping/8x4/` shows 51 initial rows, 17
+splits, 17 locally placed buffers, zero failed operations, zero overlaps and
+`ECO_DONE`. The independent check in `runs/g7-investigation/make-state.py`
+matched every original load to exactly one of the two branches and compared
+the SDC commands. Only a generated date comment changed. The new ODB SHA-256 is
+`8c3675130c2d3a86e2c84af08cf2ed3f291aacd6e1742f0277b107c636e26f4d`.
+The g6 step 37 state supplied the previous views and metrics. No old DEF,
+GDS or SPEF was passed into global routing. The resulting state SHA-256 is
+`0c9034811e69e542b387b03be44771aa5a1aaade8d1546cbed543f970e9def2a`.
+
+`chimaera-g7` resumed at OpenROAD.GlobalRouting with the pinned image,
+manual PDK, `config-g2-fanout8.json`, 10 CPUs, 16 GiB and
+`RUN_POST_GRT_DESIGN_REPAIR=false`. The resolved config matches g6 and step
+01 read the exact new state. Global routing reached zero overflow at 44.44%
+usage. Steps 02–04 ran and 19 diodes plus seven jumpers cleared the global
+antenna check. Three previously clean nets gained five diode pins. Step 06
+reports `_53640_/Y` at 11 and `_52394_/Y` and `fanout441/X` at nine.
+None is an original g6 offender. The pre-route estimates include missing
+route warnings as on g6. Only fresh extraction can establish the final result.
+
+Step 07 started. The detached watcher was live after one minute, waiting
+on container 8619938ff8bb. It captures exit status and the initial unmodified
+gate in `runs/g7-investigation/`. It cannot accept a regression or swap a package.
+
+## 2026-12-18 — The host powered off during g7 detailed routing
+
+After the user requested continuation, Docker showed that `chimaera-g7`
+exited one second before the shutdown journal ended. The last reported
+count was 5,354 in the first detailed routing pass. The watcher had been
+waiting for that same container when the machine powered off. There is
+no complete path from this partial pass to signoff. The original work tree
+and launch, log and exit evidence are retained in `scoping/8x4/runs/` under
+`g7-fanout-split3` and `g7-investigation`. Both the frozen baseline and
+pre-route hash lists verified after reboot.
+
+The candidate builder previously reused g6's classifier and setup exception.
+It now checks the selected run's three tables, classification, gate and simulated
+netlist and reports zero findings as PASS. The old builder is preserved in the
+investigation directory. Both real predecessor classifications and synthetic
+empty, missing and inconsistent table cases were checked. No package was built
+or exchanged. The shipped g6 and its organiser decision remain in place.
+
+## 2026-12-18 — Replay antenna insertion and launch the isolated recovery
+
+The user chose to apply the same hand-placed splits to newly violating
+signal nets after each antenna repair. In `runs/g7b-investigation/grt-v1`,
+three splits on the saved g7 step 05 database left 51,311 of 51,311 eligible
+nets with guides. In `drt-v1`, a replay of g6 after its first routing pass
+found 44 antenna nets and 47 pins, added 54 diodes and split the 17 fanout
+drivers. All 51,308 eligible nets had guides. Only 51,154 were wired at that
+point. This was a test of the ECO inputs to detailed routing.
+
+The first launcher exited 2 before starting a flow because the CLI had
+captured its list of flows before registration. The failed launcher and log
+are retained. The corrected launcher registers ClassicFanout first. At
+11:59:10 IST, container 2a43d216edba started a fresh GlobalRouting resume
+with the same state, configuration, manual PDK, 10 CPUs and 16 GiB limit.
+`runs/g7b-recovery/` contains the exact launch, hashes and watcher. Host
+suspend from 11:59:27 to 17:40:30 accounts for the long step 02 wall time.
+Steps 02–04 ran, and step 05 reproduced the interrupted g7 ODB SHA-256
+`5679a9a5887c17ea16b80c4c20d063c0c1a535e9f52c946ebde2f09592c3742e`.
+Before detailed routing pass zero, the new step split the three measured
+signal nets. The saved step 07 script SHA-256 is
+`c3c064c1ec4e39ae5c1ea7678fd6863ef0932e7a75fe0c76e5fbb889cd7a5cbe`.
+The watcher was live after resume. No extracted result yet.
+
+## 2026-12-19 — g7b detailed routing and extracted STA
+
+In `scoping/8x4/runs/g7b-fanout-antenna`, step 04 added 19 diodes. In
+step 07 the four ordinary detailed routing passes started with 3, 12, 1
+and 0 newly overloaded signal nets. Each received one hand-placed buffer.
+The first three passes exposed 42, 6 and 1 antenna nets and the associated
+repairs added 43, 6 and 1 diodes respectively. Each pass ended at zero
+route DRC with an empty DRC file. Step 07 took 08:08:38.150. Step 09
+reported zero antenna nets and pins. The comparison in
+`runs/g7b-recovery/drt-connectivity.log` covers 51,351 regular nets,
+33 added buffers and 69 new diodes relative to g6. Matching the split
+lists against each three-corner report found no extra splits.
+
+Step 18 extracted STA at 20 ns gave the following worst slacks. Every
+`checks.rpt` reported zero max fanout, max capacitance and max slew rows.
+
+| Corner | Setup ns | Hold ns | Setup change vs g4-eco4 ps | Setup change vs g6 ps |
+|---|---:|---:|---:|---:|
+| nom_fast_1p32V_m40C | +11.150736 | +0.108370 | −9.422 | −2.702 |
+| nom_typ_1p20V_25C | +7.741781 | +0.296468 | −60.997 | −9.431 |
+| nom_slow_1p08V_125C | +0.354099 | +0.624576 | −92.193 | −21.220 |
+
+Step 21 GDS SHA-256 is
+`3d62948f0333127f6fd4181c2861421ef62a48ae3f3c03d089a4b8815d2266d0`.
+At 02:11 IST Magic DRC was running. No final gate or package decision yet.
+
+## 2026-12-18 — Resume after the step 18 report and record timing approval
+
+The host clock moved back across midnight on resumption. The Docker
+timestamps and previous entries are left intact. The same Magic process
+was active, with elapsed time growing past 80 minutes. The g7b watcher
+remained live. The user approved the two reported slow and typical setup
+drops against g4-eco4 provided all other checks pass. No swap was approved.
+
+The extracted path review in `runs/g7b-recovery/path-comparison.log`
+matches the full precision worst slacks in the three STA metric sets to
+their individual reports. The worst slow setup path still goes from
+`_59447_` to `_60024_`. Its data arrival moved 25.759 ps later than g6
+and its required time moved 4.539 ps later. The path takes a different
+branch in the existing lookahead logic. None of the 33 added buffers is
+on the worst reported setup or hold path at any corner.
+
+## 2026-12-18 — g7b flow exit, gate, simulation and fresh precheck
+
+Container 2a43d216edba exited 0 without an OOM at 22:53 IST on the
+resumed host clock. Step 25 recorded a negative elapsed time across the
+clock discontinuity. Leave that file intact and disregard its duration.
+Magic reported completion with zero errors. The flow and final metrics
+also cleared KLayout and route DRC, LVS, illegal overlaps, disconnected
+critical pins, power grid, antenna nets and pins, setup, hold, max slew
+and max capacitance. `design__violations` is zero.
+
+The read-only final ODB classifier gave `FANOUT_TOTAL 0` and
+`FANOUT_OVER_SDC10 0`. The three extracted reports agree. The final
+DEF comparison preserved every g6 regular net endpoint after collapsing
+the 33 logged splits and excluding only the 69 added diode inputs.
+The final ODB SHA-256 is
+`926f531af4ba166bab65fcad001af9e0e2a13d8232422677ed55ddd08faa3d03`.
+
+The watcher preserved the original two-failure gate against g4-eco4.
+`runs/g7b-recovery/finish-g7b.py` checked the final slacks and original
+failures against the user's approval and ran the independent physical
+audit. The approved gate then passed with no warnings. An isolated
+`runs/gl-test-g7b-fanout-antenna` job ran six gate tests. All passed
+with no skips, failures or errors in the log or XML. The simulation
+input and final netlist share SHA-256
+`f9acfa0a7c8ac63775f6286666d7fcd111a41fe6b7ad3b5dae3d0ba4dd505dbe`.
+
+At 22:53:38 IST the pinned precheck started under the 3.11 environment
+in fresh `runs/g7b-fanout-antenna-precheck`. The recorded GDS SHA-256 is
+`3d62948f0333127f6fd4181c2861421ef62a48ae3f3c03d089a4b8815d2266d0`.
+A local wrapper bounds KLayout to ten CPUs and 16 GiB with no network.
+The finisher stops before any swap.
+
+## 2026-12-19 — Exact-GDS precheck and candidate verification
+
+The host suspended at 23:40 IST on 18 December and resumed at 14:35 IST
+on 19 December. The precheck resumed in the same process. Its recorded
+elapsed time includes the suspension. At 15:10:06 IST the fresh
+`g7b-fanout-antenna-precheck` returned 0. Its provenance matches GDS
+SHA-256 `3d62948f0333127f6fd4181c2861421ef62a48ae3f3c03d089a4b8815d2266d0`.
+All nine XML cases passed without skips.
+
+The finisher built a new candidate and stopped at CANDIDATE_VERIFIED
+at 15:10:16 IST after the readiness check and physical audit passed.
+The subsequent shell process lookup for the finished watchers returned
+no match. The direct logs and candidate verification are in
+`scoping/8x4/runs/g7b-recovery/`. The candidate manifest SHA-256 is
+`e1e212565f1a3b7ed69042b63bc1fc74d8f3f562dc2d9bd7fd78220fd52a9247`.
+Its 278 file hashes passed. All 275 copied payloads matched their inputs
+after decompression where applicable. The 19 precheck script hashes
+matched the pinned tools. The gate receipt, extracted reports, classifier,
+manifest and organiser record agree on zero findings. A temporary
+repository view used the unchanged route verifier with the new candidate
+and actual workflow, tile table and configuration. This check passed.
+The installed g6 also passed its integrity and route checks at this point.
+
+## 2026-12-19 — g7b installed and reverified
+
+After the separate user approval, checked the frozen inputs, candidate
+readiness and physical audit once more. At 15:12 IST moved `submission/`
+to `scoping/8x4/submission-g6-fanout-split2-retired/` and moved
+`scoping/8x4/submission-g7b-fanout-antenna-candidate/` to `submission/`.
+The installed package passed `scripts/verify-custom-gds.py --require-ready`
+with 278 hashes and zero fanout rows per corner. The physical signoff
+audit of `scoping/8x4/runs/g7b-fanout-antenna` and
+`scripts/verify-submission-route.py` also returned 0. The archived g6
+passed its 249-hash readiness check. All 251 g6 files and all 280 g7b
+files, including the two READMEs and manifests, matched their respective
+pre-move bytes. The g6 GDS remains
+`e84e68b5a5cdfcdaea75087a650585cbe8a3edbde9c412c232bc22dd14235914`.
+
+`scoping/8x4/runs/g7b-recovery/swap.log` records the checks. The original
+input hashes were rechecked with the two g6 package paths mapped to their
+archive. The installed RTL and info snapshots match the working tree.
+No changes to RTL, user or merged config, `info.yaml` or the verifiers.
+The local 17-row task is complete. Git, hosted workflow and portal
+actions remain outside this approval.
+
+## 2026-12-19 — Check what the programmable demos show at the pins
+
+During a review of public protocol emulator projects, the 30 host tests,
+five Phase 6 demo groups and three Yosys block equivalence checks passed
+again. The checks cover descriptor reads, branch lookahead and event matching.
+The demo runner replays synchronized inputs against the runtime RTL. The
+existing six zero-delay gate tests exercise the fallback paths.
+
+A separate replay of the SPI firewall example covered 0x03, 0x02, 0x20 and
+0x9f. The four 21-cycle drive and enable traces were identical even though
+the reference model classified the commands differently. Both branches
+release MISO. The local replay script and 84 samples are in
+`scoping/8x4/runs/peer-review-20261219/firewall_check.py` and
+`firewall_trace.csv` in the same directory. To demonstrate enforcement,
+a future test would need an observable downstream effect after serial
+loading. This review left the RTL, examples and g7b package unchanged.

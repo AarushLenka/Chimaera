@@ -4222,3 +4222,507 @@ The measured split is **20 `fanout*` buffers, 11 `eco_load_*` buffers, 4 upper c
 buffers, 5 gate/flop outputs**, and the fanout of the non-leaf rows is 9-12 for 36 of them
 plus **16** for the 4 upper clock buffers. The leaf figures in the entry above (388 rows,
 fanout 10-18, distribution 24/75/147/94/34/6/1/4/3) are correct and unchanged.
+
+## D-2026-12-11-01 — the 8×4 slew residual is a slow-corner-only repair gap, not a routing defect
+
+The repair screen left 27 slow-corner slew and 3–4 capacitance violations and
+three rounds changed nothing. Two probes on the routed database (`runs/repair-probe2`,
+`runs/eco-close*`) established why:
+
+- `repair_design -slew_margin 0.5 -cap_margin 0.2` on the routed database finds
+  32 slew, 44 fanout and 4 cap violations and fixes most of them: 466 violating
+  report rows → 26. Fanout reaches zero. The resizer does see the slow corner;
+  the earlier screen's failure was its own per-pin limit edits, not blindness.
+- What survives is structural, not marginal. The twelve slew pins sit on eleven
+  nets driven by `sg13cmos5l_nand3_1` (no stronger variant exists) or
+  `sg13cmos5l_nand2_1`, loading 2–8 sinks plus antenna diodes. The resizer will
+  not split a net on its own here, and sizes up only within a cell family.
+- The capacitance violations are clock buffers: `fanout4862/X`,
+  `fanout4816/X`, `fanout4833/X`, `fanout4856/X`, `fanout4731/X`, all
+  `sg13cmos5l_buf_1` driving 2–10 sinks at 0.30–0.38 pF. LibreLane marks clock
+  nets `dont_touch` for the resizer, so they are never touched.
+- The library sets `default_max_capacitance : 0.3` for every cell, so sizing a
+  buffer up does **not** raise its limit. A cap violation is only removed by
+  taking load off the net. (This invalidates the first ECO attempt, which
+  upsized `fanout4862` three times and watched the measured cap rise.)
+
+Second finding, about method: iterating repairs against the extracted SPEF is
+meaningless once cells are inserted. The SPEF segment capacitances still
+describe the pre-ECO wires, so `_07535_` reported the same 2.7338 ns at its
+driver after six splits — each round "re-found" the same violation and chained
+another buffer. ECO decisions must be made from the baseline report, and judged
+only after reroute + re-extraction. `runs/eco-close2` is the evidence for that
+trap and is kept as a recorded negative.
+
+Decision: one deterministic ECO pass (`checks/eco-close5.tcl`) on the repaired
+database — upsize `nand2_1`→`nand2_2` where the family allows and no cap
+violation is involved, otherwise insert one buffer at the driver/load midpoint
+(`sg13cmos5l_buf_2` for slew, `sg13cmos5l_buf_4` for the clock cap nets) — then
+reroute, re-extract, and judge only on signoff STA. 8 upsizes, 8 splits, layout
+legalized, 750,057 µm². No timing number is claimed until RCX/STAPostPNR.
+
+## D-2026-12-12-01 — the missing post-GRT design repair was the real 8×4 gap
+
+`runs/g2-fanout8/resolved.json` records `RUN_POST_GRT_DESIGN_REPAIR = False`. The
+8×4 build therefore never ran `repair_design` at global route, which is the step
+that clears fanout and most slew. That, not the die size, is why the 8×4 build
+arrived at detailed routing with 44 fanout and 287 slow-corner slew violations
+while the 6×4 package had none.
+
+Rebuilt tail (`runs/g4-repair`, from `OpenROAD.GlobalRouting`, with
+`RUN_POST_GRT_DESIGN_REPAIR=true`, `GRT_DESIGN_REPAIR_MAX_SLEW_PCT=30`,
+`GRT_DESIGN_REPAIR_MAX_CAP_PCT=20`):
+
+| Check | Result |
+|---|---|
+| detailed-route DRC | 0 (449 → 0 over 44 iterations, 05:44:16) |
+| Magic DRC / KLayout DRC | 0 / 0 |
+| LVS | 0 errors, 0 unmatched |
+| setup / hold violations | 0 / 0 at all three corners |
+| max slew (fast/typ/slow) | 0 / 0 / **307** |
+| max cap (fast/typ/slow) | 27 / 26 / **23** |
+| max fanout | 47 (not gated by the flow) |
+| antenna | 1 violating net |
+
+So the repair at global route did not close the electrical checks: it judges slew
+on global-route estimates, and detailed routing adds the detours that push nets
+over. Of the 307 slow-corner slew violators, 278 are logic cells, 28 antenna
+diodes and 1 clock buffer; of the cap violators, 7 are CTS clock buffers and 16
+logic cells.
+
+Also recorded: rerouting an already-routed database is invalid. `runs/g4-eco`
+injected the ECO database into `OpenROAD.DetailedRouting` while the old detailed
+wires were still present; iteration 0 reported 181,456 violations and rose to
+182,161, against 39,252 for the clean run. Detailed routing must start from a
+database with no wires.
+
+Decision: repair against the extracted SPEF of a finished route while the
+database is still wireless. `checks/eco-pre-route2.tcl` does that on
+`g4-repair/06-openroad-resizertimingpostgrt` with `g4-repair/18-openroad-rcx`
+parasitics: 1,464 violating rows → 12 after `repair_design -slew_margin 30
+-cap_margin 20`, then one split → 8 rows (one pin). `checks/eco-pre-route3.tcl`
+splits that pin's three input nets. The remaining numbers from those scripts are
+not evidence: the SPEF still describes the pre-ECO wires, so they are only used
+to choose what to change. `runs/g4-eco3` reroutes that database from global
+routing and is the first run that can judge the result.
+
+### Result of attempt 2 (`g4-eco3`) and the placement rule it breaks
+
+`runs/g4-eco3` finished (Misc.ReportManufacturability 06:22). It is the first run
+that can judge the repaired database:
+
+| Check | Result |
+|---|---|
+| detailed-route DRC | 0 (03:28:58, 44 iterations) |
+| Magic DRC / KLayout DRC | 0 / 0 |
+| LVS | 0 errors |
+| max slew (fast/typ/slow) | 0 / 0 / 0 |
+| max cap (fast/typ/slow) | 1 / 0 / 0 |
+| max fanout | 38 |
+| setup violations, slow corner | **26**, WNS -1.9525 ns, TNS -29.758 ns |
+| hold violations | 0 |
+
+So the electrical repair worked — slew closed and cap fell from 27 to 1 — but it
+cost 2.6 ns of setup on one path. That is not a submittable result.
+
+Cause, from the DEF at `g4-eco3/06-openroad-resizertimingpostgrt`: the ECO
+inserted `eco_in_buf_117526` and `eco_buf_117525` into the `_30834_ → _30837_ →
+_40589_` path and both landed at (1716480, 703080) and (1718880, 703080), the top
+right corner of the core. Their driver `_30834_` is at (1338720, 147420) and their
+load `_30837_` at (1329600, 166320). The requested midpoint was (1334160, 156870).
+`detailed_placement` placed the new instances at the first free legal sites it
+found, not near the net. The slow corner then reports `_30834_/Y → eco_in_buf/A`
+at 1.81 ns of wire delay and 2.05 ns of slew, where the unrouted net `_06367_`
+was 0.34 ns and 0.24 ns slew. All 26 setup violators are endpoints of the single
+startpoint `input_frontend.loaded_cell1_bank/_067_/Q`.
+
+Rule for the next attempt: `insert_buffer -location` plus a global
+`detailed_placement` does not keep a new cell near its net at 62 % utilization.
+Set the instance origin explicitly and legalize it locally, then check the
+distance from the new cell to its driver and load before spending a route. A
+buffer placed hundreds of micrometres away turns a 0.3 ns net into a violation.
+
+`g4-repair` stays the timing-clean artifact (setup +0.639 ns, hold 0, DRC/LVS 0)
+and `g4-eco3` stays as the electrical-clean, timing-broken one. Neither is a
+signoff. Recorded, not promoted.
+
+### Attempt 3: place the ECO cells ourselves (`eco-pre-route4`, run `g4-eco4`)
+
+The defect found in attempt 2 is not only in our insert_buffer call: it is in the
+placer path itself. Measured on `g4-repair/06-openroad-resizertimingpostgrt`
+before any change of ours, 75 pairs of instances already overlap, and the 14
+buffers that the flow's own post-global-route `repair_design` added sit 39 µm to
+270 µm from the cells they connect. So `-location` plus a global
+`detailed_placement` is not a usable way to place a new cell at this utilization.
+
+Decision: `checks/eco-pre-route4.tcl` does the same repair as attempt 2 and then
+places every new instance itself. For each new instance it takes the mean origin
+of the cells on its nets as the target, walks the rows nearest that target, and
+takes the first site that is free with two sites of clearance on each side, using
+the real bounding boxes of the design. It then re-audits overlaps over the whole
+block and prints the pairs that involve a new instance. This is an exact legaliser
+for the 15 new cells only, and it is cheap.
+
+Measured result of that script: 366 baseline violating rows -> 3 after
+`repair_design -slew_margin 30 -cap_margin 20` -> 1 net split (`_06370_`, the
+700 µm net from `_30837_/Y`) -> 0 rows. All 15 new instances moved; worst travel
+after placement 44 µm, and 0 new overlapping pairs (the block keeps the 35 base
+overlaps it arrived with). The screen then runs global routing plus estimated
+parasitics and reports no violating pin at any of the three corners. That screen
+is what would have caught the corner placement in attempt 2, and it is now part
+of the ECO script rather than a later surprise.
+
+The reroute is launched with `RUN_POST_GRT_DESIGN_REPAIR=false`, because the
+input database is already the output of that repair and running it again would
+add cells with the same misplaced-placement defect.
+
+## 2026-12-14 — the organiser's answer settles both open questions
+
+Jane Street replied to the mail draft. Two statements matter and both are now
+recorded in `submission/evidence/organizer-disposition.json`:
+
+1. 32 tiles (8x4) may be submitted. Tiny Tapeout confirmed 8x4 as the maximum
+   allocation for the March 2027 CMOS5L shuttle, and each winner receives a full
+   8x4 slot.
+2. Max-fanout rows do not block acceptance. Tiny Tapeout precheck does not
+   enforce a fanout limit, and fanout rows counted against the Liberty default of
+   8 are acceptable when slew, capacitance, setup, hold, DRC and LVS are clean.
+
+Decisions taken on that basis:
+
+- The 8x4 build `g4-eco4` is the submission, not the 6x4 build. Its 42 fanout
+  rows are 42 SIGNAL nets at fanout 9-14 (`eco4-fanout-classify.log`); no clock
+  net appears. Only 5 of the 42 exceed the SDC limit of 10.
+- The fanout rows are RECORDED, not rounded to PASS. `MANIFEST.status.fanout` is
+  `ACCEPTED_BY_ORGANIZER`, and `verify-custom-gds.py --require-ready` clears a
+  non-zero count only when `evidence/organizer-disposition.json` exists, names
+  its source, and carries exactly the per-corner counts the signoff measured. If
+  the counts drift, the gate fails again.
+- The hardcoded 6x4 die in the gate scripts was the real blocker to packaging
+  8x4, not the design. `verify-custom-gds.py`, `audit-physical-signoff.py` and
+  `verify-submission-route.py` now accept a declared tile allocation and check it
+  against the pinned IHP tile table, so the die size is still verified and no
+  longer assumes one value.
+- Buffering the 42 nets is optional per the reply. It is deferred until after the
+  package exists, so a failed ECO attempt cannot cost the submittable state.
+- The old 6x4 package is retained on disk as
+  `scoping/8x4/submission-6x4-retired/` and in git at `ee3a34f`.
+
+Limits stated plainly: `hosted_workflow` and `submission_acceptance` are still
+NOT_RUN and NOT_SUBMITTED. Nothing here is a hosted precheck result.
+
+## 2026-12-14 — attempt 5 result, and the choice to try attempt 6
+
+`g5-fanout-split` ended 20:52 after 7 h 32 m. All gating checks are clean: Magic
+DRC clear, KLayout DRC clear, LVS clear, antenna 0 violating nets and 0 violating
+pins, setup worst slack +0.384 ns, hold worst slack +0.105 ns, max slew 0 rows.
+
+Two changes against `g4-eco4` (the package in `submission/`):
+
+* max fanout rows fell from 42 per corner to 27 per corner (down 15).
+* max cap rows rose from 0 to 1 per corner: `fanout4890/X`, 0.302497 pF against
+  the 0.300000 pF Liberty limit, over by 0.0025 pF. `fanout4890` is a buffer that
+  attempt 5 added, so the reroute created the row.
+
+Jane Street's exemption covers max-fanout rows only. A cap row is not covered, so
+`g5` is not acceptable as shipped and `submission/` stays at `g4-eco4`.
+
+The user chose to make one more attempt (option 2 in the reply): split every
+remaining fanout net, including `fanout4890`, and reroute again. Attempt 6
+(`g6-fanout-split2`) starts from the `g5` signoff view and splits 27 nets with one
+hand-placed buffer each. Cost is another 7-8 h, and the outcome may still not be
+zero fanout rows, so the exemption stays needed either way. If `g6` shows any cap,
+slew, setup, hold, DRC or LVS row, the shipped package stays `g4-eco4`.
+
+## 2026-12-14 — gate that decides attempt 6, and the watcher that runs it
+
+The user asked to make sure attempt 6 does not add problems. A rule that depends
+on somebody reading five reports by eye can miss a regression, so the accept or
+reject call is now a script: `scoping/8x4/checks/gate-run.py <run>`.
+
+The gate fails the run on any of these, for any corner:
+
+* max capacitance count above 0, or the flow's "No max cap violations found"
+  line missing from `flow.log`;
+* max slew count above 0, or that clear line missing;
+* setup or hold worst slack that is zero or negative;
+* setup or hold worst slack more than 25 ps worse than `g4-eco4` at the same
+  corner (checked per corner, not just the worst);
+* any max fanout row that the organizer record does not match exactly, or a
+  fanout count higher than the `g4-eco4` count;
+* any missing clear line for route DRC, Magic DRC, KLayout DRC or LVS, or a
+  non-zero design violation, antenna or power grid count.
+
+Checked against the two runs we have: `g4-eco4` passes, and `g5-fanout-split`
+fails on the cap row, the missing cap clear line, the organizer record mismatch
+(42 in the record, 27 in the run) and the 62 ps setup drop. So the gate is not a
+rubber stamp.
+
+`scoping/8x4/checks/wait-and-gate.sh` waits for the `chimaera-g6` container to
+exit and then runs that gate, writing `scoping/8x4/runs/g6-gate.log` and
+`g6-fanout-split2/gate-result.json`. It does not touch `submission/`. A pass is
+necessary but not sufficient: the package, precheck, gate simulation and the
+three verifier scripts still run before any swap.
+
+Limit: the gate reads the run's own reports. It cannot see a mistake that the
+flow itself makes in the same way twice, and it does not replace the hosted
+precheck.
+
+## 2026-12-15: ECO attempt 6 (`g6-fanout-split2`) rejected by the gate
+
+Flow completed with no error. All clear lines present: route DRC, Magic DRC,
+KLayout DRC, LVS, antenna, power grid, no setup, hold, slew or cap violations.
+Max fanout fell to 17 per corner (g4-eco4: 42). Die area unchanged (1225260 um^2).
+
+`gate-run.py g6-fanout-split2 g4-eco4` returns FAIL:
+- setup slow corner 0.446292 -> 0.375319 ns (-71 ps), over the 25 ps limit.
+- setup typ corner 7.802777 -> 7.751211 ns (-52 ps), over the 25 ps limit.
+- fanout record mismatch (42 in organizer record, 17 in run). This one is in the
+  safe direction: the run has fewer fanout nets than the accepted record.
+- all hard rows pass: cap 0, slew 0, design violations 0, antenna 0, power grid 0.
+- setup fast -7 ps, hold +18 / -0 / +9 ps, all inside the limit.
+
+Decision: keep the shipped 8x4 package at g4-eco4. The setup loss matches the
+risk noted before the run (2 buffers moved more than 44 um). No change to
+`submission/` or `info.yaml`.
+
+Limit: the gate decides from the run's reports and the one baseline run. It does
+not judge whether the 71 ps loss matters for the competition; the agreed rule
+rejects it, so it stays rejected. This was the last planned ECO; no further ECO
+is started without a new decision from the user.
+
+Record: `scoping/8x4/runs/g6-fanout-split2/gate-result.json`.
+
+
+## 2026-12-15: user accepts g6 timing drop; gate rule changed
+
+User reviewed the g6 numbers and accepted the setup drop because all setup and
+hold slacks stay positive. New rule for this adoption only: a setup margin lower
+than g4-eco4 is accepted when `gate-run.py` gets `--accept-setup-drop=<reason>`;
+the reason is stored in `gate-result.json`. All other gates are unchanged. The
+fanout record check now accepts a run count at or below the recorded count.
+
+`gate-run.py g6-fanout-split2 g4-eco4 ... --accept-setup-drop=...` returns PASS:
+- setup slow -71 ps (0.375319 ns), typ -52 ps (7.751211 ns), fast -7 ps
+- hold +18 / -0 / +9 ps
+- fanout 17 per corner, all signal nets (0 clock), covered by the record (42)
+- accepted regressions recorded in `scoping/8x4/runs/g6-fanout-split2/gate-result.json`
+- g4-eco4 still returns PASS with the same script.
+
+Gate simulation on the g6 final netlist in `scoping/8x4/runs/gl-test-g6`:
+TESTS=6 PASS=6 FAIL=0 SKIP=0. Fanout classification on the g6 ODB
+(`scoping/8x4/runs/g6-fanout-classify.log`): 17 SIGNAL, 0 CLOCK, 0 POWER/GROUND,
+2 rows above the SDC limit of 10. Exact-GDS precheck started in
+`scoping/8x4/runs/g6-precheck` (first try with system Python 3.14 failed on a
+missing package; reran with `.local-cmos5l/venv311/bin/python`).
+`scoping/8x4/checks/finish-g6.sh` waits for the precheck, then builds the
+package, verifies it, and swaps `submission/` only if every check passes; the
+g4-eco4 package goes to `scoping/8x4/submission-g4-eco4-retired`.
+
+## 2026-12-16 — g6-fanout-split2 shipped in submission/ (ECO attempt 6)
+
+- User accepted g6 on 2026-12-15 despite the setup drop (fast 11.153438 ns, typ 7.751211 ns, slow 0.375319 ns; all positive; hold 0.109792 / 0.297869 / 0.620771 ns). Gate pass uses --accept-setup-drop; all hard gates unchanged.
+- Precheck on the exact g6 GDS (sha256 e84e68b5a5cdfcdaea75087a650585cbe8a3edbde9c412c232bc22dd14235914) ran 21:44 to 00:09 IST and exited 0 (PROVENANCE.json in scoping/8x4/runs/g6-precheck).
+- finish-g6.sh chain: candidate build OK, verify-custom-gds --require-ready PASS (249 hashes, 8x4/20 ns), audit-physical-signoff PASS (fanout 17 each corner), swap of submission/ done, re-verify PASS, verify-submission-route PASS. SWAP_DONE 2026-12-16T00:09:25+05:30.
+- submission/ now holds g6: GDS sha256 e84e68b5a5cdfcdaea75087a650585cbe8a3edbde9c412c232bc22dd14235914, 249 files, manifest status.fanout ACCEPTED_BY_ORGANIZER, evidence/organizer-disposition.json counts 17 each corner.
+- Old packages archived: scoping/8x4/submission-g4-eco4-retired (GDS d74d16310e5186ffd51c2233455402e23f747d718c12070252f668909a5e5642), scoping/8x4/submission-6x4-retired.
+- The first finisher process died silently before the precheck ended; it was restarted detached at 23:51 IST and ran to completion. Reason for the first death is unknown. No partial action had happened.
+- Still open: local commit (not done), hosted workflow run, portal submission (user account needed).
+
+## 2026-12-17 — Why g6 still has 17 signal drivers above fanout eight
+
+The user requested an optional 8×4, 20 ns physical ECO while keeping the locally
+verified g6 package in place. The organiser's December 14 decision still applies.
+The December 15 timing decision covers g6 alone.
+
+Comparing the g5, ECO6, global-route, antenna, timing-resizer, three detailed-route
+and final ODBs shows that all 27 splits retained their original loads across the
+two branches. Neither branch of any of those splits exceeds eight. The 17 final
+drivers are disjoint from that list. They started at eight inputs each except
+`_50885_/Y`, which started at seven. Seven new antenna diode inputs on these nets
+pushed five drivers over eight in step 04. Step 05 preserved the load sets. Another
+18 diode inputs between drt-run-0 and drt-run-1 pushed 12 more over eight.
+`fanout2220/X` and `fanout4827/X` each acquired four and reached 12. They are the
+only ones above the SDC's ten. Liberty counts these inputs at its limit of eight.
+
+For attempt 7, retain antenna protection and split just the 17 measured signal
+nets. Count the buffer input on the parent, keep diodes with nearby functional
+loads and choose legal sites in both axes. Avoid another design repair and leave
+all checks enabled. A fresh full route can add diodes on unrelated nets, so the
+target is zero across the whole extracted design. No setup exception or package
+replacement is authorised for this attempt.
+
+## 2026-12-17 — Attempt 7 splits the 17 measured g6 signal nets
+
+`scoping/8x4/checks/eco-pre-route7.tcl` uses the g6 final ODB
+`29b5de798a71e4c6bab3b39bcc941208d43adeba880e00cc2f10ca02dbbe06d3`
+and its 20 ns SDC. The fixed cuts keep each diode with a nearby input and leave
+at least one spare pin per branch. For each new `sg13cmos5l_buf_2` the search
+compares free sites across rows by Manhattan distance, applies the row orientation
+and checks the actual bounding box. This avoids the long horizontal detours
+seen with the earlier first-row search. There is no extra design repair.
+
+The pre-route pass reported 752,131 µm² design area and 62% utilisation. All
+34 branches carry at most seven inputs, with the buffer counted on its parent.
+All 17 cells placed within 17.241 µm of their target by Manhattan distance.
+Zero overlaps and zero old signal or clock wires remained. The 51 initial
+corner rows fell to zero before antenna repair. The empty estimate provides
+no electrical result. The unmodified 8×4 configuration and g4-eco4 gate apply.
+
+The resumed run `g7-fanout-split3` reached detailed routing. The step 06
+report shows three other drivers over eight after step 04 diode insertion.
+The design-wide zero target remains open until extraction and full checks.
+
+## 2026-12-18 — Retain the incomplete g7 attempt at host power-off
+
+The g7 worker exited 137 at 23:27:47 IST on December 17. Docker reported
+`OOMKilled=false` and the preceding boot journal recorded system power-off
+at 23:27:48. Detailed routing completed four iterations at 39,480, 26,707,
+25,507 and 5,354 violations. It stopped during the next iteration with no
+routed ODB, final metrics or gate verdict. These figures describe progress
+only. No extracted area or timing result exists for the interrupted attempt.
+
+The saved wireless input to step 07 matches step 06 output byte for byte.
+Every one of the 51,335 regular nets was checked against the g6 terminal sets
+plus the 17 splits. Only 19 antenna diode inputs were added. The three
+newly overloaded nets already exist at this point. A fresh run must preserve
+the original evidence, test the new loads and repeat all signoff checks.
+
+## 2026-12-18 — Couple new signal splits to the antenna repair passes
+
+**Context** — All 17 g6 drivers met the limit after the initial splits, but
+the interrupted run already had three new findings from global antenna repair.
+
+**Decision** — The user selected an isolated Classic run with hand placement
+after each antenna repair, restricted to newly violating signal nets. Keep
+all checks intact. A repeat without extra splits would carry three known
+findings forward. A one-time split of those three could miss diodes inserted
+later by detailed routing. Neither setup loss nor a package swap is approved.
+
+`checks/run-antenna-eco.py` under `scoping/8x4/` extends the existing detailed
+routing step. It checks the pinned Tcl SHA-256, keeps the 80-step sequence and
+inserts `checks/eco-antenna-loads.tcl` before each ordinary detailed routing
+pass. The ECO requires identical three-corner reports, internal signal nets,
+diodes, legal sites, power connections and exact terminal partitions. It
+refreshes guides around changes and requires zero reported fanout rows before
+the router proceeds. All router passes, antenna tests and signoff checks remain.
+The first two screens were unrouted or partly wired tests only. No area or
+timing claim follows.
+
+**Status** — Recovery method confirmed by the user. The launched run
+`g7b-fanout-antenna` must qualify independently against g4-eco4.
+
+## 2026-12-19 — g7b reaches zero fanout under extracted load
+
+The isolated `g7b-fanout-antenna` run closed the Liberty limit of eight
+at fast, typical and slow. The step 18 checks also give zero slew and
+capacitance violations. All three setup and hold margins remain positive.
+The route needed 16 additional splits after the 17 pre-route splits.
+A comparison against the g6 DEF accounts for all new loads and preserves
+the original signal endpoints when collapsing just the logged buffers.
+
+The slow and typical setup losses against g4-eco4 exceed the 25 ps
+threshold. The comparison against g6 is useful for weighing the trade,
+but the gate still uses g4-eco4. An explicit decision on the g7b setup
+losses is required before the gate can accept them. Keep g6 in place
+through the outstanding physical checks and separate package decision.
+
+## 2026-12-18 — User approval for the two g7b setup changes
+
+**Context** — In session order this follows the 2026-12-19 step 18 entry.
+The host clock showed 2026-12-18 22:39 IST on resumption while Docker
+retained later timestamps. The run ID and the gate baseline are unchanged.
+The die remains 1,225,260 µm² with 0.622967 utilisation. At 20 ns the
+extracted setup and hold slacks in ns are +11.150736/+0.108370 fast,
++7.741781/+0.296468 typical and +0.354099/+0.624576 slow.
+
+**Decision** — The user replied “Accept these g7b setup drops and continue
+validation” for `g7b-fanout-antenna` only. The approval covers 92.193 ps
+less slow setup and 60.997 ps less typical setup against g4-eco4 if all
+other checks pass. Fast setup is down 9.422 ps and stays within the gate.
+The slow setup change from the shipped g6 is −21.220 ps.
+
+**Consequences** — Preserve the original gate result. Only the two named
+regressions may use the exception. The original g6 remains the fallback.
+A package swap requires a separate decision.
+
+**Status** — User confirmed the timing trade. Other physical checks pending.
+
+## 2026-12-18 — Physical signoff and gate results for g7b
+
+**Context** — `scoping/8x4/runs/g7b-fanout-antenna` completed with 752,651 µm²
+of standard cells on the 1,225,260 µm² die. Utilisation is 0.622967. Final
+extracted setup/hold slacks in ns are +11.150736/+0.108370 fast,
++7.741781/+0.296468 typical and +0.354099/+0.624576 slow. Max fanout
+at the Liberty limit of 8 fell from 17 to 0 at each corner. The SDC
+is byte-identical to g6. No clock net or signal net exceeds 10.
+
+**Decision** — The initial g4-eco4 comparison failed only for the 92 ps
+slow and 61 ps typical setup reductions. The original result remains in
+`runs/g7b-recovery/gate-first.json`. After the physical audit passed, the
+same gate with the user's g7b-only approval passed. The accepted result is
+in `gate-result.json` in the run and `runs/g7b-recovery/gate-approved.json`.
+There was no other exception. No organiser disposition is needed to
+clear the zero fanout count.
+
+**Status** — Physical audit and six zero-delay gate tests passed. The
+exact-GDS precheck is running. Keep g6 installed pending the precheck,
+candidate verification and a separate user decision.
+
+## 2026-12-19 — Qualify the zero-fanout g7b candidate
+
+**Context** — The fresh Tiny Tapeout precheck exited 0 on the exact
+`g7b-fanout-antenna` GDS. All nine XML checks passed. The already
+approved gate result, six passing gate tests and physical audit refer to
+the same run.
+
+**Decision** — Built `scoping/8x4/submission-g7b-fanout-antenna-candidate`.
+Report fanout as PASS with zero findings in all three corners. Keep the
+organiser's written statement separate from these measured counts. The
+package includes the final classifier, the approval in the gate receipt,
+the Classic extension, its executed routing Tcl and the associated hashes.
+
+**Consequences** — The verifier checked 278 payload hashes. The physical
+audit passed again. The route check also passed against the candidate in
+an isolated directory. The g6 fallback passed its own 249-hash check.
+The package decision remains independent of the earlier setup approval.
+
+**Status** — Verified candidate. Hosted workflow and portal submission
+are outside this local validation.
+
+## 2026-12-19 — Replace g6 with the verified g7b package
+
+**Decision** — The user explicitly chose “Archive g6, install g7b and
+reverify” after reviewing the candidate results. The 8×4 implementation
+in `submission/` is now `g7b-fanout-antenna`. Preserve g6 in
+`scoping/8x4/submission-g6-fanout-split2-retired/`. Both directories
+were moved on the same filesystem without regenerating any payload.
+
+**Consequences** — The installed design has zero max-fanout rows at the
+Liberty limit of eight in all three corners. Worst extracted setup is
++0.354099 ns and worst hold is +0.108370 ns. The setup trade is documented
+above and in `submission/evidence/gate-result.json`. The tile count, clock,
+RTL and SDC are unchanged. The GDS SHA-256 is
+`3d62948f0333127f6fd4181c2861421ef62a48ae3f3c03d089a4b8815d2266d0`.
+
+**Status** — User confirmed. Installation and all three post-swap checks
+passed. The retired g6 still passes its original readiness check. No
+commit, push, hosted run or portal submission was performed.
+
+## 2026-12-19 — Scope of the SPI firewall demonstration
+
+**Context** — A review of the programmable examples checked whether a device
+on the bus can observe the difference between the two command classes in
+`examples/phase6/spi_firewall.chi`.
+
+**Evidence** — The 0x03 read reaches the allowed state in the model. The
+0x02, 0x20 and 0x9f commands reach the blocked state. Both branches release
+MISO. The generated runtime RTL matched the expected drive value and enable
+on all 21 cycles of each trace. Both signals stayed zero in all four cases.
+
+**Consequence** — These tests demonstrate opcode classification. The internal
+state alone cannot establish that the downstream device received an allowed
+command or that it was protected from a blocked command. The separate SPI
+identity rewrite test still demonstrates an observable 0x9f to 0xef response.
+
+**Status** — Verification scope clarified. No design or package change.
