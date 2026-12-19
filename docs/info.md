@@ -1,75 +1,54 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
-## Chimaera
-
-Chimaera is an event-driven programmable protocol transducer ASIC project. The
-functional design is specified in `agent-docs/SPEC.md`; the current build
-contains the UART/I2C/SPI fallback programs, a CRC-protected loaded descriptor
-runtime, seeded fault records, timing-contract monitoring, and loadable
-cross-port proxy, translation, rewrite, and firewall examples.
-
 ## How it works
 
-The RTL contains two descriptor-driven reaction cells and one shared execution
-engine. Cell 0 receives and echoes UART 8-N-1 on `uio[0:1]`. Cell 1 is selected
-with `ui_in[1:0]`: `00` is an I2C target at address `0x42` on `uio[4:5]`, and
-`01` is an SPI mode-0 target on `uio[4:7]` that returns `0x3c`. I2C SDA/SCL
-outputs are structurally low-only. A valid host-loaded program takes ownership
-after `BEGIN`/commit/resume; its compiler-declared open-drain pins remain
-low-only, and contract violations trigger the fail-safe release path. The first
-cross-port example maps `uio[0]` to `uio[4]` with fixed edge latency. The last
-received byte appears on `uo_out` in the legacy fallback.
+Chimaera is a programmable protocol transducer. A host installs a table of
+events, deadlines, pin actions and successors. Two contexts can react to
+the same input edge. The host can then stop clocking the configuration port.
+Applications include a UART responder, an I2C address target, a JTAG scan
+controller and a one-byte SPI command gate.
+
+Use a 50 MHz system clock. With the project selected, hold active-low reset
+through eight rising edges. Keep configuration CS high and SCLK low. Wait
+six clocks after reset. The pinout table describes the reset programs.
+
+- Before loading, UIO 0 and 1 are UART RX and TX with 16 clocks per bit,
+  8N1. UI 1 and 0 select port B. With 00, UIO 4 and 5 are SDA and SCL for
+  address 0x42. With 01, UIO 4 through 7 are SCLK, MOSI, MISO and active-low
+  CS for a mode-0 target returning 0x3C. With 10 or 11 port B is disabled.
+- UI 2, 3 and 4 are active-low configuration CS, SCLK and MOSI. Leave UI 5
+  through 7 low. UO 0 returns status while configuration is selected. Outside
+  configuration the legacy receive byte appears on UO. In loaded mode UO 7
+  instead reports a sticky timing violation. The other legacy bits do not
+  report loaded data.
+- BEGIN takes over all eight UIO pins. Loading and halt release them. The
+  compiled bindings define their roles after resume. An open-drain output
+  can only sink or release.
 
 ## How to test
 
-GitHub CI runs the cocotb tests in `test/test.py`. They cover UART receive/echo
-and false-start rejection, I2C ACK/NACK and data capture, and SPI response,
-capture, and CS-abort behavior. A dependency-free local smoke test is also
-available. The host compiler and loaded-runtime replay checks are run with:
+Use `python3 scripts/pin-tests.py --case reconfigure` from the repository
+with Python 3.11, pytest and Icarus Verilog. It first rejects malformed
+loads, then programs a pulse generator and an I2C responder without reset.
 
-```sh
-python3 -m unittest discover -s phase5_tests -v
-```
+To reproduce the pulse, use the compiler at 50000000 Hz on
+`examples/phase5/loader_pulse.chi`. Bind `loader_pulse.request` to `uio[0]`
+and `loader_pulse.response` to `uio[1]`. Send the 84 bytes of the loader
+file as 21 separate 32-bit frames, most significant bit first. Keep SCLK
+below 12.5 MHz. Start at 1 MHz, idle low, sample on rising edges, change on
+falling edges and allow at least five system clocks around CS boundaries.
 
-The complete Phase 6 simulation evidence can be run with:
-
-```sh
-python3 scripts/phase6_demos.py
-```
-
-It covers the three basic endpoints, an I2C sensor slice with writable-byte
-capture/clock stretch/response delay, an SPI JEDEC identity rewrite, seeded
-fault replay, a new wire protocol, bit translation, and an SPI firewall. Every
-case is compared against the reference model and generated Icarus runtime.
-
-The first loaded transparent-proxy example can also be compiled directly with:
-
-```sh
-python3 -m chimaera examples/phase6/wire_proxy.chi \
-  --clock-hz 50000000 \
-  --bind 'wire_proxy.side_a=uio[0]' \
-  --bind 'wire_proxy.side_b=uio[4]'
-```
-
-The dependency-free RTL fallback smoke test remains available:
-
-```sh
-iverilog -g2012 -s smoke_phase4 -o /tmp/chimaera-smoke \
-  src/*.v test/smoke_phase4.v
-vvp /tmp/chimaera-smoke
-```
-
-For UART, hold `uio[0]` high when idle and send an 8-N-1 frame at one bit per 16
-input clocks. For I2C, select `ui_in[1:0]=00`; for SPI, select `01`.
+The sequence is BEGIN, sixteen descriptor words, context, pin modes,
+COMMIT (0xE040CA08) and RESUME (0x30000001). Status is captured at the
+start of each frame. During RESUME expect bits 31 and 30 high, error bits
+29 and 28 clear, two rows and CRC 0xCA08. Wait with request low and CS
+high. Raise request for twelve clocks. The simulated response rises two
+clock samples later and stays high for four clocks. To load a different
+image, quiesce the peer and begin again.
 
 ## External hardware
 
-No external hardware is required for simulation. Real hardware will require
-3.3 V-compatible serial interfacing appropriate to the Tiny Tapeout carrier.
+Simulation needs no board. For bench use, provide a clock, a serial host,
+compatible logic levels, common ground and an independent peer or logic
+analyzer. Isolate peer drivers during reset and ownership changes. Use
+external pull-ups for open-drain buses. Respect the program's event spacing.
+The SPI gate requires separate buses, a downstream select pull-up and a gap
+between commands. It does not forward addresses, data or replies.
