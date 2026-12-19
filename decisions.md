@@ -4726,3 +4726,24 @@ command or that it was protected from a blocked command. The separate SPI
 identity rewrite test still demonstrates an observable 0x9f to 0xef response.
 
 **Status** — Verification scope clarified. No design or package change.
+
+## 2026-12-19 — Reconstruct the three 8×4 package milestones
+
+**Context** — The owner authorized the submission branch, reversible cleanup and
+post-freeze software work. The live public default at 37d8b0d already contains
+eleven of the fifteen commits beyond the earlier cached ref.
+
+**Decision** — Preserve the working GDS, RTL, metadata, generated configs and
+all 280 package files. Use the saved g4 and g6 trees in an isolated index.
+Author dates reflect the last surviving file timestamps in each logical group
+(IST), except the documented g6 and g7b installation times. Committer dates
+record this reconstruction. The original clocks crossed midnight out of order.
+Retain the complete log suffix together at its last saved time.
+
+**Alternatives considered** — Editing earlier history or interpolating missing
+script versions would obscure provenance. The retired 6×4 files match HEAD
+at the start of this session. A duplicate tree would add no evidence.
+
+**Consequences** — Keep the action and support tool pins. The live ttihp27a
+tag differs, so check its compatibility separately. No change to any physical
+gate or organizer record. **Status** — Owner authorized.

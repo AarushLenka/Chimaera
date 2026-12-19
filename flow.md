@@ -4812,3 +4812,17 @@ release MISO. The local replay script and 84 samples are in
 `firewall_trace.csv` in the same directory. To demonstrate enforcement,
 a future test would need an observable downstream effect after serial
 loading. This review left the RTL, examples and g7b package unchanged.
+
+## 2026-12-19 — Recovered the 8×4 checkpoints
+
+The initial 4f299a4 tree and outstanding files were backed up before staging.
+Checked the 279 previous package files against Git, plus g4 (249 files), g6
+(251) and installed g7b (280). Their package commits are ee3a34f, 34b4037,
+f103901 and f2eed99. The selected investigation sources and receipts in
+`scoping/8x4/provenance` are copies from the original working directories.
+They document the executed flow and depend on those original run paths.
+The packaging script snapshot saved on December 17 is identified as such.
+
+Local readiness, physical audit and submission route all passed on g7b.
+The recorded precheck and six functional simulations predate this push.
+A fresh hosted check and owner submission remain separate steps.
