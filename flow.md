@@ -4842,3 +4842,11 @@ A clean checkpoint run passed 30 host tests, five runtime demo groups, the
 standalone benches, smoke, lint and three Yosys block checks. The generic
 hierarchy reported 50,540 cells before flattening. Cocotb passed all six
 fallback tests on RTL and the functional g7b netlist, with zero skips.
+
+## 2026-12-19 — A second port makes a command decision visible
+
+The fallback tests passed six of six at RTL and again at zero delay from the clean checkpoint. Thirty host tests, five replay groups, standalone benches, smoke, lint, synthesis and the three local equivalence checks also passed. The new harness samples only the wrapper, checks status and rejects a short host word, a displaced descriptor word and a bad CRC. The same instance changes from a four-clock pulse to an I2C responder without reset.
+
+The first command regenerator stretched the first high clock to seven ticks. The marker's reload collided with the serializer. Shortening the marker timeout to two ticks restored six high and six low. An external peer now sees eight downstream clock edges for 03 and none for the denied examples or the seven-bit abort. The RTL sweep passed all 256 byte values. The existing identity application needs a host restart after a partial opcode. That constraint stays visible.
+
+The seven initial pin experiments passed at RTL and on the manifest-matched netlist in separate jobs. A 23-cycle pixel high was rejected. Repeating seed 1234 repeated the flags, beef changed them, and a three-clock high tripped the four-clock contract. The expanded suite adds a sweep and replaces the accelerated I2C stimulus with 100 and 400 kHz. All eight passed at RTL. The expanded gate runs and hosted verification are tracked separately. All 280 files, source inventories, local verifiers and the retained physical audit still agree with the starting package.

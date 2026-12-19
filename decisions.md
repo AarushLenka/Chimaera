@@ -4764,3 +4764,15 @@ absolute paths. Rewriting the logs would destroy historical evidence.
 
 **Consequences** — Older launchers require restored run state. Public
 validation uses the frozen package. **Status** — Owner authorized.
+
+## 2026-12-19 — Demonstrate new protocols and observable decisions at the package boundary
+
+**Context** — The earlier loaded firewall selected branches without a downstream effect. A model and a runtime replay could agree while missing a loader, pin or timing error.
+
+**Decision** — Register the draw in 6fe9f57. Use actual SPI configuration frames and independent pin decoders for a bounded TAP scan and a digital GRB pixel. Keep the classification example and add a separate one-byte command regenerator and a second end-of-frame marker context. Exercise UART framing, identity, reprogramming and faults. Expose the existing inclusive threshold byte for flip and delay while keeping the old default. Run the same pin experiments on the verified g7b netlist. Preserve gds.yaml and use a second run for the competition's ttihp27a release because both actions publish the same artifact name.
+
+**Alternatives considered** — A transparent flash filter needs address/data handling and backpressure beyond the selected byte experiment. A new action in place of the pinned path would change the validation environment. The additional release run checks compatibility without disturbing that baseline.
+
+**Consequences** — The challenge images fit the original compiler. A different seed now gives a direct external control. A complete byte requires its own select interval and a gap. Pin timing is checked at specific rates. The release precheck uses a different PDK revision from the signoff run. No physical change or new signoff claim.
+
+**Status** — Implemented under the authorized post-freeze scope. Hosted results belong to their tested commits.
