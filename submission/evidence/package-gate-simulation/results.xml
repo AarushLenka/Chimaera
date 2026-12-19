@@ -1,11 +1,11 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
-    <property name="random_seed" value="1797351159" />
-    <testcase name="uart_receive_and_echo_has_exact_bit_timing" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g6/test/test.py" lineno="156" time="4.846313238143921" sim_time_ns="6340.0" ratio_time="1308.2109406589127" />
-    <testcase name="uart_false_start_is_rejected" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g6/test/test.py" lineno="173" time="0.8445537090301514" sim_time_ns="1240.0" ratio_time="1468.2310748761756" />
-    <testcase name="i2c_target_acknowledges_address_and_data" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g6/test/test.py" lineno="189" time="2.331420660018921" sim_time_ns="3740.0" ratio_time="1604.1721102229778" />
-    <testcase name="i2c_wrong_address_is_nacked_and_never_drives_high" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g6/test/test.py" lineno="206" time="1.236220121383667" sim_time_ns="1880.0" ratio_time="1520.7647630712952" />
-    <testcase name="spi_target_shifts_response_and_captures_command" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g6/test/test.py" lineno="221" time="1.0895843505859375" sim_time_ns="1660.0" ratio_time="1523.5167420561008" />
-    <testcase name="spi_chip_select_abort_releases_miso" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g6/test/test.py" lineno="236" time="0.3238794803619385" sim_time_ns="500.0" ratio_time="1543.7841243948062" />
+    <property name="random_seed" value="1797614608" />
+    <testcase name="uart_receive_and_echo_has_exact_bit_timing" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g7b-fanout-antenna/test/test.py" lineno="156" time="3.985989570617676" sim_time_ns="6340.0" ratio_time="1590.5711461802803" />
+    <testcase name="uart_false_start_is_rejected" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g7b-fanout-antenna/test/test.py" lineno="173" time="0.6885907649993896" sim_time_ns="1240.0" ratio_time="1800.7793061254592" />
+    <testcase name="i2c_target_acknowledges_address_and_data" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g7b-fanout-antenna/test/test.py" lineno="189" time="2.185087203979492" sim_time_ns="3740.0" ratio_time="1711.602170013486" />
+    <testcase name="i2c_wrong_address_is_nacked_and_never_drives_high" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g7b-fanout-antenna/test/test.py" lineno="206" time="1.2151727676391602" sim_time_ns="1880.0" ratio_time="1547.1051113599817" />
+    <testcase name="spi_target_shifts_response_and_captures_command" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g7b-fanout-antenna/test/test.py" lineno="221" time="0.9473016262054443" sim_time_ns="1660.0" ratio_time="1752.3457725385456" />
+    <testcase name="spi_chip_select_abort_releases_miso" classname="test" file="/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/gl-test-g7b-fanout-antenna/test/test.py" lineno="236" time="0.2798757553100586" sim_time_ns="500.0" ratio_time="1786.5070143216876" />
   </testsuite>
 </testsuites>

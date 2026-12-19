@@ -1,7 +1,7 @@
 {
-  "started_at": "2026-12-15T21:44:31.825790+05:30",
-  "gds": "/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/g6-fanout-split2/final/gds/tt_um_chimaera.gds",
-  "gds_sha256": "e84e68b5a5cdfcdaea75087a650585cbe8a3edbde9c412c232bc22dd14235914",
+  "started_at": "2026-12-18T22:53:38.613134+05:30",
+  "gds": "/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/g7b-fanout-antenna/final/gds/tt_um_chimaera.gds",
+  "gds_sha256": "3d62948f0333127f6fd4181c2861421ef62a48ae3f3c03d089a4b8815d2266d0",
   "support_tools_commit": "d66cf179e7bc4d296362ab7e2e3b344dc3c4f665",
   "python": "3.11.15 (main, Jul  2 2026, 00:00:00) [GCC 15.2.1 20260123 (Red Hat 15.2.1-7)]",
   "packages": {
@@ -31,6 +31,6 @@
     "precheck/tech-files/update.sh": "8adf20a3643e15b1d4a0420073440a01ae6f9dd32defc1d8dade48b1dc22195d",
     "precheck/tech-files/zeroarea.rb.drc": "d36b0ac0d2c85901453d8308a0e04650ccaaeec0aac069b85430249742302b10"
   },
-  "finished_at": "2026-12-16T00:09:03.545539+05:30",
+  "finished_at": "2026-12-19T15:10:06.376555+05:30",
   "exit_code": 0
 }

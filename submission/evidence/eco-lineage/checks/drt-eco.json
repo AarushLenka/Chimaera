@@ -1,0 +1,7 @@
+{
+  "flow": "ClassicFanout",
+  "original_drt_sha256": "e7e4e4984dff976e96fdf42561b185000bc2a9a3a21553b9bc781cfaef94447f",
+  "eco_tcl_sha256": "6831a1a80bc2b23473166f97d310a9a1c60863ea92007635bf2ecb18f4812e61",
+  "launcher_sha256": "791a20ddeae3e5034cb02ebd48a233fcce5043bcaed773bbc9737c9368e02c55",
+  "executed_tcl_sha256": "c3c064c1ec4e39ae5c1ea7678fd6863ef0932e7a75fe0c76e5fbb889cd7a5cbe"
+}

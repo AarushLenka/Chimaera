@@ -1,0 +1,1 @@
+openroad -exit -threads 10 -no_splash -metrics /work/scoping/8x4/runs/g7b-fanout-antenna/07-openroad-detailedrouting/or_metrics_out.json /work/scoping/8x4/runs/g7b-fanout-antenna/07-openroad-detailedrouting/drt-with-fanout.tcl

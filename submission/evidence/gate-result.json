@@ -1,0 +1,32 @@
+{
+  "run": "/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/g7b-fanout-antenna",
+  "baseline": "/home/aarushlenka/GitRepos/Chimaera/scoping/8x4/runs/g4-eco4",
+  "verdict": "PASS",
+  "fails": [],
+  "warns": [],
+  "accepted_regressions": [
+    "setup nom_slow_1p08V_125C -92 ps: User approved g7b-fanout-antenna only on 2026-12-18 after reviewing extracted STA. Setup losses vs g4-eco4 are 92.193 ps slow and 60.997 ps typical. Slacks stay positive and all other physical checks passed.",
+    "setup nom_typ_1p20V_25C -61 ps: User approved g7b-fanout-antenna only on 2026-12-18 after reviewing extracted STA. Setup losses vs g4-eco4 are 92.193 ps slow and 60.997 ps typical. Slacks stay positive and all other physical checks passed."
+  ],
+  "rows": [
+    "max capacitance             0  OK",
+    "max slew                    0  OK",
+    "design violations           0  OK",
+    "antenna                     0  OK",
+    "power grid                  0  OK",
+    "max fanout                  0",
+    "setup nom_fast_1p32V_m40C  11.150736 ns  (base 11.160158, delta -9 ps)",
+    "setup nom_slow_1p08V_125C   0.354099 ns  (base 0.446292, delta -92 ps)",
+    "setup nom_typ_1p20V_25C   7.741781 ns  (base 7.802777, delta -61 ps)",
+    "hold nom_fast_1p32V_m40C   0.108370 ns  (base 0.091780, delta +17 ps)",
+    "hold nom_slow_1p08V_125C   0.624576 ns  (base 0.620894, delta +4 ps)",
+    "hold nom_typ_1p20V_25C   0.296468 ns  (base 0.289005, delta +7 ps)",
+    "flow checks clear      ALL",
+    "die area (um^2)         1225260.0"
+  ],
+  "fanout_per_corner": {
+    "nom_fast_1p32V_m40C": 0,
+    "nom_slow_1p08V_125C": 0,
+    "nom_typ_1p20V_25C": 0
+  }
+}
