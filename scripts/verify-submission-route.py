@@ -62,7 +62,12 @@ def main() -> int:
         type=Path,
         help="optional official tt_submission directory to validate",
     )
+    parser.add_argument("--expected-commit", help="require this exact full revision in the published marker")
     args = parser.parse_args()
+    if args.expected_commit is not None and (
+        not args.submission_dir or not re.fullmatch(r"[0-9a-f]{40}", args.expected_commit)
+    ):
+        parser.error("--expected-commit requires --submission-dir and a full lowercase Git SHA")
     repo = args.repo.resolve()
     errors: list[str] = []
 
@@ -79,6 +84,8 @@ def main() -> int:
         errors.append(f"pinned IHP tile table does not contain {expected_entry}")
 
     workflow = (repo / ".github/workflows/gds.yaml").read_text()
+    if args.expected_commit is not None and "TinyTapeout/tt-gds-action/custom_gds@" not in workflow:
+        parser.error("--expected-commit requires a custom GDS workflow")
     if "TinyTapeout/tt-gds-action/custom_gds@" in workflow:
         manifest = read_json(repo / "submission/MANIFEST.json")
         action = manifest["tools"]["custom_gds_action_commit"]
@@ -100,6 +107,8 @@ def main() -> int:
             marker = read_json(submission / "commit_id.json")
             if not re.fullmatch(r"[0-9a-f]{40}", marker.get("commit", "")):
                 errors.append("published commit marker is missing a valid revision")
+            elif args.expected_commit is not None and marker["commit"] != args.expected_commit:
+                errors.append(f"published commit {marker['commit']} differs from {args.expected_commit}")
         for error in errors:
             print(f"FAIL: {error}")
         if errors:
