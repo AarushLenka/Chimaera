@@ -1,0 +1,100 @@
+// One-byte mode-0 command gate. The two buses are physically separate.
+// The caller supplies exactly eight edges and deasserts CS with SCLK low.
+// Leave 32 idle clocks after a partial byte, 112 after a complete one.
+protocol guard {
+    pin cs input
+    pin sclk input
+    pin mosi input
+    pin select output
+    pin clock output
+    pin data output
+
+    state idle {
+        on fall(cs) {
+            drive select high
+            drive clock low
+            drive data low
+            reset opcode
+            reset count_bits
+            goto capture
+        }
+    }
+    state capture {
+        on rise(sclk) when cs == 0 {
+            sample mosi into opcode
+            count count_bits
+        }
+        when count_bits == 8 && opcode == 3 -> allow
+        when count_bits == 8 -> deny
+        within 32 cycles else -> idle
+    }
+    state deny {
+        on rise(cs) -> idle
+    }
+    state allow {
+        on rise(cs) when sclk == 0 {
+            drive select low
+            reset count_bits
+            goto before_zero
+        }
+    }
+    // Regenerate the one permitted byte, 00000011, on the other port.
+    state before_zero {
+        within 5 cycles else -> zero
+    }
+    state zero {
+        on level(cs, 1) {
+            drive clock high
+            count count_bits
+        }
+        when count_bits == 6 -> switch
+        goto fall_zero
+    }
+    state fall_zero {
+        drive clock low
+        within 6 cycles else -> before_zero
+    }
+    state switch {
+        drive clock low
+        drive data high
+        within 6 cycles else -> one
+    }
+    state one {
+        drive clock high
+        within 6 cycles else -> fall_one
+    }
+    state fall_one {
+        drive clock low
+        within 6 cycles else -> last
+    }
+    state last {
+        drive clock high
+        within 6 cycles else -> finish
+    }
+    state finish {
+        drive clock low
+        within 6 cycles else -> deselect
+    }
+    state deselect {
+        drive select high
+        drive data low
+        within 6 cycles else -> idle
+    }
+}
+
+// A second context marks every upstream CS release, including aborts.
+protocol observer {
+    pin cs input
+    pin mark output
+    state idle {
+        on rise(cs) {
+            drive mark high
+            goto clear
+        }
+    }
+    // Retire before the first downstream clock needs the shared reload.
+    state clear {
+        release mark
+        within 2 cycles else -> idle
+    }
+}

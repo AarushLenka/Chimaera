@@ -215,3 +215,46 @@ def test_identity(chip):
         assert value == 0xef and not trace[-1].oe
     chip.report(opcode='9f', response='ef', released_after_cs=2, other='9e',
                 partial_bits=4, recovery='halt and resume')
+
+
+def downstream(trace):
+    # Decode on the downstream pads. An inactive enable is not a clock edge.
+    assert all(t.oe & 7 == 7 for t in trace)
+    selected = [i for i,t in enumerate(trace) if not t.driven & 4]
+    edges = rising(trace, 1)
+    if not selected:
+        assert not edges and all(t.driven & 7 == 4 for t in trace)
+        return None
+    assert selected == list(range(2,104))
+    assert edges == list(range(8,104,12))
+    for edge in edges:
+        assert all(t.driven & 1 for t in trace[edge:edge+6])
+        assert all(not t.driven & 1 for t in trace[edge-6:edge])
+        assert len({s.driven & 2 for s in trace[edge-6:edge+6]}) == 1
+    assert all(t.driven & 7 == 4 for t in trace[104:])
+    return sum(bool(trace[i].driven & 2) << (7-n) for n,i in enumerate(edges))
+
+
+def test_guard(chip):
+    bindings = roles('guard', cs=7, sclk=4, mosi=5, clock=0, data=1, select=2)
+    bindings.update(roles('observer', cs=7, mark=3))
+    chip.load('loaded/guard.chi', bindings, idle=128)
+    bus, intervals = [128]*12, []
+    for opcode, bits in [(2,8),(32,8),(159,8),(7,8),(3,7),(3,8),(2,8),(3,8)]:
+        begin = len(bus)
+        _, stop = spi(bus, opcode, bits)
+        intervals.append((begin,stop,opcode,bits))
+    chip.play('guard', bus)
+    trace = chip.execute()['guard']
+    observed = []
+    for begin,stop,opcode,bits in intervals:
+        assert all(t.oe == 7 and t.driven == 4 for t in trace[begin+2:stop])
+        tail = trace[stop:stop+120]
+        assert all(t.oe in (7,15) for t in tail)
+        marked = [i for i,s in enumerate(tail) if s.oe & 8]
+        assert marked == list(range(2, 4 if bits < 8 else 5))
+        assert all(tail[i].driven & 8 for i in marked)
+        got = downstream(tail)
+        assert got == (3 if opcode == 3 and bits == 8 else None)
+        observed.append([f'{opcode:02x}', bits, got, len(marked)])
+    chip.report(transactions=observed, select=[2,104], clock_rises=list(range(8,104,12)))
