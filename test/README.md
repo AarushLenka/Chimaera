@@ -1,59 +1,23 @@
-# Sample testbench for a Tiny Tapeout project
+# Chimaera verification entry points
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+Run commands from the repository root. The [verification guide](../docs/verification.md)
+covers dependencies, commands, expected results, negative tests and limits.
 
-## Setting up
+- [test.py](test.py) and [tb.v](tb.v) exercise six reset-time fallback
+  cases under cocotb. [Makefile](Makefile) selects RTL or the g7b netlist.
+- `make -C test phase5` runs ten standalone benches. The
+  [260-cycle comparison](runtime_equivalence_tb.sv) uses the preserved
+  single-read [reference](reference/) for simulation only.
+- `RUN_COCOTB=1 bash scripts/local-verify.sh` runs the host tests, five
+  replay groups, standalone benches, smoke, lint, generic synthesis, three
+  block proofs and the six fallback tests at RTL.
+- `python3 scripts/pin-tests.py` runs the eight loaded tests through real
+  serial pins. It supplies the simulator path and isolated working directory
+  to [the cases](pins/loaded.py). Use `--gates` with the verified IHP models
+  for zero-delay netlist simulation. Each invocation creates a new directory.
+  The runner checks XML identities and rejects errors, failures or skips.
+- [pin-plots.py](../scripts/pin-plots.py) consumes a complete run. The
+  [recorded results](../docs/pin-results.json) include the exact loader hashes.
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and instantiate the Chimaera top-level module.
-
-## How to run
-
-The production RTL gate is `bash scripts/local-verify.sh` from the repository
-root. It includes all five demos, loader and runtime benches, strict lint,
-synthesis, hybrid-read topology checks, and the descriptor-read SAT proof.
-It also checks that both branch-lookahead modules depend only on registered
-state and proves their predicates equivalent for arbitrary samples and all four
-mutation records.
-`make -C test phase5` runs the standalone benches, including the 260-cycle
-runtime comparison against the frozen `dc22871` shared-read runtime and
-pre-lookahead execution logic under `test/reference/`. These references are
-simulation-only and are excluded from
-`info.yaml` and the production Verilog source list.
-
-To run the RTL simulation:
-
-```sh
-make -B
-```
-
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
-
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+The simulation-only reference, stimuli and IHP model aliases are excluded
+from the production source list.

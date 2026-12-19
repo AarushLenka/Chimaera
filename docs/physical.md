@@ -1,0 +1,118 @@
+# Closing the layout after antenna repair
+
+[Sealed implementation](../submission/README.md) ·
+[Build manifest](../submission/MANIFEST.json) ·
+[Full history](../flow.md) · [Verification commands](verification.md)
+
+## Why a wider floorplan helped
+
+The old 6 × 4 package routed, but had **428** fanout findings per corner.
+Tightening fanout made the congestion problem worse. A trial requesting
+50% placement density still reached 83.68% utilization and stalled at
+336 route violations after 128 or more iterations. The existing package
+had 82.55% utilization. The [scope study](../scoping/8x4/SCOPE.md)
+records the distinction between requested density and available space.
+
+The [organizer disposition](../submission/evidence/organizer-disposition.json)
+confirmed the 8 × 4 maximum. It also records that fanout warnings alone
+would not prevent acceptance with the other named checks clean. The
+engineering target stayed at **eight loads** even though the signoff
+constraint is ten. See the [classifier](../submission/evidence/fanout-classification.log)
+and [competition requirements](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
+The team still needs a hosted precheck on the submission revision.
+
+| Installed checkpoint | Findings per corner at 8 | Evidence |
+| --- | ---: | --- |
+| 6 × 4 | 428 | [ee3a34f](https://github.com/AarushLenka/Chimaera/tree/ee3a34f/submission) |
+| g4-eco4 | 42 | [34b4037](https://github.com/AarushLenka/Chimaera/tree/34b4037/submission) |
+| g6-fanout-split2 | 17 | [f103901](https://github.com/AarushLenka/Chimaera/tree/f103901/submission) |
+| g7b-fanout-antenna | 0 | [f2eed99](https://github.com/AarushLenka/Chimaera/tree/f2eed99/submission) |
+
+## Placement was part of the fix
+
+The [g4-eco3 result](../flow.md#attempt-2-finished-g4-eco3) had clean
+route DRC, Magic, KLayout and LVS, yet slow setup was **−1.9525 ns**
+with 26 violations. Two buffers ended up at a far corner of the die.
+A split reduces the number of loads but can lengthen both branches.
+The [next placement script](../scoping/8x4/checks/eco-pre-route4.tcl)
+searched legal sites near the connected cells. Fifteen new instances
+landed without a new overlap. The extracted result recovered to
++0.446292 ns slow setup. Of the remaining 42 loaded drivers, all
+were signals and five exceeded ten loads.
+
+The [g6 split](../scoping/8x4/checks/eco-pre-route6.tcl) added 27 buffers.
+The [path comparison](../scoping/8x4/provenance/g7b-recovery/path-comparison.log)
+shows +0.375319 ns slow setup. The [load trace](../scoping/8x4/checks/trace-g6-fanout.tcl)
+and [next placement](../scoping/8x4/checks/eco-pre-route7.tcl) targeted
+the remaining 17 signal nets.
+
+## The last offender moved
+
+After the g7 pre-route split, global antenna repair added 19 diodes.
+Three previously clean drivers acquired five extra pins between them.
+The host powered off during detailed routing. The [exit record](../scoping/8x4/provenance/g7-investigation/g7-exit.json)
+shows code 137 and `OOMKilled=false`. The [shutdown investigation](../decisions.md#2026-12-18--retain-the-incomplete-g7-attempt-at-host-power-off)
+records the adjacent journal event. There is no signoff result for g7.
+
+The next run, **g7b**, moved the check to the point where it mattered.
+The [routing hook](../scoping/8x4/checks/run-antenna-eco.py) invokes the
+[load repair](../scoping/8x4/checks/eco-antenna-loads.tcl) before each full
+detailed routing pass, including passes after antenna repair.
+
+| Pass | Newly overloaded signals split | Diodes added after that pass |
+| --- | ---: | ---: |
+| 0 | 3 | 43 |
+| 1 | 12 | 6 |
+| 2 | 1 | 1 |
+| 3 | 0 | 0 |
+
+The [routing record](../flow.md#2026-12-19--g7b-detailed-routing-and-extracted-sta)
+accounts for 19 + 43 + 6 + 1 = **69 diodes**. Counting the initial 17
+splits gives **33 buffers** relative to g6. The
+[connectivity comparison](../scoping/8x4/provenance/g7b-recovery/final-connectivity.log)
+covers 51,351 regular nets. It collapses the logged buffers and checks
+original non-filler masters and endpoints. This is a structural check.
+It complements LVS, functional tests and timing analysis.
+
+## What the timing trade bought
+
+The [initial gate](../scoping/8x4/provenance/g7b-recovery/gate-first.json)
+flagged setup losses relative to g4. The owner accepted **92.193 ps** at
+slow and **60.997 ps** at typical for this candidate after reviewing extracted
+paths. The [accepted verdict](../submission/evidence/gate-result.json)
+retains both deltas. The clock stayed at 20 ns. The comparison shows that
+the new split buffers do not sit on the first slow setup path. Routing
+changes also affect loads, parasitics and arrival times.
+
+| Nominal RC, cell corner | Setup slack (ns) | Hold slack (ns) | Setup / hold / slew / cap / fanout violations |
+| --- | ---: | ---: | --- |
+| [Fast · 1.32 V · −40 °C](../submission/evidence/signoff/18-openroad-stapostpnr/nom_fast_1p32V_m40C/) | +11.150736 | +0.108370 | 0 / 0 / 0 / 0 / 0 |
+| [Typical · 1.20 V · 25 °C](../submission/evidence/signoff/18-openroad-stapostpnr/nom_typ_1p20V_25C/) | +7.741781 | +0.296468 | 0 / 0 / 0 / 0 / 0 |
+| [Slow · 1.08 V · 125 °C](../submission/evidence/signoff/18-openroad-stapostpnr/nom_slow_1p08V_125C/) | +0.354099 | +0.624576 | 0 / 0 / 0 / 0 / 0 |
+
+The [metrics](../submission/evidence/final/metrics.json) and
+[step reports](../submission/evidence/signoff/) record a 1724.16 × 710.64 µm
+die, about 62.30% utilization, and zero route, Magic and KLayout DRC,
+LVS, illegal overlap, antenna and power-grid violations. The
+[local package precheck](../submission/evidence/package-precheck/reports/results.md)
+passed nine checks. These are results for this layout, these constraints
+and these corners. Only the extracted results support the 50 MHz timing
+claim. No fabricated sample has been measured here.
+
+## Reproduction boundary
+
+The [manifest](../submission/MANIFEST.json) identifies the LibreLane
+3.1.0.dev3 image by digest, OpenROAD revision, IHP revision, support
+tools and workflow action. The [lineage](../submission/evidence/eco-lineage/),
+[resolved configuration](../submission/evidence/resolved.json),
+[extracted ODB and SPEF](../submission/evidence/extracted/) and
+[compressed reports](../submission/evidence/signoff/) permit inspection.
+Use `gzip -dc` to read a report without modifying it.
+
+A public checkout supports package hashing, route checks, all functional
+tests and publication of the existing views. The full physical audit
+also reads the retained run state. The [historical launchers](../scoping/8x4/README.md)
+depend on earlier databases, state files, library paths and mount points.
+A bit-identical rebuild from the RTL alone has not been demonstrated.
+The submission workflow copies the validated views. It does not run
+placement or routing.
