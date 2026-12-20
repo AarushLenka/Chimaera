@@ -118,10 +118,13 @@ class Link:
         rows = (self.work / "pins.out").read_text().splitlines()
         assert len(rows) == len(self.vectors)
         for first, want, mask in self.checks:
-            got = 0
-            for i in range(first, first + 160, 5):
-                got = (got << 1) | (int(rows[i].split()[2][-1], 16) & 1)
-            assert got & mask == want, f"MISO at {first}: {got:08x} != {want:08x}"
+            # Check both the external leading edge and the original observer
+            # one system edge later. They differ for marginal duty cycles.
+            for offset in (-1, 0):
+                got = 0
+                for i in range(first, first + 160, 5):
+                    got = (got << 1) | (int(rows[i + offset].split()[2][-1], 16) & 1)
+                assert got & mask == want, f"MISO at {first} offset {offset}: {got:08x} != {want:08x}"
         for start, end in self.silent:
             assert all(r.split()[-1] == '00' for r in rows[start:end]), start
         traces = {}

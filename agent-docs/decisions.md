@@ -4848,3 +4848,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The legal range is 1 to 65,535. A short low gap also requires clearing the reported bit against the prior active state.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Confirm the image before reconnecting peers
+
+**Context** — A second COMMIT restored bootstrap high on UIO 1 and HALT did not release it. A 10 MHz master could also sample stale MISO.
+
+**Decision** — Validate the compiler stream and every snapshot after BEGIN. Read validity with HALT before RESUME. Require clean running status before reconnecting peers. Use 1 MHz by default.
+
+**Alternatives considered** — Retrying COMMIT is unsafe. SCLK frequency alone omits the low interval needed by synchronized MISO.
+
+**Consequences** — The transport must provide independent isolation. A sticky monitor needs reset. The aligned pin harness now checks both external and post-edge samples.
+
+**Status** — Implemented within the authorized g7b software work.

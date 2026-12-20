@@ -853,7 +853,13 @@ def compile_source(
             len(protocol_ir) if packed_program is not None else None
         ),
         "minimum_safe_inter_event_spacing_cycles": spacing,
-        "configuration_sclk_max_hz": clock_hz // 4,
+        "configuration_sclk_max_hz": clock_hz // 4,  # legacy exclusive ceiling
+        "configuration_timing": {
+            "ceiling_is_exclusive": True,
+            "recommended_half_period_clocks": 25,
+            "minimum_supported_half_period_clocks": 4,
+            "cs_setup_hold_idle_clocks": 6,
+        },
         "maximum_active_contexts": len(protocol_ir),
         "state_descriptors": state_count,
         "packed_state_descriptors": (
