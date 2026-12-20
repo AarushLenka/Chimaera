@@ -60,19 +60,24 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y iverilog
           python3 -m pip install -r test/requirements.txt
-      - name: Check host tools and replay
+      - name: Check host tools, generated images and synchronized replay
         run: |
-          python3 -m unittest discover -s test/host
+          set -o pipefail
+          python3 -m unittest discover -s test/host 2>&1 | tee host.log
+          grep -x OK host.log
+          python3 scripts/generated-replays.py
           python3 scripts/replay-demos.py
-      - name: Check eight loaded applications and controls at RTL
-        run: python3 scripts/pin-tests.py --jobs 3 --out samples/rtl
-      - name: Run the same checks on the sealed g7b netlist
-        env:
-          PDK_ROOT: ${{ runner.temp }}/ihp-models
+          make -C test rtl
+      - name: Recreate all pin evidence at RTL
         run: |
-          python3 scripts/pin-tests.py --gates --fetch-models --jobs 3 --out samples/gl
-          cmp samples/rtl/results.json samples/gl/results.json
-          cmp samples/gl/results.json docs/pin-results.json
+          python3 scripts/pin-tests.py --jobs 3 --out samples/rtl
+          python3 scripts/check-pins.py samples/rtl
+          cmp samples/rtl/results.json docs/pin-results.json
+          python3 scripts/pin-tests.py --rtl-sweeps --jobs 2 --out samples/sweeps
+          python3 scripts/check-pins.py samples/sweeps --rtl-sweeps
+          cmp samples/sweeps/results.json docs/sweep-results.json
+          python3 scripts/pin-plots.py samples/rtl samples/plots
+          diff -ru docs/plots samples/plots
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -80,4 +85,50 @@ jobs:
           path: |
             samples/*/*.xml
             samples/*/results.json
+            samples/plots/
+          if-no-files-found: error
+
+  paired:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [loaded, controls, serial, lab]
+    env:
+      PDK_ROOT: ${{ github.workspace }}/samples/ihp-models
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install simulator and tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+          python3 -m pip install -r test/requirements.txt
+      - name: Compare raw input, output, reports and recorded hashes
+        run: |
+          python3 scripts/pin-tests.py --group "$GROUP" --jobs 3 --out samples/rtl
+          python3 scripts/pin-tests.py --group "$GROUP" --jobs 3 --gates --fetch-models --out samples/gl
+          python3 scripts/check-pins.py samples/rtl samples/gl --group "$GROUP"
+          cmp samples/rtl/results.json samples/gl/results.json
+      - name: Check external SPI timing and isolated recovery
+        if: matrix.group == 'controls'
+        run: |
+          python3 scripts/host-spi.py > samples/rtl/host.log
+          python3 scripts/host-spi.py --gates > samples/gl/host.log
+          cmp samples/rtl/host.log samples/gl/host.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: paired-${{ matrix.group }}
+          path: |
+            samples/*/*.xml
+            samples/*/results.json
+            samples/*/host.log
+            samples/*/test_*/pins.*
+            samples/gl/test_bridge/batch*/pins.*
           if-no-files-found: error

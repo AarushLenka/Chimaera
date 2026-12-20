@@ -4932,3 +4932,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Each published waveform has a sample origin. The gate comparison checks raw equality as well as the decoder and recorded digests.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Run the paired suites on independent CI workers
+
+**Context** — Serial conversion, jitter and PS/2 take much longer at functional gates than in RTL. A partial matrix could silently miss a case.
+
+**Decision** — Keep one complete RTL job and four paired jobs. Require host success without skips, fresh replay, sweep reports and all plots. Keep both pin streams and SPI logs.
+
+**Alternatives considered** — A single long serial gate run would delay failure feedback.
+
+**Consequences** — The new jobs require a hosted run on the approved candidate. Local actionlint checked the workflow.
+
+**Status** — Implemented within the authorized g7b software work.

@@ -4912,3 +4912,7 @@ The ZIP verifier passed. Fresh RTL reproduced the original keyboard and jitter r
 ## 2026-12-20 — Bind decoded reports to raw simulation files
 
 All 30 generated replays across 22 files passed. Twenty RTL cases accounted for 1,046,638 clocks. The extra four sweeps account for 1,637,749 more. Six unchanged cases matched both original stimulus and output. UART added two rows and identity added eight. The four original plots regenerated unchanged. The four new plots were rendered for inspection.
+
+## 2026-12-20 — Run the paired suites on independent CI workers
+
+All four exact group commands and scripts/check-pins.py passed locally at RTL. The 20-case run and separate 4-case sweep match the tracked manifests. Gate jobs are being checked separately.
