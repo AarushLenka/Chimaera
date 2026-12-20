@@ -1,0 +1,140 @@
+{
+  "address_all": {
+    "cycles": 409088,
+    "images": [
+      {
+        "bindings": {
+          "i2c_ack.scl": 5,
+          "i2c_ack.sda": 4
+        },
+        "crc": "e435",
+        "descriptors": 6,
+        "frames": 55,
+        "loader_sha256": "6206a77e6cc8ad5088ea875e6c27226cb102326d5de54be2445d34cb0c84b01b",
+        "options": {},
+        "seed": 1,
+        "source": "basics/i2c_ack.chi"
+      }
+    ],
+    "result": {
+      "ack": [
+        "84"
+      ],
+      "address_direction_bytes": 256
+    },
+    "status_reads": 3
+  },
+  "identity_all": {
+    "cycles": 113726,
+    "images": [
+      {
+        "bindings": {
+          "spi_flash_rewrite.cs": 7,
+          "spi_flash_rewrite.miso": 6,
+          "spi_flash_rewrite.mosi": 5,
+          "spi_flash_rewrite.sclk": 4
+        },
+        "crc": "1bf3",
+        "descriptors": 22,
+        "frames": 181,
+        "loader_sha256": "7a3f8fbebb5ffeb1670003624adbfb398c8e6abe2aaa96dc75051a507d299eb2",
+        "options": {},
+        "seed": 1,
+        "source": "replay/spi_flash_rewrite.chi"
+      }
+    ],
+    "result": {
+      "driven": {
+        "9f": "ef"
+      },
+      "opcodes": 256
+    },
+    "status_reads": 3
+  },
+  "sensor_all": {
+    "cycles": 702665,
+    "images": [
+      {
+        "bindings": {
+          "i2c_sensor.scl": 5,
+          "i2c_sensor.sda": 4
+        },
+        "crc": "7c1c",
+        "descriptors": 10,
+        "frames": 88,
+        "loader_sha256": "eafb502da6d3a0411f2eff1b38a2f191865404d909906a697a727a057aec025d",
+        "options": {},
+        "seed": 44257,
+        "source": "replay/i2c_sensor.chi"
+      }
+    ],
+    "result": {
+      "acks": 512,
+      "offsets": [
+        2,
+        4
+      ],
+      "stops": 256
+    },
+    "status_reads": 3
+  },
+  "uart_all": {
+    "cycles": 412270,
+    "images": [
+      {
+        "bindings": {
+          "uart.rx": 0,
+          "uart.tx": 1
+        },
+        "crc": "8dd7",
+        "descriptors": 21,
+        "frames": 173,
+        "loader_sha256": "fb71a4dffc8e00b8a7493b934d2b9b30b4689ec05f5fb347a3384adf91f07691",
+        "options": {},
+        "seed": 1,
+        "source": "loaded/uart.chi"
+      }
+    ],
+    "result": {
+      "accepted_starts": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "intact_periods": [
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "reply_offset": 527,
+      "requests": 319,
+      "rx": "53",
+      "tx": "a6"
+    },
+    "status_reads": 3
+  }
+}

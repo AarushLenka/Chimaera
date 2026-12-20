@@ -1,0 +1,98 @@
+{
+  "aborts": {
+    "pins.in": "f12554babe334f9b35d3512b961c909e4b6a351cce602bbd5a05d4738ac8e473",
+    "pins.out": "07676eda4829fe6f81569fa0734bbb1a65a590d56a033f7084556eb871d8f7d4"
+  },
+  "address_all": {
+    "pins.in": "0a3fa6c8aa8a63e85859c634622bf5292d71ec9bd6a3ef246bf3e460e953f84b",
+    "pins.out": "fbbc0e29ad88a3beff00254f99ed2927a11ae6a9a1d60b6dc7e8acc7702f158b"
+  },
+  "bridge": {
+    "pins.in": "128dc56bf84bb6d033267e296589a0e9f6b40cf02203d3318f239bfed6271432",
+    "pins.out": "bfbdbc1a6ef9e6080f4734ee07ee31510c6702e99d8848fc5795ac13603d6dd4"
+  },
+  "fault": {
+    "pins.in": "b6ed9ab35c788c23b68088e979ba4531a5b6767dd6f7da55441f313f5b4430a5",
+    "pins.out": "68f5166aa48509db7437ae3d187d3e24cab0f5bd4b4da3bb3eef5d7a6a9d4768"
+  },
+  "gaps": {
+    "pins.in": "c7aa0f74380f528839843d4f266183f7b95ab46f15907618deb0d94bd32837a3",
+    "pins.out": "42c131344b2d04021c4e0c559fb4dc17b487400575317d5368d652dace1c8e07"
+  },
+  "guard": {
+    "pins.in": "02869fd56b1cc859ea16656f80c319e181064dfe5f6fc15021afce8067868e86",
+    "pins.out": "bf92b40aa658ac1df0a47a4bbbcc92252bfe2d717c41e04b035aee9f96dfdffc"
+  },
+  "identity": {
+    "pins.in": "2ceade20a0736a281b212d1fadd7e80b09401b9db1a8e60fa8f1b58dbd2866fb",
+    "pins.out": "cbb33c48c060e36f9cfdfadbac3e13fe90b3be5252ea31549942f291202c1616"
+  },
+  "identity_all": {
+    "pins.in": "c910af7d1c95fb74b93ef7d3946f6896c1de318c17f665915b0667aa7307d278",
+    "pins.out": "ca1c586b258773b95a4f8673306648c9c8b6ac7037730db56aee17f111856700"
+  },
+  "intervene": {
+    "pins.in": "5074e6f300cd1b6f1b7d42f0dfe2d7195305def7a075ee016da84052560b0278",
+    "pins.out": "b6aae7d88d3fb66f9fe1c6a10e5c2c12a95743c59800a5a4e622238ba3055752"
+  },
+  "jitter": {
+    "pins.in": "fd63c25491b149f886f4d865a8d4c0293ae0c4f6fa443037a12cd6541ede550a",
+    "pins.out": "09ecaa2ceada2772d4d4122f29cc03c18451508eaa934427eec732d2d362c984"
+  },
+  "keyboard": {
+    "pins.in": "a77d0df9001ed379b79bff1c3bc417bbc8451bcd79cb58bc996f62d77cfdad91",
+    "pins.out": "ebbd258c9c1cb4afdc0a16784ab664895f70dcd7d49a3b7b9ddd1af1a8f7e05e"
+  },
+  "overlap": {
+    "pins.in": "a5a13be428aea0953fd5cda1fd9f8464c481c4f2fc8f302af6eca8a4b4a8b182",
+    "pins.out": "23afc1dfd24d97758b2ed6d7d9ecc700499ef61328de0a4125e1a31c1cb6d433"
+  },
+  "pixel": {
+    "pins.in": "67008299d60d12696bc2a08d15cc66234d938ab098038e864681efc0d1452f53",
+    "pins.out": "085cf72e986c6d1a3ed6df0580d23f3aae8faf75e19332e246cd83cbbfa3302a"
+  },
+  "reconfigure": {
+    "pins.in": "dd9fc1ae5e812670f364125eb4c451615499d78b4b8fcf1b2d1291341b72b474",
+    "pins.out": "884c5d7ba7404e53dfaca5bd31f3f7d72677c6dbce461238e8480110cd832b59"
+  },
+  "scan": {
+    "pins.in": "497fb41c8d631aa2d6f72ef7fc6d0e033102a29a1981d571f9757a0cbd13af21",
+    "pins.out": "ac628f24d32b907b5233c0beacbc26018474ff09a2f9abc9d63f47c9644476e5"
+  },
+  "sensor": {
+    "pins.in": "8ea769cc0f5f8e14b2294a0a0a369af1bfc1c15c7c2c360efc07b46d8670520d",
+    "pins.out": "ecfff040a8102116dd7dcd06e4659e5abb182bb154d1cbcea0e86d24e4ee582d"
+  },
+  "sensor_all": {
+    "pins.in": "996c9a37c5fa2d023f293616703105ef47505fb24448348997abd671b3e3b1ca",
+    "pins.out": "010f87cea7f29e29aa3f758bf7a9fa6419cccf011200e0dd46ea92f896ff3a2e"
+  },
+  "spacing": {
+    "pins.in": "1da2c2fe9da84582d5a22703e1118688ff3152fcb09fd3e6b25e3c2b0f29bd78",
+    "pins.out": "d27669614d812f1124fce4eac2199f0d00465e01c0a86f0332d957e265fadb06"
+  },
+  "start": {
+    "pins.in": "34b7f2f109323c83a2d08bb18af7b565b49022e663b2c5abe053371bfe1dc815",
+    "pins.out": "93b6a18158a7c2d8ddd44bd4467a81961236b3b137fa2381a08b5b6477f60df4"
+  },
+  "stuck": {
+    "pins.in": "42ec0eef9699aa6f0bd9602a3d06887170ef8fdd38e6123279afdcb376b2f346",
+    "pins.out": "60d7bb1aff66609089ec3b079d50ff6b5e656b4f488bc6bd5bce8de44fd40aac"
+  },
+  "sweep": {
+    "pins.in": "c635ddcfe17d3398ec999e46def5d401ec18b93621c9d812556a0e8717f7b2f0",
+    "pins.out": "a8588005c9d2ff7fdadaa7b955e537560d291c95c412281cc399bb083588d676"
+  },
+  "uart": {
+    "pins.in": "005278c302014e05a5e9025e4374a99eb48dcb2c0243d78f06cc543476d9b604",
+    "pins.out": "32921193a280870984600d4fdf0e620a54cf0275a2e1ebdfe31414e126ee2fc2"
+  },
+  "uart_all": {
+    "pins.in": "5af113039011ed30602882cfa937e806ea1bf96c390db77d4b34c96bf1be86a8",
+    "pins.out": "1639947e0ebb496a7fc3361cde1e1a455f3eb1582af7fae18f8a9c9505dcf5ea"
+  },
+  "width": {
+    "pins.in": "619af3529e6605bf8067cf70910840d6a5ecb1d9672fc0b47b755ac93b7e57a3",
+    "pins.out": "2dc7498df387dedb404fc66dbfe8e951e4a1b696306080a6493f2a4d560e3113"
+  }
+}

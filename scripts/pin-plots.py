@@ -62,6 +62,62 @@ def main():
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
     results = json.loads((args.samples / 'results.json').read_text())
+    def active(case):
+        image = results[case]["images"][0]
+        return samples(args.samples, case)[14 + (image["frames"] + 1)*169:]
+
+    def changes(rows, column, mask, high=True):
+        values = bit(rows, column, mask)
+        return [i for i in range(1, len(values)) if values[i] == high and values[i-1] != high]
+
+    stream = active("bridge")
+    edges = changes(stream, 1, 128)
+    assert len(edges) == 256
+    # Align two independent transfers by the rising edge of input CS.
+    a, b = [stream[i-192:i+523] for i in edges[:2]]
+    assert results["bridge"]["result"]["first_bytes"].startswith("c704")
+    diagram(out / 'bridge.svg', 'SPI to UART   /   Two bytes from the same load',
+            'CS rises at 0. Each UART symbol takes 50 clocks. Labels decode the first response, LSB first.',
+            -192, [-180, -100, 0, *range(52, 503, 50)],
+            [('C7   /   CS', bit(a, 1, 128), INK), ('SCLK', bit(a, 1, 16), INK),
+             ('MOSI', bit(a, 1, 32), GREEN), ('04   /   CS', bit(b, 1, 128), GRAY),
+             ('SCLK', bit(b, 1, 16), GRAY), ('MOSI', bit(b, 1, 32), RED),
+             ('04   /   TX', bit(b, 3, 2), RED), ('C7   /   TX', bit(a, 3, 2), GREEN)],
+            [(27+50*i, v) for i, v in enumerate(["start", *"11100011", "stop"])])
+
+    events = active("intervene")
+    marked = changes(events, 4, 8)
+    hit = next(i for i in marked if not events[i+425][3] & 2)
+    miss = next(i for i in marked if events[i+425][3] & 2)
+    hit, miss = [events[i-132:i+520] for i in (hit, miss)]
+    diagram(out / 'intervene.svg', 'Witness   /   Two A5 commands, different UART bit 7',
+            'Both markers last three clocks. The admitted fault holds TX low for the last data symbol.',
+            -132, [-100, -50, *range(0, 501, 50)],
+            [('Input CS', bit(hit, 1, 128), INK), ('SCLK', bit(hit, 1, 16), INK),
+             ('MOSI', bit(hit, 1, 32), INK), ('Mark enable', bit(hit, 4, 8), GRAY),
+             ('TX   /   A5', bit(miss, 3, 2), GREEN), ('TX   /   25', bit(hit, 3, 2), RED)],
+            [(25+50*i, v) for i, v in enumerate(["start", *"10100100", "stop"])])
+
+    keyboard = results["keyboard"]["result"]
+    start = keyboard["busy_clocks"]
+    key = active("keyboard")[start:start+keyboard["frame_clocks"]]
+    diagram(out / 'keyboard.svg', 'PS/2   /   Make code 1C',
+            'Resolved open-drain wires. Sample at each falling clock. The first and last bits frame the byte.',
+            0, keyboard["fall"], [('Request', bit(key, 1, 1), GRAY),
+                                   ('Clock', bit(key, 1, 2), INK), ('Data', bit(key, 1, 4), GREEN)],
+            list(zip(keyboard["fall"], keyboard["bits"])))
+
+    variable = active("jitter")
+    fire = changes(variable, 3, 4, False)[0] - 2
+    first = max(i for i in changes(variable, 1, 128, False) if i < fire)
+    window = variable[first-4:fire+110]
+    diagram(out / 'jitter.svg', 'Command 03   /   Variable upstream timing',
+            'Upstream CS rises at 0. The output clock runs for eight full periods on the second bus.',
+            first-4-fire, list(range(-80, 101, 20)),
+            [('CS in', bit(window, 1, 128), INK), ('Clock in', bit(window, 1, 16), INK),
+             ('Data in', bit(window, 1, 32), INK), ('CS out', bit(window, 3, 4), GREEN),
+             ('Clock out', bit(window, 3, 1), GREEN), ('Data out', bit(window, 3, 2), GREEN)])
+
     # Two consecutive full commands at the end of guard, 108 active + 120 idle.
     guard = samples(args.samples, 'guard')
     ok, denied = guard[-132:], guard[-360:-228]

@@ -4908,3 +4908,7 @@ The 201,267-clock RTL input and output files matched the independent raw program
 ## 2026-12-20 — Bring the companion lab into the main pin suite
 
 The ZIP verifier passed. Fresh RTL reproduced the original keyboard and jitter reports and both output streams exactly. Two requests were inhibited and two 1C frames decoded. The command study covered 512 transfers and 49 low/high pairs. The damaged parity, short clock and flipped downstream bit were rejected.
+
+## 2026-12-20 — Bind decoded reports to raw simulation files
+
+All 30 generated replays across 22 files passed. Twenty RTL cases accounted for 1,046,638 clocks. The extra four sweeps account for 1,637,749 more. Six unchanged cases matched both original stimulus and output. UART added two rows and identity added eight. The four original plots regenerated unchanged. The four new plots were rendered for inspection.

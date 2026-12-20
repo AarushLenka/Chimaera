@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 436" width="1040" height="436" role="img">
+<title>Command 03   /   Variable upstream timing</title><desc>Upstream CS rises at 0. The output clock runs for eight full periods on the second bus.</desc>
+<rect width="100%" height="100%" fill="#fbfcf8"/>
+<text x="24" y="36" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="bold" fill="#142d43">Command 03   /   Variable upstream timing</text>
+<text x="24" y="66" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">Upstream CS rises at 0. The output clock runs for eight full periods on the second bus.</text>
+<text x="24" y="102" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="normal" fill="#445d71">Clock sample</text>
+<text x="402.47" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-80</text>
+<path d="M402.47 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="466.0" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-60</text>
+<path d="M466.0 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="529.53" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-40</text>
+<path d="M529.53 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="593.06" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-20</text>
+<path d="M593.06 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="656.59" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">0</text>
+<path d="M656.59 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="720.12" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">20</text>
+<path d="M720.12 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="783.65" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">40</text>
+<path d="M783.65 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="847.18" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">60</text>
+<path d="M847.18 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="910.71" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">80</text>
+<path d="M910.71 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="974.24" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">100</text>
+<path d="M974.24 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="24" y="140" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">CS in</text>
+<path d="M196.0 120 H208.71 V144 H656.59 V120 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="186" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">Clock in</text>
+<path d="M196.0 190 H246.82 V166 H278.59 V190 H307.18 V166 H329.41 V190 H358.0 V166 H386.59 V190 H412.0 V166 H434.24 V190 H453.29 V166 H481.88 V190 H500.94 V166 H532.71 V190 H558.12 V166 H589.88 V190 H612.12 V166 H628.0 V190 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="232" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">Data in</text>
+<path d="M196.0 236 H532.71 V212 H656.59 V236 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="278" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">CS out</text>
+<path d="M196.0 258 H662.94 V282 H986.94 V258 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="324" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">Clock out</text>
+<path d="M196.0 328 H682.0 V304 H701.06 V328 H720.12 V304 H739.18 V328 H758.24 V304 H777.29 V328 H796.35 V304 H815.41 V328 H834.47 V304 H853.53 V328 H872.59 V304 H891.65 V328 H910.71 V304 H929.76 V328 H948.82 V304 H967.88 V328 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="370" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">Data out</text>
+<path d="M196.0 374 H891.65 V350 H986.94 V374 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+</svg>

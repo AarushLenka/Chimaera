@@ -4920,3 +4920,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The archived 573,132 paired samples include the original eight programs. Only 264,493 of these belong to the two additional tests.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Bind decoded reports to raw simulation files
+
+**Context** — Two equal summaries can hide different waveforms. The generated replay previously ran on only a few images.
+
+**Decision** — Record input and output SHA-256 for each case. Rebuild every published image with --hardware and exercise both default and documented settings. Regenerate plots from the same traces.
+
+**Alternatives considered** — The aligned bridge prefix is checked four times at gates but counted once in the common report. Exhaustive firmware sweeps have a separate RTL report.
+
+**Consequences** — Each published waveform has a sample origin. The gate comparison checks raw equality as well as the decoder and recorded digests.
+
+**Status** — Implemented within the authorized g7b software work.

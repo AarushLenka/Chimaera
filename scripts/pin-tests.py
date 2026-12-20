@@ -19,6 +19,14 @@ SWEEPS = ["sensor_all", "address_all", "uart_all", "identity_all"]
 SERIAL = ["bridge", "intervene", "overlap"]
 LAB = ["keyboard", "jitter"]
 CASES += FIRMWARE + SERIAL + LAB
+GROUPS = {
+    "serial": ["bridge", "intervene", "overlap"],
+    "lab": LAB,
+    "controls": ["sensor", "start", "stuck", "aborts", "gaps", "spacing", "width"],
+    "loaded": ["reconfigure", "scan", "pixel", "uart", "identity", "guard", "fault", "sweep"],
+}
+if sorted(sum(GROUPS.values(), [])) != sorted(CASES):
+    raise RuntimeError("each paired case must belong to one CI group")
 MODELS = {
     'stdcell/verilog/sg13cmos5l_stdcell.v': 'b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2',
     'stdcell/verilog/sg13cmos5l_udp.v': '5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055',
@@ -78,6 +86,7 @@ def main():
                         help='download only three verified simulation files into a fresh PDK_ROOT')
     parser.add_argument('--jobs', type=int, default=2, choices=range(1, 9))
     parser.add_argument('--out', type=Path, help='new directory for raw samples and XML')
+    parser.add_argument('--group', choices=GROUPS)
     parser.add_argument('--case', action='append', choices=CASES + SWEEPS)
     args = parser.parse_args()
     if args.fetch_models and not args.gates:
@@ -86,9 +95,11 @@ def main():
         parser.error('set PDK_ROOT for --gates')
     if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):
         parser.error('run with assertions enabled')
+    if args.group and (args.case or args.rtl_sweeps):
+        parser.error('--group cannot be combined with --case or --rtl-sweeps')
     if args.rtl_sweeps and (args.gates or args.case):
         parser.error('--rtl-sweeps is a standalone RTL suite')
-    names = args.case or (SWEEPS if args.rtl_sweeps else CASES)
+    names = args.case or (SWEEPS if args.rtl_sweeps else GROUPS.get(args.group, CASES))
     if len(set(names)) != len(names):
         parser.error('each case may be selected once')
     if args.out:

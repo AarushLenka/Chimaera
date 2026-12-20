@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 436" width="1040" height="436" role="img">
+<title>Witness   /   Two A5 commands, different UART bit 7</title><desc>Both markers last three clocks. The admitted fault holds TX low for the last data symbol.</desc>
+<rect width="100%" height="100%" fill="#fbfcf8"/>
+<text x="24" y="36" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="bold" fill="#142d43">Witness   /   Two A5 commands, different UART bit 7</text>
+<text x="24" y="66" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">Both markers last three clocks. The admitted fault holds TX low for the last data symbol.</text>
+<text x="24" y="102" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="normal" fill="#445d71">Clock sample</text>
+<text x="235.75" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-100</text>
+<path d="M235.75 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="297.87" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-50</text>
+<path d="M297.87 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="359.99" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">0</text>
+<path d="M359.99 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="422.1" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">50</text>
+<path d="M422.1 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="484.22" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">100</text>
+<path d="M484.22 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="546.34" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">150</text>
+<path d="M546.34 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="608.45" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">200</text>
+<path d="M608.45 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="670.57" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">250</text>
+<path d="M670.57 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="732.69" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">300</text>
+<path d="M732.69 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="794.8" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">350</text>
+<path d="M794.8 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="856.92" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">400</text>
+<path d="M856.92 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="919.04" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">450</text>
+<path d="M919.04 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="981.15" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">500</text>
+<path d="M981.15 111 V394" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="24" y="140" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">Input CS</text>
+<path d="M196.0 120 H223.33 V144 H357.5 V120 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="186" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">SCLK</text>
+<path d="M196.0 190 H238.24 V166 H245.69 V190 H253.15 V166 H260.6 V190 H268.06 V166 H275.51 V190 H282.96 V166 H290.42 V190 H297.87 V166 H305.33 V190 H312.78 V166 H320.23 V190 H327.69 V166 H335.14 V190 H342.6 V166 H350.05 V190 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="232" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">MOSI</text>
+<path d="M196.0 236 H230.79 V212 H245.69 V236 H260.6 V212 H275.51 V236 H305.33 V212 H320.23 V236 H335.14 V212 H350.05 V236 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="278" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">Mark enable</text>
+<path d="M196.0 282 H359.99 V258 H363.71 V282 H1006.0" fill="none" stroke="#445d71" stroke-width="3"/>
+<text x="24" y="324" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">TX   /   A5</text>
+<path d="M196.0 304 H359.99 V328 H422.1 V304 H484.22 V328 H546.34 V304 H608.45 V328 H732.69 V304 H794.8 V328 H856.92 V304 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="370" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#b34022">TX   /   25</text>
+<path d="M196.0 350 H359.99 V374 H422.1 V350 H484.22 V374 H546.34 V350 H608.45 V374 H732.69 V350 H794.8 V374 H919.04 V350 H1006.0" fill="none" stroke="#b34022" stroke-width="3"/>
+<text x="391.05" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">start</text>
+<text x="453.16" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="515.28" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="577.4" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="639.51" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="701.63" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="763.75" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="825.86" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="887.98" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="950.1" y="419" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">stop</text>
+</svg>

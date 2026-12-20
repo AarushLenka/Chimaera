@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 528" width="1040" height="528" role="img">
+<title>SPI to UART   /   Two bytes from the same load</title><desc>CS rises at 0. Each UART symbol takes 50 clocks. Labels decode the first response, LSB first.</desc>
+<rect width="100%" height="100%" fill="#fbfcf8"/>
+<text x="24" y="36" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="bold" fill="#142d43">SPI to UART   /   Two bytes from the same load</text>
+<text x="24" y="66" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">CS rises at 0. Each UART symbol takes 50 clocks. Labels decode the first response, LSB first.</text>
+<text x="24" y="102" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="normal" fill="#445d71">Clock sample</text>
+<text x="209.59" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-180</text>
+<path d="M209.59 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="300.22" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">-100</text>
+<path d="M300.22 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="413.51" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">0</text>
+<path d="M413.51 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="472.42" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">52</text>
+<path d="M472.42 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="529.06" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">102</text>
+<path d="M529.06 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="585.71" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">152</text>
+<path d="M585.71 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="642.35" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">202</text>
+<path d="M642.35 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="698.99" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">252</text>
+<path d="M698.99 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="755.64" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">302</text>
+<path d="M755.64 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="812.28" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">352</text>
+<path d="M812.28 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="868.92" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">402</text>
+<path d="M868.92 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="925.57" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">452</text>
+<path d="M925.57 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="982.21" y="102" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="normal" fill="#445d71">502</text>
+<path d="M982.21 111 V486" stroke="#c8d4da" stroke-dasharray="3 4"/>
+<text x="24" y="140" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">C7   /   CS</text>
+<path d="M196.0 120 H209.59 V144 H413.51 V120 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="186" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#142d43">SCLK</text>
+<path d="M196.0 190 H232.25 V166 H243.58 V190 H254.91 V166 H266.24 V190 H277.57 V166 H288.9 V190 H300.22 V166 H311.55 V190 H322.88 V166 H334.21 V190 H345.54 V166 H356.87 V190 H368.2 V166 H379.52 V190 H390.85 V166 H402.18 V190 H1006.0" fill="none" stroke="#142d43" stroke-width="3"/>
+<text x="24" y="232" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">MOSI</text>
+<path d="M196.0 236 H220.92 V212 H266.24 V236 H334.21 V212 H402.18 V236 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="24" y="278" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">04   /   CS</text>
+<path d="M196.0 258 H270.77 V282 H413.51 V258 H1006.0" fill="none" stroke="#445d71" stroke-width="3"/>
+<text x="24" y="324" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#445d71">SCLK</text>
+<path d="M196.0 328 H286.63 V304 H294.56 V328 H302.49 V304 H310.42 V328 H318.35 V304 H326.28 V328 H334.21 V304 H342.14 V328 H350.07 V304 H358.0 V328 H365.93 V304 H373.86 V328 H381.79 V304 H389.72 V328 H397.65 V304 H405.58 V328 H1006.0" fill="none" stroke="#445d71" stroke-width="3"/>
+<text x="24" y="370" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#b34022">MOSI</text>
+<path d="M196.0 374 H358.0 V350 H373.86 V374 H1006.0" fill="none" stroke="#b34022" stroke-width="3"/>
+<text x="24" y="416" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#b34022">04   /   TX</text>
+<path d="M196.0 396 H415.78 V420 H585.71 V396 H642.35 V420 H925.57 V396 H1006.0" fill="none" stroke="#b34022" stroke-width="3"/>
+<text x="24" y="462" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="normal" fill="#00796b">C7   /   TX</text>
+<path d="M196.0 442 H415.78 V466 H472.42 V442 H642.35 V466 H812.28 V442 H1006.0" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="444.1" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">start</text>
+<text x="500.74" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="557.38" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="614.03" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="670.67" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="727.31" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="783.96" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">0</text>
+<text x="840.6" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="897.24" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">1</text>
+<text x="953.89" y="511" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="bold" fill="#142d43">stop</text>
+</svg>
