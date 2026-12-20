@@ -25,23 +25,20 @@ def build_parser() -> argparse.ArgumentParser:
         prog="python3 -m compiler", description="Compile a Chimaera DSL source file"
     )
     parser.add_argument("source", type=Path)
-    parser.add_argument("--clock-hz", type=int, required=True)
+    parser.add_argument("--clock-hz", required=True)
     parser.add_argument(
         "--fault-seed",
-        type=lambda value: int(value, 0),
-        default=1,
+        default="1",
         help="non-zero 16-bit seed for the deterministic fault LFSR",
     )
     parser.add_argument(
         "--fault-threshold",
-        type=lambda value: int(value, 0),
-        default=255,
+        default="255",
         help="inclusive LFSR threshold for flip and delay records (0..255, default 255)",
     )
     parser.add_argument(
         "--bind",
         action="append",
-        type=_binding,
         default=[],
         metavar="PROTOCOL.ROLE=uio[N]",
         help="bind a logical pin role to a bidirectional hardware pin",
@@ -70,15 +67,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         # on the same filesystem, then publish the complete loader last.
         for path in outputs.values():
             path.unlink(missing_ok=True)
-        bindings = dict(arguments.bind)
+        # Defer conversion until the destination is known. A malformed
+        # binding, frequency or seed must invalidate the same outputs too.
+        try:
+            clock = int(arguments.clock_hz)
+            seed = int(arguments.fault_seed, 0)
+            threshold = int(arguments.fault_threshold, 0)
+            bindings = dict(map(_binding, arguments.bind))
+        except (ValueError, argparse.ArgumentTypeError) as exc:
+            parser.error(str(exc))
         if len(bindings) != len(arguments.bind):
             parser.error("each logical role may be bound only once")
         compilation = compile_source(
             arguments.source.read_text(encoding="utf-8"),
-            clock_hz=arguments.clock_hz,
+            clock_hz=clock,
             bindings=bindings,
-            fault_seed=arguments.fault_seed,
-            fault_threshold=arguments.fault_threshold,
+            fault_seed=seed,
+            fault_threshold=threshold,
         )
         image = compilation.packed_program
         if arguments.hardware and image is None:

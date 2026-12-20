@@ -624,7 +624,8 @@ def _diagram(ir: Mapping[str, Any]) -> str:
 def _waveform(ir: Mapping[str, Any]) -> str:
     lines = [
         "Chimaera textual event/action expectation",
-        f"clock_hz={ir['clock_hz']} fixed_event_to_output_latency=1 cycle",
+        f"clock_hz={ir['clock_hz']} +1cy counts the synchronized firing edge inclusively",
+        "Armed source actions before mutations and monitor masking. See manifest for packed gaps.",
         "",
     ]
     for protocol in ir["protocols"]:
@@ -825,6 +826,8 @@ def compile_source(
         "format": "chimaera-host-ir-v1",
         "clock_hz": clock_hz,
         "fault_seed": fault_seed,
+        # Retain the nominal v1 IR field and its CRC-derived replay seed.
+        # Hardware timing qualifications belong in the deployment manifest.
         "fixed_event_to_output_latency_cycles": 1,
         "protocols": protocol_ir,
         "mutations": mutation_ir,
@@ -868,6 +871,7 @@ def compile_source(
             len(protocol_ir) if packed_program is not None else None
         ),
         "minimum_safe_inter_event_spacing_cycles": spacing,
+        "spacing_scope": "one source transition including helpers, conditional on active contexts",
         "configuration_sclk_max_hz": clock_hz // 4,  # legacy exclusive ceiling
         "configuration_timing": {
             "ceiling_is_exclusive": True,

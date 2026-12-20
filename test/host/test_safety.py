@@ -43,6 +43,7 @@ class SafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(CompileError, "busy-loop"):
                 build(source)
         edge = SPIN.replace("level(req, 1)", "rise(req)")
+        self.assertIn("counts the synchronized firing edge inclusively", build(edge).waveform_expectation)
         self.assertTrue(build(edge).manifest["proofs"]["bounded_control_flow"].startswith("pass"))
         timed = edge.replace("        goto stop", "        goto stop\n        within 1 cycle else -> forever")
         self.assertEqual(build(timed).manifest["possible_autonomous_cycles"], {"spin": "forever"})
@@ -67,6 +68,12 @@ class SafetyTests(unittest.TestCase):
                 self.assertEqual(status == 0, success, log.getvalue())
                 return log.getvalue()
 
+            for flag in ("--bind", "--clock-hz", "--fault-seed", "--fault-threshold"):
+                compile_file(PULSE)
+                args.extend([flag, "bad"])
+                compile_file(PULSE, success=False)
+                self.assertFalse(list(Path(d).glob("image.*")))
+                del args[-2:]
             for bad in (UNPACKABLE, "protocol {"):
                 compile_file(PULSE)
                 self.assertEqual(len(loader.read_bytes()), 84)

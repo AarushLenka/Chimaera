@@ -4956,3 +4956,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Publication workflow updates require digest review. Archive and physical inputs stay unchanged. Source identity alone cannot establish equivalence.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Close the malformed-option and waveform reporting gaps
+
+**Context** — A malformed binding still left 84 bytes because CLI conversion ran ahead of invalidation. The text report could also suggest that every response occurs one full clock later.
+
+**Decision** — Convert option values after output invalidation. Retain the v1 IR and waveform notation with explicit inclusive timing, source semantics and successor scope.
+
+**Alternatives considered** — Discarding the existing +1cy spelling broke its public compatibility test. Qualifying it retains the original check and seed vectors.
+
+**Consequences** — Callers should always require a successful command and give each concurrent build its own destination. Command syntax must identify source and prefix before compilation.
+
+**Status** — Implemented within the authorized g7b software work.

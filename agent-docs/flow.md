@@ -4920,3 +4920,7 @@ All four exact group commands and scripts/check-pins.py passed locally at RTL. T
 ## 2026-12-20 — Check the current inputs before copying a frozen layout
 
 48 host tests pass, including changed and extra RTL negatives, metadata, clock, workflow and source config drift. Both workflows passed actionlint. The retained g7b read-only audit passed with worst setup +0.354099 ns and hold +0.108370 ns, from the recorded extracted corners.
+
+## 2026-12-20 — Close the malformed-option and waveform reporting gaps
+
+Reproduced the stale binary with an invalid binding. Extended same-prefix regressions through binding, frequency, threshold and seed errors. 48 host tests and all 30 generated replays passed.
