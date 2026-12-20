@@ -14,8 +14,8 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / 'test/pins'
 CASES = ['reconfigure', 'scan', 'pixel', 'uart', 'identity', 'guard', 'fault', 'sweep', 'spacing', 'width']
-FIRMWARE = ["sensor", "start", "stuck"]
-SWEEPS = ["sensor_all", "address_all", "uart_all"]
+FIRMWARE = ["sensor", "start", "stuck", "aborts", "gaps"]
+SWEEPS = ["sensor_all", "address_all", "uart_all", "identity_all"]
 CASES += FIRMWARE
 MODELS = {
     'stdcell/verilog/sg13cmos5l_stdcell.v': 'b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2',

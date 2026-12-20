@@ -1,7 +1,7 @@
 """Resolved bus and serial peer controls. All indices are 50 MHz samples."""
 from compiler import compile_source
 from link import ROOT
-from loaded import roles, uart_word
+from loaded import downstream, roles, spi, uart_word
 
 SENSOR = "replay/i2c_sensor.chi"
 SDA, SCL = 16, 32
@@ -151,3 +151,118 @@ def test_start(chip):
 
 def test_uart_all(chip):
     uart_trials(chip, True)
+
+
+def identity(chip):
+    chip.load("replay/spi_flash_rewrite.chi",
+              roles("spi_flash_rewrite", cs=7, sclk=4, mosi=5, miso=6), idle=128)
+
+
+def check_identity(trace, edges, stop):
+    first = edges[7] + 9
+    assert all(s.oe == 64 for s in trace[first:stop+2])
+    assert not trace[first-1].oe and not trace[stop+2].oe
+    got = sum(bool(trace[i].driven & 64) << (7-j) for j, i in enumerate(edges[8:]))
+    assert got == 0xef
+    for j, edge in enumerate(edges[8:]):
+        assert all(s.driven == (64 if (0xef >> (7-j)) & 1 else 0)
+                   for s in trace[edge-3:edge+9])
+
+
+def test_identity_all(chip):
+    identity(chip)
+    bus = [128]*10
+    windows = []
+    for command in range(256):
+        begin = len(bus)
+        edges, end = spi(bus, command, 16)
+        windows.append((begin, edges, end))
+    chip.play("commands", bus)
+    trace = chip.execute()["commands"]
+    for command, (begin, edges, stop) in enumerate(windows):
+        if command == 0x9f:
+            check_identity(trace, edges, stop)
+        else:
+            assert all(not t.oe for t in trace[begin:stop+120])
+    chip.report(opcodes=256, driven={"9f": "ef"})
+
+
+def test_aborts(chip):
+    identity(chip)
+    bus = [128]*10
+    windows = []
+    for n in range(17):
+        for high in ([False, True] if n else [False]):
+            begin = len(bus)
+            edges, stop = spi(bus, 0x9f, n, gap=0)
+            if high:
+                del bus[-6:]
+                stop -= 6
+            # Deassert with or without delivering the last falling edge.
+            gap = 500 if n == 9 and not high else 40
+            bus.extend([128 | (16 if high else 0)]*6 + [128]*(gap-6))
+            retry, end = spi(bus, 0x9f, 16, gap=40)
+            windows.append((n, high, begin, edges, stop, gap, retry, end))
+    chip.play("truncated", bus)
+    trace = chip.execute()["truncated"]
+    offsets = []
+    for n, high, begin, edges, stop, gap, retry, end in windows:
+        release = next(i for i, t in enumerate(trace[stop:stop+gap]) if not t.oe)
+        assert release <= 36
+        offsets.append(release)
+        assert all(not t.oe for t in trace[stop+release:retry[7]+9])
+        if n < 8 or (n == 8 and high):
+            assert all(not t.oe for t in trace[begin:stop])
+        else:
+            assert all(t.oe == (64 if i >= edges[7]+9 else 0)
+                       for i, t in enumerate(trace[begin:stop+release], begin))
+        for j, edge in enumerate(edges[8:]):
+            assert trace[edge].driven == (64 if (0xef >> (7-j)) & 1 else 0)
+        check_identity(trace, retry, end)
+    chip.report(truncations=len(windows), release_offsets=offsets,
+                max_release=max(offsets), successful_retries=len(windows))
+
+
+def test_gaps(chip):
+    pins = roles("guard", cs=7, sclk=4, mosi=5, clock=0, data=1, select=2)
+    pins.update(roles("observer", cs=7, mark=3))
+    chip.load("loaded/guard.chi", pins, idle=128)
+    bus = [128]*12
+    windows = []
+
+    def send(code, length, gap):
+        begin = len(bus)
+        bus.extend([0]*6)
+        for bit in reversed(range(length)):
+            data = (code >> bit & 1) << 5
+            bus.extend([data]*6 + [data | 16]*6)
+        bus.extend([0]*6)
+        stop = len(bus)
+        bus.extend([128]*gap)
+        windows.append((begin, stop, gap, length, code))
+
+    send(0x03ff, 16, 120)
+    send(0x02ff, 16, 120)
+    for gap in (5, 31, 32, 33):
+        send(1, 7, gap)
+        send(128, 8, 120)
+    for gap in (111, 112, 113):
+        send(3, 8, gap)
+        send(3, 8, 120)
+    chip.play("limits", bus)
+    trace = chip.execute()["limits"]
+    observed = []
+    for begin, stop, gap, length, code in windows:
+        assert all(t.oe == 7 and t.driven == 4 for t in trace[begin+2:stop])
+        tail = trace[stop:stop+gap]
+        assert all(t.oe in (7, 15) for t in tail)
+        marks = [i for i, t in enumerate(tail) if t.oe & 8]
+        assert marks in ([2, 3], [2, 3, 4]) and all(tail[i].driven & 8 for i in marks)
+        if length == 7:
+            assert marks == [2, 3]
+        if code == 3:
+            assert marks == [2, 3, 4]
+        observed.append(downstream(tail))
+    assert observed == [3, None, None, 3, None, None, None, None, None, None] + [3]*6
+    chip.report(long_selection=observed[:2], partial_idle=[5, 31, 32, 33],
+                following_80=observed[3:10:2], full_idle=[111,112,113], full=observed[10:])

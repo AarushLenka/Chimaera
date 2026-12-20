@@ -4872,3 +4872,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The sensor accepts bounded writes only. Its delay predicate matches a data byte of 84 too. Midpoint qualification still accepts a 26-clock low followed by nominal data.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Stop driving after a truncated identity read
+
+**Context** — A truncated reply kept MISO active for all 500 observed idle clocks. Row actions also commit on timeout.
+
+**Decision** — Separate the falling-edge wait from the bit action. Use a timeout into an explicit release and keep the dedicated-bus restriction.
+
+**Alternatives considered** — Adding expiry directly to id0 would start driving on timeout without a clock. Depending on a host restart alone leaves the line driven.
+
+**Consequences** — The checked launch moves from fall +2 to fall +3, with three clocks before sampling. Normal CS release stays at +2. Use six-clock halves and at least 40 idle.
+
+**Status** — Implemented within the authorized g7b software work.

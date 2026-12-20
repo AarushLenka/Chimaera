@@ -4892,3 +4892,7 @@ Across 20 offsets the 40/60, 50/50 and 60/40 ns grids produced 20, 10 and zero c
 ## 2026-12-20 — Observe both I²C wires and qualify UART starts
 
 On the updated RTL simulation 256 sensor writes produced 512 ACKs and 256 free STOPs. Only 84 passed the separate address sweep. For 84 5A SDA released at +4 and +2. UART accepted starts 26 through 50, rejected 1 through 25 and answered only 53 in the clean sweep. Intact 53 worked at 48 through 52 clocks per bit. These are digital trials at one phase.
+
+## 2026-12-20 — Stop driving after a truncated identity read
+
+All 33 ending positions and phases released in at most 30 clocks and the next 9F returned EF each time. The 256-opcode trial observed only that reply. The other SPI program still forwards 03 on a long 03 FF selection and a split prefix with just five idle clocks. The tested 31/32/33 and 111/112/113 neighborhoods passed. Keep the advertised 32 and 112 budgets.

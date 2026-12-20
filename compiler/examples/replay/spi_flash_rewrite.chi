@@ -1,5 +1,6 @@
-// SPI flash identity rewrite: recognize JEDEC-ID (0x9f), emit 0xef, and
-// release MISO for all other commands so a real flash can answer normally.
+// Dedicated mode-0 target. Use six clocks per half and >=40 idle after CS.
+// A wait timeout never drives a new bit. After an abort the release may
+// still take 32 clocks plus synchronization and a recovery row.
 protocol spi_flash_rewrite {
     pin cs input
     pin sclk input
@@ -15,78 +16,100 @@ protocol spi_flash_rewrite {
     }
 
     state command {
-        on rise(sclk) {
+        on rise(sclk) when cs == 0 {
             sample mosi into command
             count bits
         }
-        when bits == 8 && command == 0x9f -> id0
-        when bits == 8 -> passthrough
+        when bits == 8 && command == 0x9f -> wait0
+        when bits == 8 -> wait_cs
+        within 32 cycles else -> idle
     }
 
+    state wait0 {
+        on fall(sclk) when cs == 0 -> id0
+        within 32 cycles else -> abort
+    }
     state id0 {
-        on fall(sclk) {
-            drive miso high
-            goto id1
-        }
+        drive miso high
+        within 1 cycle else -> wait1
+    }
+
+    state wait1 {
+        on fall(sclk) when cs == 0 -> id1
+        within 32 cycles else -> abort
     }
     state id1 {
-        on fall(sclk) {
-            drive miso high
-            goto id2
-        }
+        drive miso high
+        within 1 cycle else -> wait2
+    }
+
+    state wait2 {
+        on fall(sclk) when cs == 0 -> id2
+        within 32 cycles else -> abort
     }
     state id2 {
-        on fall(sclk) {
-            drive miso high
-            goto id3
-        }
+        drive miso high
+        within 1 cycle else -> wait3
+    }
+
+    state wait3 {
+        on fall(sclk) when cs == 0 -> id3
+        within 32 cycles else -> abort
     }
     state id3 {
-        on fall(sclk) {
-            drive miso low
-            goto id4
-        }
+        drive miso low
+        within 1 cycle else -> wait4
+    }
+
+    state wait4 {
+        on fall(sclk) when cs == 0 -> id4
+        within 32 cycles else -> abort
     }
     state id4 {
-        on fall(sclk) {
-            drive miso high
-            goto id5
-        }
+        drive miso high
+        within 1 cycle else -> wait5
+    }
+
+    state wait5 {
+        on fall(sclk) when cs == 0 -> id5
+        within 32 cycles else -> abort
     }
     state id5 {
-        on fall(sclk) {
-            drive miso high
-            goto id6
-        }
+        drive miso high
+        within 1 cycle else -> wait6
+    }
+
+    state wait6 {
+        on fall(sclk) when cs == 0 -> id6
+        within 32 cycles else -> abort
     }
     state id6 {
-        on fall(sclk) {
-            drive miso high
-            goto id7
-        }
+        drive miso high
+        within 1 cycle else -> wait7
+    }
+
+    state wait7 {
+        on fall(sclk) when cs == 0 -> id7
+        within 32 cycles else -> abort
     }
     state id7 {
-        on fall(sclk) {
-            drive miso high
-            goto finish
-        }
+        drive miso high
+        within 1 cycle else -> finish
     }
 
     state finish {
         on rise(cs) {
-            drive miso release
+            release miso
             goto idle
         }
+        within 32 cycles else -> idle
     }
-
-    state passthrough {
-        on fall(sclk) {
-            drive miso release
-            goto wait_cs
-        }
+    state abort {
+        release miso
+        within 1 cycle else -> idle
     }
-
     state wait_cs {
         on rise(cs) -> idle
+        within 256 cycles else -> idle
     }
 }

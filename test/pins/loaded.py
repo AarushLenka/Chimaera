@@ -187,8 +187,7 @@ def test_identity(chip):
     bus = [128]*10
     _, rejected = spi(bus, 0x9e, 16)
     samples, end = spi(bus, 0x9f, 16)
-    # Abort a new command before the first response. The existing firmware
-    # needs host intervention to re-arm capture after a partial byte.
+    # Retain the explicit host restart control alongside automatic recovery.
     spi(bus, 0x9f, 4)
     chip.play('identity', bus)
     chip.frame(0x30000000, 128)
@@ -199,7 +198,8 @@ def test_identity(chip):
     traces = chip.execute()
     data = traces['identity']
     assert all(not t.oe for t in data[:rejected])
-    assert all(t.oe == (64 if samples[7]+8 <= i < end+2 else 0) for i,t in enumerate(data))
+    # Six clocks to the fall, two synchronizer clocks, one output row.
+    assert all(t.oe == (64 if samples[7]+9 <= i < end+2 else 0) for i,t in enumerate(data))
     for name, edges in [('identity',samples), ('retry',retry)]:
         trace = traces[name]
         assert all(trace[i].oe == 64 for i in edges[8:])

@@ -207,7 +207,7 @@ def demo_spi_identity_rewrite() -> None:
     trace = _spi_command(0x9F)
     for _ in range(7):
         trace.extend((0x10, 0x00))
-    trace.extend((0x10, 0x00, 0x80))
+    trace.extend((0x10, 0x00, 0x10, 0x00, 0x80))
     results = _replay(rewrite, trace)
     id_bits = [
         bool(results[index].drive_value & 0x40)
