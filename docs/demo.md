@@ -1,40 +1,40 @@
-# Demonstrate and submit Chimaera
+# Demonstrate Chimaera in one minute
 
 ## Short description for the entry
 
-Chimaera is a two-context, event-driven protocol emulator for IHP
-SG13CMOS5L. A host compiler turns edge conditions, deadlines and pin
-actions into up to 32 loadable states. On separate SPI buses it regenerates
-one allowed command and leaves the downstream bus idle for the other
-255 byte values at the tested rate. After layout freeze, new programs
-performed a JTAG IDCODE scan and produced a digital WS2812B pixel.
-Independent pin decoders check the same serial loads and transactions
-at RTL and on the preserved zero-delay gate netlist. The write-up covers
-repeatable faults, timing contracts, physical closure and AI assistance.
+Chimaera is a programmable two-context protocol emulator. One load
+converts every SPI byte to UART with the host idle. Another injects
+seeded errors while an independent context marks the original input.
+The same routed hardware also runs a JTAG scan, a PS/2 transmitter and
+a pixel pattern. The report follows a one-clock timing error from the
+pins to the reload arbiter. It includes the compiler, independent
+decoders, gate comparisons, extracted timing and AI assistance.
 
 ## One-minute demonstration
 
-Prepare the [environment](verification.md) first. Have the
-[guard trace](plots/guard.svg), [scan](plots/scan.svg) and
-[pixel control](plots/pixel.svg) open. Use live RTL for the short sequence.
-Use saved gate results for comparison and identify them as simulation.
+Prepare [Python and Icarus](verification.md) first. Open the
+[bridge capture](plots/bridge.svg), [marked transfer](plots/intervene.svg)
+and [verification table](verification.md). The command runs fresh RTL.
+The plots come from the recorded pin experiments.
+
+```sh
+python3 scripts/pin-tests.py --group serial
+```
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0–10 s | [Block diagram](architecture.svg) | “The host writes a state table. Here are two contexts sharing the table. Watch the second set of SPI wires once the host goes idle.” |
-| 10–25 s | Run the first command below, then show the aligned traces | “The same select interval carries 03 or 02. For 03 the second bus selects and clocks eight bits. For 02 both select and clock stay idle. The separate marker still fires.” |
-| 25–35 s | Show the sweep output | “All 256 opcodes went in at one fixed spacing. One came out. This is a one-byte gate.” |
-| 35–48 s | Show the TAP trace and pixel control | “Two new programs after layout. The scan peer changes one ID bit. The pixel decoder catches an illegal high pulse.” |
-| 48–60 s | Show the second command and [signoff](physical.md) | “The same checks run on the matching gate netlist. The timing margins come from extracted analysis. Here is the hash of the layout.” |
+| 0–10 s | Launch the command and open [bit0](../compiler/examples/loaded/bridge.chi) | “The host loads fourteen rows and stops clocking. This row sends the low bit of whatever just arrived.” |
+| 10–22 s | Align C7 and 04 at CS rise | “SPI sends the high bit first. Two samples after deselection, UART starts. At sample 52 the two data bits differ.” |
+| 22–32 s | `distinct` and `rejected` | “All 256 byte values came through. Flip one captured sample and the decoder catches it.” |
+| 32–46 s | Marker and `changed` | “Now A5 can turn into 25. A second context still sees A5. All sixteen were marked, thirteen changed, and an ordinary 25 stayed unmarked.” |
+| 46–53 s | `lost` and `recovery` | “There is one byte of storage. This A6 arrived during transmission and was lost. The next properly spaced 42 passed.” |
+| 53–60 s | [Gate comparison](verification.md) and [layout](physical.md) | “We repeated the conversion in four gate batches. The other programs use that same layout. The 50 MHz timing result comes from extracted analysis.” |
 
-```sh
-python3 scripts/pin-tests.py --case guard --case sweep
-sha256sum submission/gds/tt_um_chimaera.gds
-```
-
-For a longer walkthrough, run `--case reconfigure` to see a program swap
-and `--case fault` to show deterministic injection and release. Repeat
-with `--gates` after setting up the pinned models.
+The [programming guide](programming.md) gives the exact binding and
+recovery sequence. For a longer demonstration run `--group lab` for
+PS/2 and SPI jitter, `--case guard --case sweep` for the framed command
+gate, or `--case reconfigure` to swap programs without reset. Repeat
+with `--gates` after installing the pinned models.
 
 ## Owner checklist
 
@@ -45,7 +45,7 @@ with `--gates` after setting up the pinned models.
       documentation have their own tested revision.
 - [ ] Check [Actions](https://github.com/AarushLenka/Chimaera/actions?query=branch%3Asubmission-8x4)
       for the exact head. Inspect GDS, precheck, gate tests, readiness,
-      viewer, the separate shuttle release, docs and both test jobs.
+      viewer, the separate shuttle release, docs, fallback, loaded and all four paired groups.
       Keep the run-specific receipts. Download the PDF and check the pinout.
 - [ ] Run the [package and test instructions](verification.md). Compare
       both official artifacts as below, including the full netlist. The
@@ -78,13 +78,20 @@ test "$(git ls-remote origin refs/heads/submission-8x4 | cut -f1)" = "$sha"
 echo "https://github.com/$repo/tree/$sha"
 gh run list --repo "$repo" --event push --branch submission-8x4 --commit "$sha" --json headSha,name,conclusion,url
 receipts=$(mktemp -d)
+python3 scripts/check_snapshot.py --receipt "$receipts/g7b.json"
 for wf in gds shuttle; do
   id=$(gh run list --repo "$repo" --event push --branch submission-8x4 --commit "$sha" \
     --json name,databaseId --jq ".[] | select(.name == \"$wf\") | .databaseId")
   test "$(gh run view "$id" --repo "$repo" --json headSha --jq .headSha)" = "$sha"
   gh run view "$id" --repo "$repo" --exit-status
+  url=$(gh run view "$id" --repo "$repo" --json url --jq .url)
   gh run download "$id" --repo "$repo" -n tt_submission -D "$receipts/$wf"
-  python3 scripts/verify-submission-route.py \
+  gh run download "$id" --repo "$repo" -n precheck_reports -D "$receipts/$wf-check"
+  gh run download "$id" --repo "$repo" -n g7b-provenance -D "$receipts/$wf-source"
+  cmp "$receipts/g7b.json" "$receipts/$wf-source/g7b.json"
+  cmp info.yaml "$receipts/$wf/info.yaml"
+  python3 scripts/check_precheck.py "$wf" "$receipts/$wf-check"
+  python3 scripts/verify-submission-route.py --workflow-url "$url" \
     --submission-dir "$receipts/$wf/tt_submission" --expected-commit "$sha"
 done
 ```

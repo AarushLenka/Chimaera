@@ -5004,3 +5004,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The archive remains immutable. A fresh checkout can recreate the listed evidence except the local run-state audit.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Lead the entry with data-dependent behavior and its failure boundary
+
+**Context** — The first judge-facing program used a fixed regeneration pattern. A changed data byte, observed independently while being modified, makes the post-layout programming capability directly testable.
+
+**Decision** — Lead with the 14-row conversion, the 20-row experiment and the lost byte. Retain the seven-clock collision, the post-layout challenge, closure tradeoffs and AI disclosure. Tie the owner checklist to each hosted artifact.
+
+**Alternatives considered** — Do not treat the companion base captures as new evidence or imply FPGA, pad, board or fabrication results.
+
+**Consequences** — One command exercises all three serial cases. Hosted readiness still belongs to the exact revision after owner-authorized publication.
+
+**Status** — Implemented within the authorized g7b software work.

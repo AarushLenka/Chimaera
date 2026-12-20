@@ -1,23 +1,90 @@
-# Chimaera · A protocol as a sequence of timed decisions
+# Chimaera · What happens to the next byte?
 
 **Jane Street Protocol Emulator ASIC Competition · Aarush Lenka**
 
-Consider a test fixture between a controller and a peripheral. One test
-needs a reply after the last bit of a command. Another needs the same
-exchange with one bit corrupted, or a command suppressed entirely. In all
-three, the reply deadline belongs to the peripheral bus. Waiting for a
-host round trip can change the very failure being investigated.
+Give the chip `C7` over SPI, then `04`, leaving time for a reply each
+time. It sends `C7`, then `04` over UART. SPI presents the most
+significant bit first. UART starts at the other end. The configuration
+pins stay quiet throughout. A single [14-row program](../compiler/examples/loaded/bridge.chi)
+did this for **every possible byte** on a design that had already
+finished routing.
 
-Chimaera moves that decision into a loaded state. The host declares an
-event, an optional deadline, what to do to the pins and how to choose the
-next state. Once armed, the hardware can answer with the host clock stopped.
-The useful measure of programmability is what a new program can make a
-second device observe after the layout is fixed.
+![The UART start stays put while the eight data bits change](plots/bridge.svg)
 
-[Try the experiment](demo.md) · [Load an image](programming.md) ·
-[Read the tests](verification.md) · [Follow the layout](physical.md)
+[Try it](demo.md) · [Read a descriptor](programming.md) ·
+[Reproduce the evidence](verification.md) · [Follow the layout](physical.md)
 
-## An observable intervention
+```sh
+python3 scripts/pin-tests.py --group serial
+```
+
+With Python 3.11, pytest and Icarus this runs the RTL demonstration.
+The [first load](../test/pins/bridge.py) takes 117 host frames. After
+a status check the host stops. Eight incoming rising edges shift MOSI
+into a register. The rising select starts TX. This is the next row.
+
+```text
+state bit0 {
+    shift_out payload to tx
+    within 50 cycles else -> bit1
+}
+```
+
+One useful feature was already in the routed datapath. A two-bit
+field could take the low bit of a byte as the next pin action, then
+shift right when that action fired. The compiler previously selected
+only hold or sample. Exposing the third choice meant specifying
+which byte gets used if the two contexts need a new row at once.
+On an immediate reload it is the updated byte. On a deferred reload
+it is the stored byte. A [two-context regression](../test/host/test_serial.py)
+makes the second context wait, then transmit the bit it just sampled.
+
+The comparison starts at the pins. Reconstruct the input from selected
+clock rises. Find TX exactly two samples after deselection. Read all
+ten UART symbols at their centers, then check every clock, including
+the idle intervals. Invert one center sample in a copy and require a
+decoding failure. The RTL run lasted **201,267 clocks**. Four gate
+runs each took 64 consecutive bytes with the same load. After aligning
+the repeated setup intervals, every input and output sample agreed.
+
+The UART side sets the pace. Each 8N1 frame takes 10 µs at 50 MHz.
+With 5–12 clocks per SPI half and 525–584 clocks between selections,
+the shuffled run delivered about 70,600 bytes/s excluding setup.
+That is a rate for this stimulus. There is no FIFO. Sending A6 during
+a 53 reply loses A6. Sending seven bits `0000001` and then selecting
+again for `80` produces `03` even after a long idle. The capture state
+is still waiting for bit eight. A peer must send complete frames and
+restart the program after truncation.
+
+## Tell a real 25 from an injected one
+
+A test fixture often needs to change a transaction and still tell
+the engineer what the controller originally sent. The [second
+image](../compiler/examples/loaded/intervene.chi) spends 20 rows.
+Context 0 receives and serializes as before. A mutation can flip
+bit 7 of A5. Context 1 reads the same input pins with its own shifter,
+recognizes A5 and drives a marker. It never reads the altered byte.
+
+![Input, independent marker and TX on the same time base](plots/intervene.svg)
+
+| SPI input | Count | UART output | Marker |
+| --- | ---: | --- | --- |
+| A5 with admitted flip | 13 | 25 | High for three clocks |
+| A5 with missed draws | 3 | A5 | High for three clocks |
+| Original 25 | 1 | 25 | Released |
+| 42, 5A and FF | 5 | Unchanged | Released |
+
+With seed `1234` and threshold 127 the first eleven transactions
+changed every selected input. Continuing that exact history produced
+three unaltered A5 replies. A missed draw on bit eight leaves A5
+available for a second test at the start action. The independent
+[oracle](../test/pins/bridge.py) counts the observer's comparison
+firings and models the generator as an array of bits. Two simultaneous
+firings advance it once. At deselection both contexts act immediately.
+The observer then waits one grant before its two-clock timer starts.
+That accounts for all three marker samples without stretching TX.
+
+## Why the second bus matters
 
 SPI exposes an easy mistake. Releasing the reply wire cannot retract a
 command already delivered to the other device. In the original
@@ -40,8 +107,11 @@ bus sees `00000011` on eight rising edges for the admitted case. For `02`
 there is neither selection nor a clock pulse. The [complete sweep](pin-results.json)
 tests all possible one-byte inputs with this framing. It cannot establish
 behavior for arbitrary streaming traffic. There is no space here for
-general buffering, address parsing or a read data path. A host must leave
-a gap between commands.
+general buffering, address parsing or a read data path. Allow 32 idle clocks after a partial selection and
+112 after a full one. A long selection carrying 03 FF still emits 03.
+The prefix 0000001 and a five-clock gap before 80 can also produce 03.
+The [seeded trials](plots/jitter.svg) cover 128 allowed, 256 denied
+and 128 partial selections within their specified gaps.
 
 A timing error made the second context particularly instructive. In an
 early version the first generated clock high lasted **seven** cycles.
@@ -117,10 +187,34 @@ not establish voltage margins or LED behavior.
 
 **Framing can cost more than a byte.** The [UART responder](../compiler/examples/loaded/uart.chi)
 samples LSB-first data into a left shifter, checks the stop level, and
-coalesces runs of equal transmit bits. It takes 19 rows to recognize
+coalesces runs of equal transmit bits. It takes 21 rows to recognize
 `53` and answer `A6`. The [SPI identity image](../compiler/examples/replay/spi_flash_rewrite.chi)
-returns just one identity byte. These are loaded exchanges, distinct from
-the hardwired bootstrap examples.
+returns one EF identity byte for 9F. Returning to idle after an interrupted
+reply cost eight extra rows. Timeout fires the same action as a matched
+edge, so each falling-edge wait needed a separate drive row to avoid
+driving another bit on expiry. The first bit now arrives three clocks
+after the fall. The worst release observed across 33 truncation points
+was 30 clocks. Keep MISO dedicated and allow 40 idle clocks.
+
+**The peer can invalidate a passing test.** A replay that supplied every
+requested I²C rise hid a clock held low by the target. With wired-low
+feedback the ACK had zero high samples and the line stayed low through
+500 more released clocks. Removing the hold and keeping the delay gave
+512 ACKs and 256 free STOPs over all data bytes at RTL. The example
+covers one bounded write. The loaded UART also needed its own test.
+A one-clock start glitch used to elicit a reply. A midpoint check now
+rejects widths 1–25 at the original data timing. The bootstrap UART
+has separate logic and tests.
+
+**A keyboard needs both open-drain lines.** The [PS/2 transmitter](../compiler/examples/loaded/keyboard.chi)
+uses 26 rows. Holding either wire low inhibits a request. Two subsequent
+requests produce 1C with 35 µs clock halves. Inverting parity or shortening
+a low interval to 1,499 clocks makes the decoder reject the frame.
+The [original lab](https://github.com/AarushLenka/Chimaera/releases/tag/g7b-lab-v1)
+preserves the earlier study. Both added experiments run directly from
+this tree.
+
+![Data changes during high phases of the generated PS/2 clock](plots/keyboard.svg)
 
 ## Make a fault repeatable
 
@@ -147,12 +241,43 @@ logic analyzer or treat one clock of release as permanent shutdown.
 
 ![Short pulse, one clock of output release and persistent trigger](plots/fault.svg)
 
+## What a comparison row costs
+
+A guard test failed on the eleventh synchronized sample. The model
+had already released the marker. The chip still drove it. A source
+branch had become two physical rows, and the second row took the
+reload slot the model had given to the marker. A smaller example
+showed the consequence directly. With one clock between a rise and
+fall the source model caught both, but RTL and gates missed the fall.
+With two clocks both worked. We kept the failing vector, gave the
+[packed model](../compiler/model.py) the actual comparison rows and
+kept the separate source and external checks. A chain of k comparisons
+can require 2k clocks with contention. The compiler reports local gaps
+and withholds a general protocol timing proof.
+
+## What had to close physically
+
+The [g7b layout](physical.md) uses 8 × 4 tiles. Splitting a net
+to reduce fanout can make timing worse if its buffer lands far from
+the loads. One early placement missed slow setup by 1.9525 ns.
+Even after placement improved, antenna repair added diode inputs to
+drivers that had just passed the load check. Putting the check after
+each repair left zero fanout findings at eight loads. Across the three
+extracted nominal-RC corners at 20 ns, worst setup was +0.354099 ns
+and worst hold +0.108370 ns. A zero-delay simulation cannot provide
+those numbers.
+
 ## Where the checks end
 
 The [compiler](../compiler/compiler.py) checks role ownership, open-drain
 actions, control flow, durations and binding isolation. Lowering checks
 representability. A manifest can report a conditional scheduling result.
-The peer must actually satisfy the spacing assumptions. There is no
+The peer must actually satisfy the spacing assumptions.
+The host must isolate peers during reset and loading. A duplicate COMMIT
+can restore a driven bootstrap TX even after HALT. Use the
+[verified recovery sequence](programming.md). The monitor's upper
+width rule is strict. It reports on the clock following high sample N,
+even on a fall. Inclusive upper limits remain host-only. There is no
 general proof of protocol conformance or arbitrary program safety.
 [Verification](verification.md) separates host, model, block proofs, pin
 tests and extracted analysis. The [implementation](physical.md) is a frozen

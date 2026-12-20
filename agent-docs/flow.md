@@ -4936,3 +4936,7 @@ Ran all programming guide shell blocks. The bridge and intervention loader hashe
 ## 2026-12-20 — Explain the scope and provenance of each result
 
 Recomputed each group from the tracked JSON. The aligned 20-case results and raw files match the gate runs. Repeated the 278-file verifier and route checks. Nine original plus ten shuttle precheck names are checked separately by route.
+
+## 2026-12-20 — Lead the entry with data-dependent behavior and its failure boundary
+
+Ran the README command with all three RTL cases passing and validated 251 local paths and anchors. Cross-checked the 22-byte counts and the throughput denominator against the raw capture and report. Jane Street and Tiny Tapeout criteria checked on 20 December. The separate shuttle route pins ttihp27a at 715292c and support tools at a329b99.
