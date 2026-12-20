@@ -1,0 +1,75 @@
+// One mode-0 byte, MSB first. Leave CS high through the complete UART frame.
+// TX is 1 Mbaud 8N1 at 50 MHz. No queue or partial-byte resynchronization.
+protocol bridge {
+    pin cs input
+    pin sclk input
+    pin mosi input
+    pin tx output
+
+    state init {
+        on level(cs, 1) {
+            drive tx high
+            goto idle
+        }
+    }
+    state idle {
+        on fall(cs) {
+            reset bits
+            reset payload
+            goto capture
+        }
+    }
+    state capture {
+        on rise(sclk) when cs == 0 {
+            sample mosi into payload
+            count bits
+        }
+        when bits == 8 -> start
+        goto capture
+    }
+    state start {
+        on rise(cs) {
+            drive tx low
+            goto bit0
+        }
+    }
+    state bit0 {
+        shift_out payload to tx
+        within 50 cycles else -> bit1
+    }
+    state bit1 {
+        shift_out payload to tx
+        within 50 cycles else -> bit2
+    }
+    state bit2 {
+        shift_out payload to tx
+        within 50 cycles else -> bit3
+    }
+    state bit3 {
+        shift_out payload to tx
+        within 50 cycles else -> bit4
+    }
+    state bit4 {
+        shift_out payload to tx
+        within 50 cycles else -> bit5
+    }
+    state bit5 {
+        shift_out payload to tx
+        within 50 cycles else -> bit6
+    }
+    state bit6 {
+        shift_out payload to tx
+        within 50 cycles else -> bit7
+    }
+    state bit7 {
+        shift_out payload to tx
+        within 50 cycles else -> stop
+    }
+    state stop {
+        drive tx high
+        within 50 cycles else -> quiet
+    }
+    state quiet {
+        within 50 cycles else -> idle
+    }
+}

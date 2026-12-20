@@ -237,6 +237,7 @@ def _compile_protocol(
         for action in state.actions
         if action.variable is not None and action.kind in {"sample", "count"}
     }
+    samples = {a.variable for s in protocol.states for a in s.actions if a.kind == "sample"}
     condition_names = set(pin_declarations) | variables | {"transaction_count"}
     descriptors: list[dict[str, Any]] = []
 
@@ -277,6 +278,13 @@ def _compile_protocol(
         oe_value = 0
         action_ir: list[dict[str, Any]] = []
         touched_pins: set[str] = set()
+        serial = [a for a in state.actions if a.kind == "shift_out"]
+        if serial:
+            out = serial[0]
+            if samples != {out.variable}:
+                raise _error(out.location, "shift_out requires one named sampled byte")
+            if len(serial) != 1 or any(a.kind not in {"count", "shift_out"} for a in state.actions):
+                raise _error(out.location, "shift_out requires an exclusive pin action and no sample or reset")
         for action in state.actions:
             if action.kind == "count":
                 action_ir.append({"kind": "count", "variable": action.variable})
@@ -303,7 +311,12 @@ def _compile_protocol(
                 raise _error(action.location, f"input pin {pin.name!r} cannot be driven")
             action_mask |= mask
             oe_mask |= mask
-            if action.kind == "release":
+            if action.kind == "shift_out":
+                if pin.mode != "output":
+                    raise _error(action.location, "shift_out requires a push-pull output")
+                oe_value |= mask
+                action_ir.append({"kind": "shift_out", "pin": pin.name, "variable": action.variable})
+            elif action.kind == "release":
                 oe_value &= ~mask
                 action_ir.append({"kind": "release", "pin": pin.name})
             elif action.kind == "drive":
@@ -625,6 +638,8 @@ def _waveform(ir: Mapping[str, Any]) -> str:
                         f"{action['kind']} {action['pin']}"
                         + (f" {action.get('value')}" if action.get("value") else "")
                     )
+                elif action["kind"] == "shift_out":
+                    action_parts.append(f"shift_out {action['variable']} to {action['pin']}")
                 elif action["kind"] == "sample":
                     action_parts.append(f"sample {action['pin']}->{action['variable']}")
                 elif action["kind"] == "count":

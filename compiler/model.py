@@ -196,8 +196,14 @@ class ReferenceModel:
                 self.hold_remaining -= 1
 
     def _execute(self, state, synchronized_inputs):
+        value = state["action_value"]
         for state_action in state["actions"]:
-            if state_action["kind"] == "sample":
+            if state_action["kind"] == "shift_out":
+                name = state_action["variable"]
+                byte = self.variables.get(name, 0) & 255
+                value = state["action_mask"] if byte & 1 else 0
+                self.variables[name] = byte >> 1
+            elif state_action["kind"] == "sample":
                 bit = (synchronized_inputs >> self.pin_indexes[state_action["pin"]]) & 1
                 old = self.variables.get(state_action["variable"], 0)
                 self.variables[state_action["variable"]] = ((old << 1) | bit) & 0xFFFF
@@ -206,7 +212,7 @@ class ReferenceModel:
                 self.variables[name] = (self.variables.get(name, 0) + 1) & 0xFFFF
             elif state_action["kind"] == "reset":
                 self.variables[state_action["variable"]] = 0
-        return state["action_value"]
+        return value
 
     def _successor(self, state, inputs):
         values = self._condition_values(inputs)

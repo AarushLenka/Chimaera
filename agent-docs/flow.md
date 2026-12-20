@@ -4896,3 +4896,7 @@ On the updated RTL simulation 256 sensor writes produced 512 ACKs and 256 free S
 ## 2026-12-20 — Stop driving after a truncated identity read
 
 All 33 ending positions and phases released in at most 30 clocks and the next 9F returned EF each time. The 256-opcode trial observed only that reply. The other SPI program still forwards 03 on a long 03 FF selection and a split prefix with just five idle clocks. The tested 31/32/33 and 111/112/113 neighborhoods passed. Keep the advertised 32 and 112 budgets.
+
+## 2026-12-20 — Expose the serial right shift
+
+The public bridge compiled to exactly 14 rows and 117 frames with CRC 91FA and binary SHA-256 477da613f8ac74428a80a1c3fae9453367a2066586bf132fb4d4ad35affb8551. All 44 host tests passed, including deferred delivery in context 1 and invalid output combinations. Generated bridge replay passed. Next came an independent pin sweep.

@@ -195,7 +195,7 @@ class _Parser:
                 self.fail("unterminated state block")
             if self.token.value == "on":
                 self.parse_on(state)
-            elif self.token.value in {"sample", "count", "reset", "drive", "release", "goto"}:
+            elif self.token.value in {"sample", "shift_out", "count", "reset", "drive", "release", "goto"}:
                 item = self.parse_action_or_goto()
                 if isinstance(item, Action):
                     state.actions.append(item)
@@ -256,6 +256,12 @@ class _Parser:
 
     def parse_action_or_goto(self) -> Action | Transition:
         keyword = self.advance()
+        if keyword.value == "shift_out":
+            variable = self.expect_kind("IDENT", "sampled byte").value
+            self.expect("to")
+            pin = self.expect_kind("IDENT", "serial output pin").value
+            self.line_end()
+            return Action("shift_out", keyword.location, pin=pin, variable=variable)
         if keyword.value == "sample":
             pin = self.expect_kind("IDENT", "sample pin").value
             self.expect("into")

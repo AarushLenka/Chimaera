@@ -103,6 +103,13 @@ protocol i2c_sensor {
     working variable (backed by reaction-cell sample-mask hardware,
     `ARCHITECTURE.md` §2). Repeated samples shift the prior value left and append
     the new pin value at bit 0, matching normal MSB-first wire notation.
+  - `shift_out <sampled_variable> to <pin>` — send the current low bit on
+    a push-pull output, enable it, then right shift with zero fill. One
+    sampled byte per context. No other pin action, reset or sampling on
+    this row. On a normal reload the dynamic value comes from the previous
+    firing's updated byte. On a pending reload it comes from the saved
+    current byte. The output changes only when this row fires. See the
+    [bridge](../compiler/examples/loaded/bridge.chi).
   - `count <counter_name>` — increment a small counter (backed by shared execution
     engine counter/comparator, `ARCHITECTURE.md` §3).
   - `reset <variable>` — clear a sampled shift variable or counter before the
@@ -223,7 +230,10 @@ contract valid_i2c for i2c_sensor {
   every form must map to something the contract-checker hardware in
   `ARCHITECTURE.md` §8 can actually evaluate):
   - `assert stable(<pin>) while <condition> [except <named_exception>...]`
-  - `assert high_width(<pin>) >= <duration>` / `<= <duration>`
+  - `assert high_width(<pin>) >= N cycles` checks a falling edge.
+    `< N cycles` reports on the clock after the Nth consecutive high,
+    even on a fall. N ranges from 1 through 65535. Inclusive `<=` is
+    host-only and detects the first additional high sample.
   - `assert <event_a> within <duration> after <event_b>`
   - `assert not (<condition>)` (general negative assertion, for cases like "no
     push-pull contention")
@@ -273,10 +283,12 @@ assertions also lower into four compact records per context and are evaluated by
 the runtime monitor. Pattern events, seeded
 `random_bits` conditions, and per-state bidirectional direction changes are
 likewise still outstanding.
-The manifest also exposes the loaded runtime's maximum rearm latency and minimum
-safe inter-event spacing. With two contexts this is currently a two-cycle
-assumption; a future timing-requirement declaration must let the compiler prove
-the target protocol satisfies it.
+Use `--hardware` to require lowering. The manifest bounds service per row
+and separately from a source firing to each immediate source successor.
+A chain of k predicates can take k reloads and up to 2k clocks with
+contention. Protocol waits remain application-specific. Any level-only
+cycle is conservatively rejected, and possible timer-driven cycles withhold
+the progress proof. Only the packed model executes comparison clocks.
 
 ## 7. Explicitly out of scope for the DSL (v1)
 

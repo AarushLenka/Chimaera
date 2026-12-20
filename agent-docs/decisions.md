@@ -4884,3 +4884,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The checked launch moves from fall +2 to fall +3, with three clocks before sampling. Normal CS release stays at +2. Use six-clock halves and at least 40 idle.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Expose the serial right shift
+
+**Context** — Both context reload paths already latch a dynamic low bit. The compiler emitted only modes zero and one.
+
+**Decision** — Add shift_out byte to pin, require a single sampled register and an exclusive push-pull action. Zero unreachable targets for the new serial images only.
+
+**Alternatives considered** — Hand packing bypasses safety checks. Static response tables cannot cover 256 bytes within 32 rows.
+
+**Consequences** — Existing encodings remain compatible. The live byte is shifted on firing after the output bit has been captured on reload.
+
+**Status** — Implemented within the authorized g7b software work.

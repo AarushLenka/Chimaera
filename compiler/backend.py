@@ -25,6 +25,7 @@ OP_COMMIT = 0xE
 EVENT_LEVEL = 3
 SERIAL_NONE = 0
 SERIAL_SAMPLE_LEFT = 1
+SERIAL_SHIFT_RIGHT = 2
 
 
 class PackingError(CompileError):
@@ -429,6 +430,7 @@ def pack_program(ir: Mapping[str, Any]) -> PackedProgram:
     for protocol in protocols:
         protocol_name = protocol["name"]
         shift_variable, count_variable = variables[protocol_name]
+        dynamic = any(a["kind"] == "shift_out" for s in protocol["states"] for a in s["actions"])
         for state in protocol["states"]:
             local_id = int(state["id"])
             state_global = global_ids[(protocol_name, local_id)]
@@ -460,6 +462,22 @@ def pack_program(ir: Mapping[str, Any]) -> PackedProgram:
                 if action["kind"] == "reset" and action["variable"] in updates:
                     raise PackingError("g7b resets before sampling or incrementing")
             serial_mode = SERIAL_SAMPLE_LEFT if "sample" in action_kinds else SERIAL_NONE
+            if dynamic:
+                # Canonical zero for unreachable fields in new serial images.
+                # Preserve legacy self-targets for existing programs.
+                if state["timeout_target"] is None:
+                    timeout_target = 0
+                if not state["event_kind"]:
+                    default_target = 0
+            if "shift_out" in action_kinds:
+                actions = [a for a in state["actions"] if a["kind"] != "count"]
+                mask = state["action_mask"]
+                outputs = {p["name"]: 1 << p["index"] for p in protocol["pins"] if p["mode"] == "output"}
+                if (len(actions) != 1 or actions[0]["variable"] != shift_variable
+                        or mask != outputs.get(actions[0]["pin"]) or state["sample_mask"]
+                        or mask != state["oe_mask"] or mask != state["oe_value"]):
+                    raise PackingError("invalid shift_out source, action or output enable")
+                serial_mode = SERIAL_SHIFT_RIGHT
             if serial_mode == SERIAL_SAMPLE_LEFT:
                 sample_mask = int(state["sample_mask"])
                 if sample_mask == 0 or sample_mask & (sample_mask - 1):
