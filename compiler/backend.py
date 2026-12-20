@@ -339,7 +339,7 @@ def _pack_contracts(
 
     protocol_index = {str(protocol["name"]): index for index, protocol in enumerate(protocols)}
     packed = [[0 for _ in range(4)] for _ in protocols]
-    kind_codes = {"stable": 1, "high_width_min": 2, "high_width_max": 3, "event_within": 4, "not": 5}
+    kind_codes = {"stable": 1, "high_width_min": 2, "high_width_strict": 3, "event_within": 4, "not": 5}
     edge_codes = {"rise": 1, "fall": 2}
     for contract in ir.get("contracts", []):
         context = protocol_index[str(contract["protocol"])]
@@ -351,6 +351,11 @@ def _pack_contracts(
                     f"protocol {contract['protocol']!r} exceeds the four-record contract table"
                 )
             kind = str(assertion["kind"])
+            if kind == "high_width_max":
+                raise PackingError(
+                    "inclusive high_width <= is host only: g7b tests the previous count "
+                    "even on a fall. Use < N for a strict bound reported one tick after sample N"
+                )
             if kind not in kind_codes:
                 raise PackingError(f"unsupported contract record kind {kind!r}")
             pin_a = int(assertion.get("pin", assertion.get("target_pin", 0)))

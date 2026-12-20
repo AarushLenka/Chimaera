@@ -481,8 +481,8 @@ mutation injected for fault {{
         self.assertTrue(compilation.manifest["chip_loadable"])
         self.assertNotEqual(compilation.packed_program.contract_config[0], 0)
         model = ChipReferenceModel(compilation)
-        # Hold the observed response high beyond the <=4-cycle contract.
-        results = [model.step(inputs) for inputs in (0x00, 0x01, 0x03, 0x03, 0x03, 0x03, 0x03)]
+        # Five high samples breach the strict limit. The following fall reports it.
+        results = [model.step(inputs) for inputs in (0x00, 0x01, 0x03, 0x03, 0x03, 0x03, 0x03, 0x00)]
         violation = next(result for result in results if result.contract_release_pulse)
         self.assertTrue(violation.contract_trigger)
         self.assertEqual(violation.contract_violation_id, 0)

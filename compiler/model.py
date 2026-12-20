@@ -434,8 +434,13 @@ class ContractReferenceMonitor:
 
     def __init__(self, compilation: _HasIR):
         self.records: list[dict[str, Any]] = []
-        for contract in compilation.ir.get("contracts", []):
-            self.records.extend(contract.get("records", []))
+        for context, protocol in enumerate(compilation.ir["protocols"]):
+            slot = 0
+            for contract in compilation.ir.get("contracts", []):
+                if contract["protocol"] == protocol["name"]:
+                    for record in contract["records"]:
+                        self.records.append(dict(record, slot=context * 4 + slot))
+                        slot += 1
         self.high_active = [False] * 8
         self.high_count = [0] * 8
         self.event_armed = [False] * len(self.records)
@@ -472,9 +477,10 @@ class ContractReferenceMonitor:
                     and self.high_count[record["pin"]] < record["cycles"]
                 ):
                     violation = (index, 2)
-            elif kind == "high_width_max":
+            elif kind in {"high_width_max", "high_width_strict"}:
                 if (
-                    self.high_active[record["pin"]]
+                    (kind == "high_width_strict" or inputs & (1 << record["pin"]))
+                    and self.high_active[record["pin"]]
                     and self.high_count[record["pin"]] >= record["cycles"]
                     and not self.reported[index]
                 ):
@@ -488,6 +494,13 @@ class ContractReferenceMonitor:
                     and not self.reported[index]
                 ):
                     violation = (index, 5)
+
+        # RTL clears using the prior active flag, even on the next rise.
+        for index, record in enumerate(self.records):
+            if record["kind"] in {"high_width_max", "high_width_strict"}:
+                pin = record["pin"]
+                if not self.high_active[pin] or falling & (1 << pin):
+                    self.reported[index] = False
 
         for pin in range(8):
             if rising & (1 << pin):
@@ -512,8 +525,6 @@ class ContractReferenceMonitor:
                     self.event_timer[index] = 0
                 elif self.event_armed[index] and self.event_timer[index]:
                     self.event_timer[index] -= 1
-            if record["kind"] == "high_width_max" and not self.high_active[record["pin"]]:
-                self.reported[index] = False
             if record["kind"] == "not" and ((inputs >> record["pin"]) & 1) != record["value"]:
                 self.reported[index] = False
 
@@ -526,7 +537,7 @@ class ContractReferenceMonitor:
             self.trace_frozen = True
             self.violation_count = min(0xFF, self.violation_count + 1)
             if first_violation:
-                self.violation_id = index
+                self.violation_id = self.records[index]["slot"]
                 self.violation_timestamp = self.timestamp
             if kind == 3 or kind == 5:
                 self.reported[index] = True

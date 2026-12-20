@@ -15,6 +15,8 @@ PROJECT_SOURCES = chimaera_input_frontend.v chimaera_uart_program.v chimaera_i2c
 phase5: rtl
 
 rtl:
+	iverilog -g2012 -s width_tb -o /tmp/chimaera-width.vvp $(SRC_DIR)/chimaera_contract_monitor.v rtl/width_tb.v
+	vvp /tmp/chimaera-width.vvp
 	iverilog -g2012 -s descriptor_selection_tb -o /tmp/chimaera-descriptor-selection.vvp $(SRC_DIR)/chimaera_program_loader.v rtl/descriptor_selection_tb.v
 	vvp /tmp/chimaera-descriptor-selection.vvp
 	iverilog -g2012 -s descriptor_two_read_sel_tb -o /tmp/chimaera-descriptor-two-read.vvp $(SRC_DIR)/chimaera_program_loader.v rtl/descriptor_two_read_sel_tb.v

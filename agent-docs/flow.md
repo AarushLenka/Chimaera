@@ -4880,3 +4880,7 @@ We exported e101c57 and reproduced the stale binary, spin and random replay fail
 ## 2026-12-20 — Budget a reload for every comparison
 
 The fixed input prefix 7e50d4659edbc53cc3f3be fires compare row 15 alongside the marker. Both now see one LFSR advance and the marker stays enabled through cycle 10. The independent chain peer saw no response at gap one, then a response at sample 10 for gap two. All 38 host tests, five runtime groups and the original eight RTL pin tests passed. Sensor clock resolution is still pending.
+
+## 2026-12-20 — Make the g7b upper pulse threshold explicit
+
+An independent sequence with one low between pulses caught a second discrepancy at sample 21. Correcting the model gave releases at 16, 21 and 31. The standalone scoreboard also passed long highs, 260 one-clock violations, saturation and first timestamp. All 40 host tests passed. Baseline gate and RTL probes matched across 70,821 clocks and the six phase grids.

@@ -491,7 +491,7 @@ def _validate_contracts(
                 normalized,
             )
             high_width = re.fullmatch(
-                r"high_width \( (\w+) \) (>=|<=) (\d+) cycles",
+                r"high_width \( (\w+) \) (>=|<=|<) (\d+) cycles",
                 normalized,
             )
             event_within = re.fullmatch(
@@ -526,7 +526,8 @@ def _validate_contracts(
                     raise _error(contract.location, "contract cycle bound must fit sixteen bits")
                 records.append(
                     {
-                        "kind": "high_width_min" if operator == ">=" else "high_width_max",
+                        "kind": {">=": "high_width_min", "<": "high_width_strict",
+                                 "<=": "high_width_max"}[operator],
                         "pin": int(bindings_for_protocol_pin(protocol, pin_name, bindings)),
                         "cycles": cycles,
                     }

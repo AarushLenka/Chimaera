@@ -326,3 +326,18 @@ def test_spacing(chip):
                    for i, t in enumerate(samples))
         results[label] = first
     chip.report(first_response=results)
+
+
+def test_width(chip):
+    chip.load("basics/width.chi", roles("loader_pulse", request=0, response=1))
+    pins = [0]*6
+    expected = []
+    for width in (3, 4, 5, 3, 4):
+        if width >= 4:
+            expected.append(len(pins) + 4 + 2)  # previous run length, then synchronizer
+        pins.extend([1]*width + [0])
+    chip.play("pulses", pins + [0]*6)
+    samples = chip.execute()["pulses"]
+    assert [i for i, s in enumerate(samples) if i >= 8 and not s.oe] == expected
+    assert all((s.uo >> 7) == (i >= expected[0]) for i, s in enumerate(samples))
+    chip.report(releases=expected)

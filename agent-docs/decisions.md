@@ -4836,3 +4836,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Manifest gaps cover the immediate source successor. Program-specific timing still needs a peer. Mutation scheduling uses pre-edge values and last-write priority.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Make the g7b upper pulse threshold explicit
+
+**Context** — Widths 3, 4 and 5 produced clear, trip, trip at both levels for an advertised inclusive four.
+
+**Decision** — Expose strict < N in hardware and keep <= N in the host model. Use < 5 for the four-clock ACK budget. Score release at rise plus N even if that sample is low.
+
+**Alternatives considered** — Silently biasing an inclusive limit delays the decision and cannot encode 65,536. Gating the comparison on continued high needs an RTL change and new signoff.
+
+**Consequences** — The legal range is 1 to 65,535. A short low gap also requires clearing the reported bit against the prior active state.
+
+**Status** — Implemented within the authorized g7b software work.
