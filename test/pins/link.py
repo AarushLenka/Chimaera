@@ -1,5 +1,6 @@
 """Serial configuration vectors and pin-only readback for both implementations."""
 from binascii import crc_hqx
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -110,11 +111,38 @@ class Link:
             self.drive(1, pins, drain=drain)
         self.runs.append(Run(name, start, len(inputs), self.program, self.idle))
 
-    def execute(self):
+    def _batches(self, boundaries):
+        """Run independent gate loads, retaining raw and aligned captures."""
+        lines = (self.work / "pins.in").read_bytes().splitlines(keepends=True)
+        prefix = lines[:boundaries[0]]
+        assert boundaries[-1] == len(lines) and len(boundaries) == 5
+
+        def batch(i):
+            folder = self.work / f"batch{i}"
+            folder.mkdir()
+            payload = lines[boundaries[i]:boundaries[i+1]]
+            (folder / "pins.in").write_bytes(b"".join(prefix + payload))
+            subprocess.run(["vvp", os.environ["CHIMAERA_SIM"]], cwd=folder, check=True)
+            result = (folder / "pins.out").read_bytes().splitlines(keepends=True)
+            assert len(result) == len(prefix) + len(payload)
+            return result[:len(prefix)], result[len(prefix):]
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            batches = list(pool.map(batch, range(4)))
+        with (self.work / "pins.out").open("wb") as out:
+            out.writelines(batches[0][0])
+            for head, body in batches:
+                assert head == batches[0][0]
+                out.writelines(body)
+
+    def execute(self, boundaries=None):
         with (self.work / "pins.in").open("w") as stream:
             for rst, ui, pins, drain in self.vectors:
                 stream.write(f"{rst:x} {ui:02x} {pins:02x} {drain:02x}\n")
-        subprocess.run(["vvp", os.environ["CHIMAERA_SIM"]], cwd=self.work, check=True)
+        if boundaries and os.environ.get("CHIMAERA_GATES") == "1":
+            self._batches(boundaries)
+        else:
+            subprocess.run(["vvp", os.environ["CHIMAERA_SIM"]], cwd=self.work, check=True)
         rows = (self.work / "pins.out").read_text().splitlines()
         assert len(rows) == len(self.vectors)
         for first, want, mask in self.checks:

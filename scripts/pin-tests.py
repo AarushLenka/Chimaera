@@ -16,7 +16,8 @@ BENCH = ROOT / 'test/pins'
 CASES = ['reconfigure', 'scan', 'pixel', 'uart', 'identity', 'guard', 'fault', 'sweep', 'spacing', 'width']
 FIRMWARE = ["sensor", "start", "stuck", "aborts", "gaps"]
 SWEEPS = ["sensor_all", "address_all", "uart_all", "identity_all"]
-CASES += FIRMWARE
+SERIAL = ["bridge", "intervene", "overlap"]
+CASES += FIRMWARE + SERIAL
 MODELS = {
     'stdcell/verilog/sg13cmos5l_stdcell.v': 'b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2',
     'stdcell/verilog/sg13cmos5l_udp.v': '5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055',
@@ -98,12 +99,14 @@ def main():
     sim = work / 'pins.vvp'
     subprocess.run(['iverilog', '-g2012', '-s', 'pins_tb', '-o', sim,
                     *sources(args.gates, work, args.fetch_models), BENCH/'pins_tb.v'], check=True)
-    env = dict(os.environ, CHIMAERA_WORK=str(work), CHIMAERA_SIM=str(sim),
+    env = dict(os.environ, CHIMAERA_WORK=str(work), CHIMAERA_SIM=str(sim), CHIMAERA_GATES=str(int(args.gates)),
                PYTHONDONTWRITEBYTECODE='1', PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
 
     def test(name):
         xml = work / (name + '.xml')
         module = "firmware" if name in FIRMWARE + SWEEPS else "loaded"
+        if name in SERIAL:
+            module = "bridge"
         node = f'test/pins/{module}.py::test_{name}'
         result = subprocess.run([sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider',
                                  '-q', '-s', node, '--junitxml', xml], env=env, cwd=ROOT,

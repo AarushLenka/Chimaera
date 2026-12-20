@@ -4896,3 +4896,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Existing encodings remain compatible. The live byte is shifted on firing after the output bit has been captured on reload.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Observe the unmodified command while changing the response
+
+**Context** — A clean bridge demonstrates live data. A test fixture also needs to reveal whether a deliberate fault was applied to a matching transaction.
+
+**Decision** — Use a second sampler with an independent A5 comparison and a marker. Clear the high bit on an admitted draw in the serializer. Decode input and UART pins separately and check every sample.
+
+**Alternatives considered** — The first eleven transactions altered every A5. Extending that same history without reseeding exposed both missed and admitted draws. One long gate process can be split at idle boundaries with identical prefixes.
+
+**Consequences** — The marker indicates the original input, regardless of mutation. A partial transfer can merge with the next and a busy transmitter drops traffic.
+
+**Status** — Implemented within the authorized g7b software work.

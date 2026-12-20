@@ -4900,3 +4900,7 @@ All 33 ending positions and phases released in at most 30 clocks and the next 9F
 ## 2026-12-20 — Expose the serial right shift
 
 The public bridge compiled to exactly 14 rows and 117 frames with CRC 91FA and binary SHA-256 477da613f8ac74428a80a1c3fae9453367a2066586bf132fb4d4ad35affb8551. All 44 host tests passed, including deferred delivery in context 1 and invalid output combinations. Generated bridge replay passed. Next came an independent pin sweep.
+
+## 2026-12-20 — Observe the unmodified command while changing the response
+
+The 201,267-clock RTL input and output files matched the independent raw program capture byte for byte. The decoder rejected a damaged data center. A 20-row two-context image marked all 16 A5 bytes in a 22-transfer stream. Thirteen emerged as 25 and three stayed A5. Every symbol lasted 50 clocks. The gate comparison will include all four repeated load prefixes.
