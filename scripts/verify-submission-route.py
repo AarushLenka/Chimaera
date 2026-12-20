@@ -63,7 +63,10 @@ def main() -> int:
         help="optional official tt_submission directory to validate",
     )
     parser.add_argument("--expected-commit", help="require this exact full revision in the published marker")
+    parser.add_argument("--workflow-url", help="require this exact Actions URL in the published marker")
     args = parser.parse_args()
+    if args.workflow_url and not args.expected_commit:
+        parser.error("--workflow-url requires --expected-commit")
     if args.expected_commit is not None and (
         not args.submission_dir or not re.fullmatch(r"[0-9a-f]{40}", args.expected_commit)
     ):
@@ -105,6 +108,8 @@ def main() -> int:
             if read_json(submission / "pdk.json").get("PDK") != EXPECTED_PDK:
                 errors.append("published custom GDS has the wrong PDK")
             marker = read_json(submission / "commit_id.json")
+            if args.workflow_url and marker.get("workflow_url") != args.workflow_url:
+                errors.append("published marker points to a different workflow run")
             if not re.fullmatch(r"[0-9a-f]{40}", marker.get("commit", "")):
                 errors.append("published commit marker is missing a valid revision")
             elif args.expected_commit is not None and marker["commit"] != args.expected_commit:

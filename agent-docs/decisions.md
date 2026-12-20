@@ -4968,3 +4968,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Callers should always require a successful command and give each concurrent build its own destination. Command syntax must identify source and prefix before compilation.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Require complete hosted precheck receipts
+
+**Context** — The pinned physical route produces nine checks. The shuttle route adds a tenth Verilog syntax check. The same SHA can appear on two runs.
+
+**Decision** — Verify names, exact counts, XML status and Markdown agreement by route, plus the exact workflow URL when comparing uploads.
+
+**Alternatives considered** — Trusting a green job alone would miss a skipped test or a receipt from the wrong upload.
+
+**Consequences** — Future changes to the pinned check inventory require review.
+
+**Status** — Implemented within the authorized g7b software work.

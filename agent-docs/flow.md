@@ -4924,3 +4924,7 @@ All four exact group commands and scripts/check-pins.py passed locally at RTL. T
 ## 2026-12-20 — Close the malformed-option and waveform reporting gaps
 
 Reproduced the stale binary with an invalid binding. Extended same-prefix regressions through binding, frequency, threshold and seed errors. 48 host tests and all 30 generated replays passed.
+
+## 2026-12-20 — Require complete hosted precheck receipts
+
+Both retained nine-check reports passed. Downloaded e101c57 shuttle XML and Markdown passed all ten. Both e101c57 uploads matched all three views, commit, run URL and PDK. Swapping the URL, inserting an XML skip, omitting the tenth case or editing the Markdown failed. Downloaded historical GL and RTL fallback reports have all six cases each. Historical loaded JSON matches the older eight-case report at both levels.

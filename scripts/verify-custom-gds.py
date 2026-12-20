@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
+from check_precheck import verify as check_precheck
+
 # Competition tile allocations the package may claim, with the die they permit.
 ALLOCATIONS = {"6x4": [0, 0, 1289.28, 710.64], "8x4": [0, 0, 1724.16, 710.64]}
 
@@ -70,18 +72,14 @@ def main():
     provenance = json.loads((original / "PROVENANCE.json").read_text())
     if provenance["exit_code"] != 0 or provenance["gds_sha256"] != manifest["gds_sha256"]:
         errors.append("original precheck does not pass for these exact GDS bytes")
-    xml = ET.parse(original / "precheck/reports/results.xml")
-    if xml.findall(".//failure") or xml.findall(".//error") or not xml.findall(".//testcase"):
-        errors.append("original precheck XML has failures or no checks")
+    check_precheck(original / "precheck/reports", "gds")
     metrics = json.loads((package / "evidence/final/metrics.json").read_text())
     fanout = {key: value for key, value in metrics.items() if key.startswith("design__max_fanout_violation__count__corner:")}
     if len(fanout) != 3:
         errors.append("missing all-corner fanout metrics")
     status = manifest["status"]
     if status.get("package_precheck") == "PASS":
-        fresh = ET.parse(package / "evidence/package-precheck/reports/results.xml")
-        if not fresh.findall(".//testcase") or any(fresh.findall(".//" + tag) for tag in ("failure", "error", "skipped")):
-            errors.append("fresh package precheck XML does not pass")
+        check_precheck(package / "evidence/package-precheck/reports", "gds")
     if status.get("package_gate_simulation") == "PASS_6_OF_6_ZERO_DELAY":
         gates = ET.parse(package / "evidence/package-gate-simulation/results.xml")
         if len(gates.findall(".//testcase")) != 6 or any(gates.findall(".//" + tag) for tag in ("failure", "error", "skipped")):

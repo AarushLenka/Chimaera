@@ -55,3 +55,26 @@ class SnapshotTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check(self.root)
                 file.write_text(original)
+
+
+class PrecheckTests(unittest.TestCase):
+    def test_must_match_both_reports(self):
+        from scripts.check_precheck import verify
+
+        source = ROOT / "submission/evidence/package-precheck/reports"
+        with tempfile.TemporaryDirectory() as directory:
+            reports = Path(directory)
+            for name in ("results.xml", "results.md"):
+                shutil.copy(source / name, reports)
+            verify(reports, "gds")
+            with self.assertRaises(ValueError):
+                verify(reports, "shuttle")
+            xml = reports / "results.xml"
+            xml.write_text(xml.read_text().replace("/>", "><skipped /></testcase>", 1))
+            with self.assertRaises(ValueError):
+                verify(reports, "gds")
+            shutil.copy(source / "results.xml", reports)
+            md = reports / "results.md"
+            md.write_text(md.read_text().replace("✅", "❌", 1))
+            with self.assertRaises(ValueError):
+                verify(reports, "gds")
