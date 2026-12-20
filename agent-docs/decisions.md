@@ -4908,3 +4908,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The marker indicates the original input, regardless of mutation. A partial transfer can merge with the next and a busy transmitter drops traffic.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Bring the companion lab into the main pin suite
+
+**Context** — The offline package uses the example paths and logs from 6f17d9f.
+
+**Decision** — Port the keyboard and independent protocol decoders into the current compiler and pin runner. Keep all four timing seeds and require all nine transitions.
+
+**Alternatives considered** — Reapplying the whole patch would duplicate historical logs and require a second test harness.
+
+**Consequences** — The archived 573,132 paired samples include the original eight programs. Only 264,493 of these belong to the two additional tests.
+
+**Status** — Implemented within the authorized g7b software work.

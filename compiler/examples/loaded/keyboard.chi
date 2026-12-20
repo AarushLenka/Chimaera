@@ -1,0 +1,126 @@
+// Digital PS/2 keyboard to host. One make code (0x1c) per idle request.
+// Edge order is start, d0 through d7, odd parity, stop. Inputs remain pulled up.
+// At 50 MHz a half cycle lasts 1750 clocks. Change data midway through high.
+protocol keyboard {
+    pin request input
+    pin clk open_drain
+    pin data open_drain
+
+    state idle {
+        on rise(request) when clk == 1 && data == 1 {
+            drive data low
+            goto fall_start
+        }
+    }
+
+    state fall_start {
+        drive clk low
+        within 875 cycles else -> rise_start
+    }
+    state rise_start {
+        release clk
+        within 1750 cycles else -> fall_d0
+    }
+
+    state fall_d0 {
+        drive clk low
+        within 1750 cycles else -> rise_d0
+    }
+    state rise_d0 {
+        release clk
+        within 1750 cycles else -> fall_d1
+    }
+
+    state fall_d1 {
+        drive clk low
+        within 1750 cycles else -> rise_d1
+    }
+    state rise_d1 {
+        release clk
+        within 1750 cycles else -> set_d2
+    }
+    state set_d2 {
+        release data
+        within 875 cycles else -> fall_d2
+    }
+
+    state fall_d2 {
+        drive clk low
+        within 875 cycles else -> rise_d2
+    }
+    state rise_d2 {
+        release clk
+        within 1750 cycles else -> fall_d3
+    }
+
+    state fall_d3 {
+        drive clk low
+        within 1750 cycles else -> rise_d3
+    }
+    state rise_d3 {
+        release clk
+        within 1750 cycles else -> fall_d4
+    }
+
+    state fall_d4 {
+        drive clk low
+        within 1750 cycles else -> rise_d4
+    }
+    state rise_d4 {
+        release clk
+        within 1750 cycles else -> set_d5
+    }
+    state set_d5 {
+        drive data low
+        within 875 cycles else -> fall_d5
+    }
+
+    state fall_d5 {
+        drive clk low
+        within 875 cycles else -> rise_d5
+    }
+    state rise_d5 {
+        release clk
+        within 1750 cycles else -> fall_d6
+    }
+
+    state fall_d6 {
+        drive clk low
+        within 1750 cycles else -> rise_d6
+    }
+    state rise_d6 {
+        release clk
+        within 1750 cycles else -> fall_d7
+    }
+
+    state fall_d7 {
+        drive clk low
+        within 1750 cycles else -> rise_d7
+    }
+    state rise_d7 {
+        release clk
+        within 1750 cycles else -> fall_parity
+    }
+
+    state fall_parity {
+        drive clk low
+        within 1750 cycles else -> rise_parity
+    }
+    state rise_parity {
+        release clk
+        within 1750 cycles else -> set_stop
+    }
+    state set_stop {
+        release data
+        within 875 cycles else -> fall_stop
+    }
+
+    state fall_stop {
+        drive clk low
+        within 875 cycles else -> rise_stop
+    }
+    state rise_stop {
+        release clk
+        within 1750 cycles else -> idle
+    }
+}

@@ -4904,3 +4904,7 @@ The public bridge compiled to exactly 14 rows and 117 frames with CRC 91FA and b
 ## 2026-12-20 — Observe the unmodified command while changing the response
 
 The 201,267-clock RTL input and output files matched the independent raw program capture byte for byte. The decoder rejected a damaged data center. A 20-row two-context image marked all 16 A5 bytes in a 22-transfer stream. Thirteen emerged as 25 and three stayed A5. Every symbol lasted 50 clocks. The gate comparison will include all four repeated load prefixes.
+
+## 2026-12-20 — Bring the companion lab into the main pin suite
+
+The ZIP verifier passed. Fresh RTL reproduced the original keyboard and jitter reports and both output streams exactly. Two requests were inhibited and two 1C frames decoded. The command study covered 512 transfers and 49 low/high pairs. The damaged parity, short clock and flipped downstream bit were rejected.
