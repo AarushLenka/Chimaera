@@ -7,9 +7,7 @@ project:
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     50000000 # Phase 4 target: 50 MHz
 
-  # The competition allocates 24 tiles (6 columns by 4 rows). Jane Street
-  # confirmed in writing on 2026-12-14 that 32 tiles may be submitted, and that
-  # Tiny Tapeout confirmed 8x4 as the maximum allocation for this shuttle.
+  # Approved 32-tile allocation for this shuttle, 8 columns by 4 rows.
   tiles: "8x4"
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
@@ -38,8 +36,8 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "Port B protocol select bit 0 (Phase 4 bootstrap strap)"
-  ui[1]: "Port B protocol select bit 1 (Phase 4 bootstrap strap)"
+  ui[0]: "Port B protocol select bit 0 (bootstrap strap)"
+  ui[1]: "Port B protocol select bit 1 (bootstrap strap)"
   ui[2]: "Host configuration CS (active low)"
   ui[3]: "Host configuration serial clock"
   ui[4]: "Host configuration data input"
@@ -48,24 +46,24 @@ pinout:
   ui[7]: "Reserved host configuration input"
 
   # Outputs
-  uo[0]: "Last received byte bit 0 / host configuration data output"
-  uo[1]: "Last received protocol byte bit 1"
-  uo[2]: "Last received protocol byte bit 2"
-  uo[3]: "Last received protocol byte bit 3"
-  uo[4]: "Last received protocol byte bit 4"
-  uo[5]: "Last received protocol byte bit 5"
-  uo[6]: "Last received protocol byte bit 6"
-  uo[7]: "Last received protocol byte bit 7"
+  uo[0]: "Host MISO when selected / bootstrap receive bit 0"
+  uo[1]: "Bootstrap receive bit 1"
+  uo[2]: "Bootstrap receive bit 2"
+  uo[3]: "Bootstrap receive bit 3"
+  uo[4]: "Bootstrap receive bit 4"
+  uo[5]: "Bootstrap receive bit 5"
+  uo[6]: "Bootstrap receive bit 6"
+  uo[7]: "Bootstrap receive bit 7 / loaded trigger"
 
   # Bidirectional pins
-  uio[0]: "Port A UART RX"
-  uio[1]: "Port A UART TX"
-  uio[2]: "Port A reserved"
-  uio[3]: "Port A reserved"
-  uio[4]: "Port B I2C SDA / SPI SCLK"
-  uio[5]: "Port B I2C SCL / SPI MOSI"
-  uio[6]: "Port B SPI MISO"
-  uio[7]: "Port B SPI CS"
+  uio[0]: "Bootstrap UART RX / loaded GPIO 0"
+  uio[1]: "Bootstrap UART TX / loaded GPIO 1"
+  uio[2]: "Bootstrap unused / loaded GPIO 2"
+  uio[3]: "Bootstrap unused / loaded GPIO 3"
+  uio[4]: "Bootstrap I2C SDA or SPI SCLK / loaded GPIO 4"
+  uio[5]: "Bootstrap I2C SCL or SPI MOSI / loaded GPIO 5"
+  uio[6]: "Bootstrap SPI MISO / loaded GPIO 6"
+  uio[7]: "Bootstrap SPI CS / loaded GPIO 7"
 
 # Do not change!
 yaml_version: 6

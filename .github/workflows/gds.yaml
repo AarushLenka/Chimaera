@@ -16,6 +16,14 @@ jobs:
       - name: Verify preserved custom GDS package
         run: python3 scripts/verify-custom-gds.py
 
+      - name: Bind the reviewed sources and views to this checkout
+        run: python3 scripts/check_snapshot.py --receipt "$RUNNER_TEMP/g7b.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: g7b-provenance
+          path: ${{ runner.temp }}/g7b.json
+          if-no-files-found: error
+
       - name: Publish preserved ECO GDS
         uses: TinyTapeout/tt-gds-action/custom_gds@3412659307918422f3f0727917cf9b499aaca588 # ihp-cmos5l
         with:

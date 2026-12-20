@@ -4944,3 +4944,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The new jobs require a hosted run on the approved candidate. Local actionlint checked the workflow.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Check the current inputs before copying a frozen layout
+
+**Context** — The package verifier checked 278 retained entries but could pass after an edit to live RTL. The old build commit was never recorded.
+
+**Decision** — Check the exact manifest, RTL sets, digests, project fields, reviewed pins, src/config.json, views, resolved file and both publication workflows. Write a separate commit receipt at publication. Update only the live allocation comment and descriptive labels.
+
+**Alternatives considered** — Claiming a build SHA from a later commit would misstate provenance. The actual loader ownership mux requires the loaded pin roles in the datasheet.
+
+**Consequences** — Publication workflow updates require digest review. Archive and physical inputs stay unchanged. Source identity alone cannot establish equivalence.
+
+**Status** — Implemented within the authorized g7b software work.

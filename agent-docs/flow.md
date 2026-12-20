@@ -4916,3 +4916,7 @@ All 30 generated replays across 22 files passed. Twenty RTL cases accounted for 
 ## 2026-12-20 — Run the paired suites on independent CI workers
 
 All four exact group commands and scripts/check-pins.py passed locally at RTL. The 20-case run and separate 4-case sweep match the tracked manifests. Gate jobs are being checked separately.
+
+## 2026-12-20 — Check the current inputs before copying a frozen layout
+
+48 host tests pass, including changed and extra RTL negatives, metadata, clock, workflow and source config drift. Both workflows passed actionlint. The retained g7b read-only audit passed with worst setup +0.354099 ns and hold +0.108370 ns, from the recorded extracted corners.
