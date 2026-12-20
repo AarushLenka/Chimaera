@@ -34,7 +34,7 @@ def main() -> None:
 
     root = Path(__file__).resolve().parents[1]
     script = (
-        "read_verilog -sv src/chimaera_reaction_cell.v test/event_matcher_equiv.v; "
+        "read_verilog -sv src/chimaera_reaction_cell.v test/formal/event_matcher_equiv.v; "
         "hierarchy -top event_matcher_equiv; "
         "setattr -mod -unset keep_hierarchy; setattr -unset keep_hierarchy; "
         "flatten; prep -top event_matcher_equiv; "

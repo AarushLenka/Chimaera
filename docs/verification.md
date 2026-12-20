@@ -76,7 +76,8 @@ Push-pull responses are observed separately from the stimulus bus.
 The [runner](../scripts/pin-tests.py) requires the expected test identity
 in each XML and no failures, errors or skips. The [compact report](pin-results.json)
 records bindings, program hashes, seeds, row counts, status reads and decoded
-results. Across the eight runs the two implementations produced identical
+results. Each image's `source` is relative to [chimaera/examples/](../chimaera/examples/).
+Across the eight runs the two implementations produced identical
 pin traces over **308,639 clocks** including host traffic. Each assertion is
 scoped to its input sequence. Use `--case NAME` to isolate a case.
 
@@ -84,14 +85,14 @@ scoped to its input sequence. Use `--case NAME` to isolate a case.
 
 | Case and source | Stimulus, independent rule and result at RTL and zero delay | Boundary |
 | --- | --- | --- |
-| `reconfigure` · [pulse](../examples/phase5/loader_pulse.chi) and [I²C](../examples/phase5/i2c_ack.chi) | A 16-bit partial frame sets framing error. Word 1 before 0 sets load error. A bad commit CRC keeps outputs released through attempted resume. Then a valid pulse lasts four clocks. Reload without reset. At 100 and 400 kHz check resolved SDA for the entire ninth high, ACK 42, NACK 43, no active high, release after ACK | Write address only, no sensor data phase |
-| `identity` · [SPI](../examples/phase6/spi_flash_rewrite.chi) | Mode 0, MSB first. Sample eight rising edges after 9F to decode EF. Check MISO enable from the first response bit through two clocks after CS rises. 9E stays released. Abort after four command bits, halt/resume and retry | One identity byte. Partial commands need host recovery. An interrupted response can retain drive until halt |
-| `uart` · [8N1](../examples/loaded/uart.chi) | Present 52, then 53 with low stop, then valid 53. TX stays high until 527 clocks after the valid start. Decode centers of 50-clock symbols and check every sample of the A6 reply | Fixed 1 Mbaud, idle-high input, no drift or noise sweep |
-| `guard` · [two contexts](../examples/loaded/guard.chi) | 02, 20, 9F, 07 and a seven-bit abort leave the second bus idle. 03, 02, 03 demonstrate recovery. Decode output clock, select, data and marker enables | One full byte per select or a timed partial abort |
-| `sweep` · [same image](../examples/loaded/guard.chi) | Send 00 through FF. Decode exactly one 03 downstream. All 255 others have no select or clock | Exhaustive across bytes at one spacing only |
-| `scan` · [JTAG](../examples/loaded/scan.chi) | Follow TAP transitions on 43 rises spaced 16 clocks apart. Shift 32 bits LSB first. Decode 1BA00477, 1AA00477, 1BA00475. Match outputs are high, low, high | One synthetic IDCODE-selected peer. Only bits 31:24 are compared on chip |
-| `pixel` · [GRB](../examples/loaded/pixel.chi) | Decode 24 pulse widths, 62 clocks per bit, highs of 32, 16 and 32 clocks by group. Decode FF00FF. Trailing low 15,547 clocks. Reject a 23-clock high | One V5/W waveform, digital timing only |
-| `fault` · [probe](../examples/loaded/fault.chi) | Independent bit-array oracle, 16 flags per seed. Repeated 1234 matches every sample, BEEF changes flags. Short probe trips at sample 173, flag enable drops for one tick, status low nibble 9 | One threshold, one contract and this event history |
+| `reconfigure` · [pulse](../chimaera/examples/basics/loader_pulse.chi) and [I²C](../chimaera/examples/basics/i2c_ack.chi) | A 16-bit partial frame sets framing error. Word 1 before 0 sets load error. A bad commit CRC keeps outputs released through attempted resume. Then a valid pulse lasts four clocks. Reload without reset. At 100 and 400 kHz check resolved SDA for the entire ninth high, ACK 42, NACK 43, no active high, release after ACK | Write address only, no sensor data phase |
+| `identity` · [SPI](../chimaera/examples/replay/spi_flash_rewrite.chi) | Mode 0, MSB first. Sample eight rising edges after 9F to decode EF. Check MISO enable from the first response bit through two clocks after CS rises. 9E stays released. Abort after four command bits, halt/resume and retry | One identity byte. Partial commands need host recovery. An interrupted response can retain drive until halt |
+| `uart` · [8N1](../chimaera/examples/loaded/uart.chi) | Present 52, then 53 with low stop, then valid 53. TX stays high until 527 clocks after the valid start. Decode centers of 50-clock symbols and check every sample of the A6 reply | Fixed 1 Mbaud, idle-high input, no drift or noise sweep |
+| `guard` · [two contexts](../chimaera/examples/loaded/guard.chi) | 02, 20, 9F, 07 and a seven-bit abort leave the second bus idle. 03, 02, 03 demonstrate recovery. Decode output clock, select, data and marker enables | One full byte per select or a timed partial abort |
+| `sweep` · [same image](../chimaera/examples/loaded/guard.chi) | Send 00 through FF. Decode exactly one 03 downstream. All 255 others have no select or clock | Exhaustive across bytes at one spacing only |
+| `scan` · [JTAG](../chimaera/examples/loaded/scan.chi) | Follow TAP transitions on 43 rises spaced 16 clocks apart. Shift 32 bits LSB first. Decode 1BA00477, 1AA00477, 1BA00475. Match outputs are high, low, high | One synthetic IDCODE-selected peer. Only bits 31:24 are compared on chip |
+| `pixel` · [GRB](../chimaera/examples/loaded/pixel.chi) | Decode 24 pulse widths, 62 clocks per bit, highs of 32, 16 and 32 clocks by group. Decode FF00FF. Trailing low 15,547 clocks. Reject a 23-clock high | One V5/W waveform, digital timing only |
+| `fault` · [probe](../chimaera/examples/loaded/fault.chi) | Independent bit-array oracle, 16 flags per seed. Repeated 1234 matches every sample, BEEF changes flags. Short probe trips at sample 173, flag enable drops for one tick, status low nibble 9 | One threshold, one contract and this event history |
 
 ### Timing contracts and negative controls
 
@@ -137,9 +138,9 @@ its trigger high as the output re-enables on the next clock.
 
 | Level | Entry point and recorded outcome | Scope |
 | --- | --- | --- |
-| Host | [33 tests](../phase5_tests/) via `python3 -m unittest discover -s phase5_tests` | Compiler, object round trip, rejection cases, model, threshold boundaries and generated replays |
-| Runtime replay | [Five demo groups](../scripts/phase6_demos.py) | Generated RTL replay versus model, including sensor, translation, mutation and classification. Inputs are already synchronized |
-| Standalone | [Ten benches](../test/Makefile) plus [smoke](../test/smoke_phase4.v) | Includes the [top-level pulse](../test/phase5_loader_top_tb.v), invalid targets, loader, descriptor and 260-cycle runtime comparison |
+| Host | [33 tests](../test/host/) via `python3 -m unittest discover -s test/host` | Compiler, object round trip, rejection cases, model, threshold boundaries and generated replays |
+| Runtime replay | [Five demo groups](../scripts/replay-demos.py) | Generated RTL replay versus model, including sensor, translation, mutation and classification. Inputs are already synchronized |
+| Standalone | [Ten benches](../test/Makefile) plus [smoke](../test/rtl/smoke_phase4.v) | Includes the [top-level pulse](../test/rtl/phase5_loader_top_tb.v), invalid targets, loader, descriptor and 260-cycle runtime comparison |
 | Structural and formal | [Local verification](../scripts/local-verify.sh) | Verilator lint, Yosys synthesis and three combinational equivalence checks, detailed below |
 | Reset endpoints | [Six cocotb tests](../test/test.py) on RTL and g7b | UART echo and false start, I²C data and rejection, SPI reply and CS abort in fallback mode |
 | Loaded pins | [Eight cases](../test/pins/loaded.py) on RTL and g7b | External serial load, peers, negative tests and synchronized model comparison |

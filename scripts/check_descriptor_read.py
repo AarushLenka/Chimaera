@@ -80,7 +80,7 @@ def _check_structure(netlist: Path, source_root: Path) -> None:
 
 def _prove(source_root: Path, repo_root: Path) -> None:
     source = source_root / "src/chimaera_program_loader.v"
-    proof = source_root / "test/descriptor_two_read_equiv.v"
+    proof = source_root / "test/formal/descriptor_two_read_equiv.v"
     script = (
         f'read_verilog -sv "{source}" "{proof}"; '
         "hierarchy -top descriptor_two_read_equiv; "

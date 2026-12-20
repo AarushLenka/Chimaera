@@ -17,10 +17,11 @@ from chimaera import (
 )
 
 
-EXAMPLE = Path(__file__).parents[1] / "examples" / "phase5" / "pulse_ack.chi"
-I2C_EXAMPLE = Path(__file__).parents[1] / "examples" / "phase5" / "i2c_ack.chi"
-LOADER_EXAMPLE = Path(__file__).parents[1] / "examples" / "phase5" / "loader_pulse.chi"
-PROXY_EXAMPLE = Path(__file__).parents[1] / "examples" / "phase6" / "wire_proxy.chi"
+EXAMPLES = Path(__file__).resolve().parents[2] / "chimaera" / "examples"
+EXAMPLE = EXAMPLES / "basics" / "pulse_ack.chi"
+I2C_EXAMPLE = EXAMPLES / "basics" / "i2c_ack.chi"
+LOADER_EXAMPLE = EXAMPLES / "basics" / "loader_pulse.chi"
+PROXY_EXAMPLE = EXAMPLES / "replay" / "wire_proxy.chi"
 BINDINGS = {
     "pulse_ack.request": "uio[0]",
     "pulse_ack.response": "uio[1]",

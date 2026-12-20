@@ -13,7 +13,7 @@ adds a simulator and protocol peers.
 
 ```sh
 out=$(mktemp -d)
-python3 -m chimaera examples/phase5/loader_pulse.chi \
+python3 -m chimaera chimaera/examples/basics/loader_pulse.chi \
   --clock-hz 50000000 \
   --bind 'loader_pulse.request=uio[0]' \
   --bind 'loader_pulse.response=uio[1]' \
@@ -129,19 +129,19 @@ the bootstrap endpoints.
 
 ## Build another image
 
-The [guard](../examples/loaded/guard.chi) shares its incoming CS between
+The [guard](../chimaera/examples/loaded/guard.chi) shares its incoming CS between
 two readers. Each output has exactly one owner. The independent marker
 on UIO 3 can be observed with a pull-down when released.
 
 ```sh
 out=$(mktemp -d)
-python3 -m chimaera examples/loaded/guard.chi --clock-hz 50000000 \
+python3 -m chimaera chimaera/examples/loaded/guard.chi --clock-hz 50000000 \
   --bind 'guard.cs=uio[7]' --bind 'guard.sclk=uio[4]' \
   --bind 'guard.mosi=uio[5]' --bind 'guard.clock=uio[0]' \
   --bind 'guard.data=uio[1]' --bind 'guard.select=uio[2]' \
   --bind 'observer.cs=uio[7]' --bind 'observer.mark=uio[3]' \
   --output "$out/guard"
-python3 -m chimaera examples/loaded/fault.chi --clock-hz 50000000 \
+python3 -m chimaera chimaera/examples/loaded/fault.chi --clock-hz 50000000 \
   --bind 'fault.probe=uio[0]' --bind 'fault.flag=uio[1]' \
   --fault-seed 0x1234 --fault-threshold 127 --output "$out/fault"
 sha256sum "$out"/*.loader.bin

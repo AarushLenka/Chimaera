@@ -3,11 +3,16 @@
 Run commands from the repository root. The [verification guide](../docs/verification.md)
 covers dependencies, commands, expected results, negative tests and limits.
 
+- [host/](host/) tests the compiler and reference model. Run
+  `python3 -m unittest discover -s test/host -v`.
 - [test.py](test.py) and [tb.v](tb.v) exercise six reset-time fallback
   cases under cocotb. [Makefile](Makefile) selects RTL or the g7b netlist.
-- `make -C test phase5` runs ten standalone benches. The
-  [260-cycle comparison](runtime_equivalence_tb.sv) uses the preserved
+- `make -C test rtl` runs ten standalone [RTL benches](rtl/). The
+  [260-cycle comparison](rtl/runtime_equivalence_tb.sv) uses the preserved
   single-read [reference](reference/) for simulation only.
+- [formal/](formal/) contains the Yosys equivalence harnesses. The local
+  verification script checks descriptor selection, branch lookahead and
+  event matching.
 - `RUN_COCOTB=1 bash scripts/local-verify.sh` runs the host tests, five
   replay groups, standalone benches, smoke, lint, generic synthesis, three
   block proofs and the six fallback tests at RTL.

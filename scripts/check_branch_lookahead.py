@@ -61,7 +61,7 @@ def main() -> None:
     root = Path(__file__).resolve().parents[1]
     script = (
         'read_verilog -sv src/chimaera_generic_execution_engine.v '
-        'test/branch_lookahead_equiv.v; hierarchy -top branch_lookahead_equiv; '
+        'test/formal/branch_lookahead_equiv.v; hierarchy -top branch_lookahead_equiv; '
         'setattr -mod -unset keep_hierarchy; setattr -unset keep_hierarchy; '
         'flatten; prep -top branch_lookahead_equiv; sat -verify -prove equivalent 1'
     )

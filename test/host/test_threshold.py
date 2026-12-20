@@ -6,7 +6,7 @@ from chimaera import ChipReferenceModel, CompileError, compile_source, load_host
 
 
 class ThresholdTests(unittest.TestCase):
-    source = (Path(__file__).resolve().parents[1] / "examples/loaded/fault.chi").read_text()
+    source = (Path(__file__).resolve().parents[2] / "chimaera/examples/loaded/fault.chi").read_text()
 
     def image(self, text=None, **kwargs):
         return compile_source(text or self.source, clock_hz=50_000_000,

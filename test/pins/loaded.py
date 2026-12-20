@@ -24,14 +24,14 @@ def test_reconfigure(chip):
     chip.frame(0, expected=0x10000000, mask=0x10000000)
     chip.frame(0x10080001)  # word one before word zero
     chip.frame(0, expected=0x20000000, mask=0x20000000)
-    pulse = "phase5/loader_pulse.chi"
+    pulse = "basics/loader_pulse.chi"
     pins = roles("loader_pulse", request=0, response=1)
     chip.load(pulse, pins, corrupt=True)
     chip.load(pulse, pins)
     chip.play("pulse", [0]*6 + [1]*12 + [0]*8)
     chip.frame(0x30000000)
     chip.frame(0, expected=0xc0000000, mask=0xf0000000)
-    chip.load("phase5/i2c_ack.chi", roles("i2c_ack", sda=4, scl=5), idle=48)
+    chip.load("basics/i2c_ack.chi", roles("i2c_ack", sda=4, scl=5), idle=48)
     # Open-drain I²C master. A released SDA reads high unless the device sinks it.
     bus = [48]*250
     windows = []
@@ -192,7 +192,7 @@ def spi(inputs, byte, bits=8, gap=120):
 
 
 def test_identity(chip):
-    chip.load('phase6/spi_flash_rewrite.chi',
+    chip.load('replay/spi_flash_rewrite.chi',
               roles('spi_flash_rewrite', cs=7, sclk=4, mosi=5, miso=6), idle=128)
     bus = [128]*10
     _, rejected = spi(bus, 0x9e, 16)

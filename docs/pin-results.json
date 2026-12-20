@@ -173,7 +173,7 @@
         "loader_sha256": "543e245449d8c3dd1fe708f508edb6be628d1a19740d5e97b5ba99a0a13447ec",
         "options": {},
         "seed": 1,
-        "source": "phase6/spi_flash_rewrite.chi"
+        "source": "replay/spi_flash_rewrite.chi"
       }
     ],
     "result": {
@@ -252,7 +252,7 @@
         "loader_sha256": "7fc42421c3a97ab9796e027bcdcee3e283f58470a68fb230ff9e82f7a4c70fd0",
         "options": {},
         "seed": 1,
-        "source": "phase5/loader_pulse.chi"
+        "source": "basics/loader_pulse.chi"
       },
       {
         "bindings": {
@@ -265,7 +265,7 @@
         "loader_sha256": "6206a77e6cc8ad5088ea875e6c27226cb102326d5de54be2445d34cb0c84b01b",
         "options": {},
         "seed": 1,
-        "source": "phase5/i2c_ack.chi"
+        "source": "basics/i2c_ack.chi"
       }
     ],
     "result": {

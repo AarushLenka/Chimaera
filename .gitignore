@@ -17,12 +17,12 @@ test/gate_level_netlist.v
 .kiro/
 __pycache__/
 *.py[cod]
-examples/phase5/*.chobj
-examples/phase5/*.loader.bin
-examples/phase5/*.manifest.json
-examples/phase5/*.random_test.py
-examples/phase5/*.states.dot
-examples/phase5/*.wave.txt
+/chimaera/examples/**/*.chobj
+/chimaera/examples/**/*.loader.bin
+/chimaera/examples/**/*.manifest.json
+/chimaera/examples/**/*.random_test.py
+/chimaera/examples/**/*.states.dot
+/chimaera/examples/**/*.wave.txt
 
 # Local tools, scratch directories and retained historical copies
 /.venv/

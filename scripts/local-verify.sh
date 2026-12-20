@@ -5,18 +5,18 @@ repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_dir"
 
 echo "== host compiler tests =="
-python3 -m unittest discover -s phase5_tests -v
+python3 -m unittest discover -s test/host -v
 
-echo "== Phase 6 demo simulations =="
-python3 scripts/phase6_demos.py
+echo "== compiler and RTL replay demos =="
+python3 scripts/replay-demos.py
 
 echo "== standalone RTL tests =="
-make -C test phase5
+make -C test rtl
 
 echo "== Phase 4 smoke simulation =="
 smoke_binary="$(mktemp /tmp/chimaera-smoke.XXXXXX)"
 trap 'rm -f "$smoke_binary"' EXIT
-iverilog -g2012 -s smoke_phase4 -o "$smoke_binary" src/*.v test/smoke_phase4.v
+iverilog -g2012 -s smoke_phase4 -o "$smoke_binary" src/*.v test/rtl/smoke_phase4.v
 vvp "$smoke_binary"
 
 echo "== Verilator lint =="

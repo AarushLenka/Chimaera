@@ -62,8 +62,8 @@ jobs:
           python3 -m pip install -r test/requirements.txt
       - name: Check host tools and replay
         run: |
-          python3 -m unittest discover -s phase5_tests
-          python3 scripts/phase6_demos.py
+          python3 -m unittest discover -s test/host
+          python3 scripts/replay-demos.py
       - name: Check eight loaded applications and controls at RTL
         run: python3 scripts/pin-tests.py --jobs 3 --out samples/rtl
       - name: Run the same checks on the sealed g7b netlist

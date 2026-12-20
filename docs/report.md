@@ -21,12 +21,12 @@ second device observe after the layout is fixed.
 
 SPI exposes an easy mistake. Releasing the reply wire cannot retract a
 command already delivered to the other device. In the original
-[classifier](../examples/phase6/spi_firewall.chi), the paths for `03`,
-`02`, `20` and `9F` all release MISO. The [replay](../scripts/phase6_demos.py)
+[classifier](../chimaera/examples/replay/spi_firewall.chi), the paths for `03`,
+`02`, `20` and `9F` all release MISO. The [replay](../scripts/replay-demos.py)
 checks the internal decision. All four 21-cycle output traces have zero
 drive and enable. That test remains useful for branch behavior.
 
-The new [guard](../examples/loaded/guard.chi) puts the downstream device
+The new [guard](../chimaera/examples/loaded/guard.chi) puts the downstream device
 on **separate wires**. Capture eight bits while upstream select is low.
 If the value is `03`, wait for upstream deselection, then assert a second
 select and emit the allowed byte from scratch. Every other complete byte
@@ -92,7 +92,7 @@ lists. The lists were chosen with knowledge of the design. This was a
 reproducible, nonblind exercise. Both selected applications ran with the
 pre-extension compiler.
 
-**A JTAG controller spends every row.** The [scan](../examples/loaded/scan.chi)
+**A JTAG controller spends every row.** The [scan](../chimaera/examples/loaded/scan.chi)
 drives TMS high for five clocks, visits Run-Test/Idle, Select-DR, Capture-DR
 and Shift-DR, shifts 32 bits, then exits through Update-DR to idle. The
 peer has one IDCODE-selected device. A separate TAP decoder reconstructs
@@ -104,7 +104,7 @@ second load.
 
 ![Last eight scan bits with two different synthetic IDCODE values](plots/scan.svg)
 
-**A pixel spends time instead of rows.** The [pixel image](../examples/loaded/pixel.chi)
+**A pixel spends time instead of rows.** The [pixel image](../chimaera/examples/loaded/pixel.chi)
 uses a counted group for each color. Its 16 rows produce GRB `FF 00 FF`
 with 62 clocks per symbol. At the nominal system clock the two high
 durations are 320 and 640 ns. The first interval pulls the line low
@@ -115,10 +115,10 @@ not establish voltage margins or LED behavior.
 
 ![Two pixel symbols and the rejected 460 ns control](plots/pixel.svg)
 
-**Framing can cost more than a byte.** The [UART responder](../examples/loaded/uart.chi)
+**Framing can cost more than a byte.** The [UART responder](../chimaera/examples/loaded/uart.chi)
 samples LSB-first data into a left shifter, checks the stop level, and
 coalesces runs of equal transmit bits. It takes 19 rows to recognize
-`53` and answer `A6`. The [SPI identity image](../examples/phase6/spi_flash_rewrite.chi)
+`53` and answer `A6`. The [SPI identity image](../chimaera/examples/replay/spi_flash_rewrite.chi)
 returns just one identity byte. These are loaded exchanges, distinct from
 the hardwired bootstrap examples.
 
@@ -131,7 +131,7 @@ flip and delay records. The draw is the XOR of the upper and lower LFSR
 bytes. A draw at or below the threshold admits the effect. The old
 default admits every draw.
 
-For the [fault image](../examples/loaded/fault.chi), a rising probe samples
+For the [fault image](../chimaera/examples/loaded/fault.chi), a rising probe samples
 one. An admitted flip changes that bit to zero. The falling edge publishes
 the decision on UIO 1. A separate bit-array recurrence predicts the flags.
 With threshold 127 two runs at `1234` give `1010000111000001`. The same

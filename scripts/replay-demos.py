@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the five Phase 6 demo simulations through model and generated RTL."""
+"""Check five protocol demos against the model and generated RTL replay."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from chimaera import ChipReferenceModel, Compilation, compile_source, run_runtim
 
 
 CLOCK_HZ = 50_000_000
-EXAMPLES = ROOT / "examples"
+EXAMPLES = ROOT / "chimaera" / "examples"
 _REPLAY_SOURCE_ROOT: Path | None = None
 
 
@@ -119,7 +119,7 @@ def _spi_command(
 
 def demo_basic_compliance() -> None:
     uart = _compile(
-        "phase6/basic_uart.chi",
+        "replay/basic_uart.chi",
         {"basic_uart.rx": "uio[0]", "basic_uart.tx": "uio[1]"},
     )
     uart_results = _replay(uart, (0x00, 0x01, 0x01, 0x00))
@@ -128,7 +128,7 @@ def demo_basic_compliance() -> None:
     assert (uart_results[-1].drive_value, uart_results[-1].drive_enable) == (0x02, 0x02)
 
     spi = _compile(
-        "phase6/basic_spi.chi",
+        "replay/basic_spi.chi",
         {
             "basic_spi.cs": "uio[7]",
             "basic_spi.sclk": "uio[4]",
@@ -141,7 +141,7 @@ def demo_basic_compliance() -> None:
     assert spi_results[-1].drive_enable == 0
 
     i2c = _compile(
-        "phase5/i2c_ack.chi",
+        "basics/i2c_ack.chi",
         {"i2c_ack.sda": "uio[4]", "i2c_ack.scl": "uio[5]"},
         strip_contracts=True,
     )
@@ -155,7 +155,7 @@ def demo_basic_compliance() -> None:
 
 def demo_i2c_sensor() -> None:
     sensor = _compile(
-        "phase6/i2c_sensor.chi",
+        "replay/i2c_sensor.chi",
         {"i2c_sensor.sda": "uio[4]", "i2c_sensor.scl": "uio[5]"},
         fault_seed=0xACE1,
     )
@@ -180,7 +180,7 @@ def demo_i2c_sensor() -> None:
 
 def demo_spi_identity_rewrite() -> None:
     rewrite = _compile(
-        "phase6/spi_flash_rewrite.chi",
+        "replay/spi_flash_rewrite.chi",
         {
             "spi_flash_rewrite.cs": "uio[7]",
             "spi_flash_rewrite.sclk": "uio[4]",
@@ -218,7 +218,7 @@ def demo_spi_identity_rewrite() -> None:
 
 def demo_reproducible_fault() -> None:
     fault = _compile(
-        "phase5/fault_flip.chi",
+        "basics/fault_flip.chi",
         {"sampled_fault.data": "uio[0]", "sampled_fault.response": "uio[1]"},
         fault_seed=0xACE1,
     )
@@ -240,7 +240,7 @@ def demo_reproducible_fault() -> None:
 
 def demo_new_protocol_and_transducers() -> None:
     proxy = _compile(
-        "phase6/wire_proxy.chi",
+        "replay/wire_proxy.chi",
         {"wire_proxy.side_a": "uio[0]", "wire_proxy.side_b": "uio[4]"},
     )
     proxy_results = _replay(proxy, (0x00, 0x01, 0x01, 0x00, 0x00))
@@ -250,7 +250,7 @@ def demo_new_protocol_and_transducers() -> None:
     ] == [(0, 0), (0x10, 0x10), (0x10, 0x10), (0, 0x10), (0, 0x10)]
 
     translate = _compile(
-        "phase6/bit_order_translate.chi",
+        "replay/bit_order_translate.chi",
         {
             "bit_order_translate.source": "uio[0]",
             "bit_order_translate.source_clock": "uio[1]",
@@ -262,7 +262,7 @@ def demo_new_protocol_and_transducers() -> None:
     assert translate_results[-1].drive_value & 0x08
 
     firewall = _compile(
-        "phase6/spi_firewall.chi",
+        "replay/spi_firewall.chi",
         {
             "spi_firewall.cs": "uio[7]",
             "spi_firewall.sclk": "uio[4]",
@@ -288,7 +288,7 @@ def main(source_root: Path | None = None) -> int:
     demo_spi_identity_rewrite()
     demo_reproducible_fault()
     demo_new_protocol_and_transducers()
-    print("PASS: all five Phase 6 demos and transducer slices")
+    print("PASS: all five protocol replay groups")
     return 0
 
 

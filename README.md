@@ -9,6 +9,10 @@ whether a command should appear on a second bus.
 [Verification](docs/verification.md) · [Physical design](docs/physical.md) ·
 [One-minute demo](docs/demo.md) · [Datasheet](docs/info.md)
 
+The [offline pin lab and narrated tour](https://github.com/AarushLenka/Chimaera/releases/tag/g7b-lab-v1)
+walk through the recorded waveforms. That release preserves the original
+directory layout at `6f17d9f`. Use the paths below for the current checkout.
+
 ## Try the two-port SPI gate
 
 One context samples an upstream byte. Another marks the end of the transfer.
@@ -30,7 +34,7 @@ python3 -m pip install -r test/requirements.txt
 python3 scripts/pin-tests.py --case guard --case sweep
 ```
 
-The runner compiles [guard.chi](examples/loaded/guard.chi), sends real serial
+The runner compiles [guard.chi](chimaera/examples/loaded/guard.chi), sends real serial
 frames, checks status, then prints decoded transfers and the trace directory.
 Look for `"blocked": 255` and `"forwarded": ["03"]`. The
 [gate instructions](docs/verification.md) run the same observer on the
@@ -41,7 +45,7 @@ netlist shipped with the layout.
 ![The compiler programs 32 rows. Two reaction contexts share reload service, while the monitor can release outputs.](docs/architecture.svg)
 
 Each row can wait for an edge or a deadline, change pin values and enables,
-sample a bit, and choose the next row. This [complete example](examples/phase5/loader_pulse.chi)
+sample a bit, and choose the next row. This [complete example](chimaera/examples/basics/loader_pulse.chi)
 uses two rows. A rising request produces a pulse capped at four clocks.
 
 ```text
@@ -76,11 +80,11 @@ success criteria before firmware. Both selections used the existing compiler.
 
 | Program | What the external checker observes |
 | --- | --- |
-| [JTAG](examples/loaded/scan.chi) | 43 TCK rises, 32 IDCODE bits, return to idle, high-byte match and mismatch |
-| [WS2812B V5/W](examples/loaded/pixel.chi) | GRB `FF 00 FF`, 320/640 ns digital highs, 310.94 µs trailing low at 50 MHz |
-| [UART](examples/loaded/uart.chi) | 1 Mbaud 8N1, `53` → `A6`, silence on wrong data or a bad stop |
-| [SPI identity](examples/phase6/spi_flash_rewrite.chi) | `9F` → one `EF` byte, high impedance on `9E` |
-| [Fault and monitor](examples/loaded/fault.chi) | Repeated seed gives identical flags. A short pulse sets UO 7 and releases output enables for one clock |
+| [JTAG](chimaera/examples/loaded/scan.chi) | 43 TCK rises, 32 IDCODE bits, return to idle, high-byte match and mismatch |
+| [WS2812B V5/W](chimaera/examples/loaded/pixel.chi) | GRB `FF 00 FF`, 320/640 ns digital highs, 310.94 µs trailing low at 50 MHz |
+| [UART](chimaera/examples/loaded/uart.chi) | 1 Mbaud 8N1, `53` → `A6`, silence on wrong data or a bad stop |
+| [SPI identity](chimaera/examples/replay/spi_flash_rewrite.chi) | `9F` → one `EF` byte, high impedance on `9E` |
+| [Fault and monitor](chimaera/examples/loaded/fault.chi) | Repeated seed gives identical flags. A short pulse sets UO 7 and releases output enables for one clock |
 
 ## Silicon and evidence
 
@@ -97,4 +101,16 @@ All protocol results here are simulations. The timing margins come from
 extracted analysis. The package records its original local status. Check
 the exact revision's runs for hosted results. Portal submission is separate.
 
-[License](LICENSE) · [Decision log](agent-docs/decisions.md) · [Development log](agent-docs/flow.md)
+## Repository guide
+
+| Directory | What lives here |
+| --- | --- |
+| [src/](src/) | Verilog for the chip and its physical design configuration |
+| [chimaera/](chimaera/) | Python compiler, reference model and [example programs](chimaera/examples/) |
+| [test/](test/) | Host tests, RTL benches, formal checks, pin tests and Tiny Tapeout simulation entry points |
+| [scripts/](scripts/) | Commands that run simulations, draw waveforms and check the physical package |
+| [submission/](submission/) | Frozen g7b layout, netlist, timing data and signoff evidence |
+| [docs/](docs/) | Datasheet, programming guide, verification results and competition report |
+| [agent-docs/](agent-docs/) | Design specifications, [decision log](agent-docs/decisions.md), [development log](agent-docs/flow.md) and [physical design history](agent-docs/physical/) |
+
+[License](LICENSE)

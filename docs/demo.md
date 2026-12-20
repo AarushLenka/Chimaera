@@ -51,7 +51,7 @@ with `--gates` after setting up the pinned models.
       both official artifacts as below, including the full netlist. The
       interface-only black box is kept separately in [stub](../submission/stub/).
 - [ ] Include the [competition report](report.md), AI assistance section,
-      [programming examples](../examples/loaded/), [test matrix](verification.md)
+      [programming examples](../chimaera/examples/loaded/), [test matrix](verification.md)
       and [physical report](physical.md) with the exact revision.
 - [ ] Check the [Jane Street FAQ and final form](https://blog.janestreet.com/protocol-emulator-asic-competition/)
       and [Tiny Tapeout instructions](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
@@ -76,10 +76,10 @@ repo=AarushLenka/Chimaera
 sha=$(git rev-parse HEAD)
 test "$(git ls-remote origin refs/heads/submission-8x4 | cut -f1)" = "$sha"
 echo "https://github.com/$repo/tree/$sha"
-gh run list --repo "$repo" --event push --commit "$sha" --json headSha,name,conclusion,url
+gh run list --repo "$repo" --event push --branch submission-8x4 --commit "$sha" --json headSha,name,conclusion,url
 receipts=$(mktemp -d)
 for wf in gds shuttle; do
-  id=$(gh run list --repo "$repo" --event push --commit "$sha" \
+  id=$(gh run list --repo "$repo" --event push --branch submission-8x4 --commit "$sha" \
     --json name,databaseId --jq ".[] | select(.name == \"$wf\") | .databaseId")
   test "$(gh run view "$id" --repo "$repo" --json headSha --jq .headSha)" = "$sha"
   gh run view "$id" --repo "$repo" --exit-status

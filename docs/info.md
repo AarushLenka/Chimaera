@@ -30,7 +30,7 @@ with Python 3.11, pytest and Icarus Verilog. It first rejects malformed
 loads, then programs a pulse generator and an I2C responder without reset.
 
 To reproduce the pulse, use the compiler at 50000000 Hz on
-`examples/phase5/loader_pulse.chi`. Bind `loader_pulse.request` to `uio[0]`
+`chimaera/examples/basics/loader_pulse.chi`. Bind `loader_pulse.request` to `uio[0]`
 and `loader_pulse.response` to `uio[1]`. Send the 84 bytes of the loader
 file as 21 separate 32-bit frames, most significant bit first. Keep SCLK
 below 12.5 MHz. Start at 1 MHz, idle low, sample on rising edges, change on
