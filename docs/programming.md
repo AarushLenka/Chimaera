@@ -5,6 +5,36 @@ roles to UIO pins at compile time. The compiler produces a host object,
 a manifest and, for the hardware subset, a binary loader stream. The host
 can leave the configuration link idle once the contexts are running.
 
+## Send the byte that just arrived
+
+The [bridge](../compiler/examples/loaded/bridge.chi) samples eight MOSI
+bits into `payload`, most significant first. Rising CS starts the UART
+frame. Every 50 clocks, `shift_out payload to tx` emits the low bit and
+shifts right, filling with zero. The source repeats this action eight
+times, then drives the stop bit high. Build both the ordinary converter
+and its [two-context variant](../compiler/examples/loaded/intervene.chi).
+
+```sh
+out=$(mktemp -d)
+set -- --hardware --clock-hz 50000000 --bind 'bridge.cs=uio[7]' \
+  --bind 'bridge.sclk=uio[4]' --bind 'bridge.mosi=uio[5]' --bind 'bridge.tx=uio[1]'
+python3 -m compiler compiler/examples/loaded/bridge.chi "$@" --output "$out/bridge"
+python3 -m compiler compiler/examples/loaded/intervene.chi "$@" \
+  --bind 'witness.cs=uio[7]' --bind 'witness.sclk=uio[4]' \
+  --bind 'witness.mosi=uio[5]' --bind 'witness.mark=uio[3]' \
+  --fault-seed 0x1234 --fault-threshold 127 --output "$out/inject"
+sha256sum "$out"/*.loader.bin
+```
+
+The first loader hashes to
+`477da613f8ac74428a80a1c3fae9453367a2066586bf132fb4d4ad35affb8551`.
+Use one complete mode-0 byte per select, starting with CS high and
+SCLK low. The [pin test](../test/pins/bridge.py) leaves one extra low
+half-period at each end of the selection. Use 5–12 clocks per half and
+525–584 clocks deselected as tested. The UART frame starts at raw
+deselection +2 and occupies 500 clocks at 50 MHz. There is no queue.
+After a partial byte, isolate and restart before continuing.
+
 ## First load
 
 From the project root, use a fresh output directory. Only the standard
@@ -14,7 +44,7 @@ adds a simulator and protocol peers.
 ```sh
 out=$(mktemp -d)
 python3 -m compiler compiler/examples/basics/loader_pulse.chi \
-  --clock-hz 50000000 \
+  --hardware --clock-hz 50000000 \
   --bind 'loader_pulse.request=uio[0]' \
   --bind 'loader_pulse.response=uio[1]' \
   --output "$out/pulse"
@@ -32,12 +62,13 @@ PY
 python3 scripts/pin-tests.py --case reconfigure
 ```
 
-Check `chip_loadable` and `loader_stream_available` on **this** compilation.
-Some constructs stop at a host object. Use fresh prefixes to avoid reusing
-an older loader file. The `.chobj`, state graph, waveform notes and randomized
-test are development artifacts. Only `.loader.bin` goes on the wire. Its
-SHA-256 is listed per binding and seed in [pin-results.json](pin-results.json).
-The host object's CRC32 and the descriptor CRC16 cover different data.
+Require a zero exit from `--hardware`. The CLI removes previous outputs
+before compiling and publishes the loader last. Keep one prefix per build,
+especially with concurrent writers. Without the flag a host-only build
+can succeed with `chip_loadable` and `loader_stream_available` false and
+a `lowering_error`. The host object carries a CRC32 of the IR. The
+hardware accepts only the loader words. Compare the loader SHA-256 with
+the [binding and seed record](pin-results.json).
 
 The first program counts requests, drives the response high on a rising edge
 and low on a fall or a four-clock timeout. In the bench the input first goes
@@ -47,12 +78,14 @@ No reset separates the two loads.
 
 ## Connect the host
 
-Use `clk` at 50 MHz and `ena` high. Hold `rst_n` low for eight rising edges
-with CS high, SCLK low and peer drivers isolated. Wait six clocks after
-release. Before BEGIN the bootstrap UART can drive UIO 1, and port B is
-selected by UI 1:0. Use pull-ups where released lines must idle high.
-Keep peer outputs isolated until their roles agree with the running image.
-The [pinout](../agent-docs/PIN_MAP.md) and [wrapper](../src/project.v)
+**Isolate peer drivers before applying power, reset, selection changes
+or reconfiguration.** Use an independent switch or equivalent means.
+Select the project with `ena` high, `clk` at 50 MHz, host CS high and
+SCLK low. Hold `rst_n` low for eight rising edges, release and wait six
+more. Before BEGIN the bootstrap UART can drive UIO 1 and UI 1:0 selects
+port B. Use pull-ups on released lines that must idle high. Supply safe
+idle levels to inputs during loading and verification. Reload after power
+loss or reset. The [pinout](../agent-docs/PIN_MAP.md) and [wrapper](../src/project.v)
 describe both ownership modes.
 
 | Pin | Function |
@@ -67,16 +100,20 @@ describe both ownership modes.
 Use one 32-bit word per CS interval, MSB first. SCLK idles low. Present
 MOSI before each rising edge and change it on falling edges. Sample MISO on
 rises. The device shifts transmit data on synchronized falls. Allow time
-for synchronization. Start with 1 MHz and five or more system clocks between
-select and clock boundaries. Stay strictly below `clk/4`. In the synchronous
-digital test, SCLK has two clocks high and three low (10 MHz). The bench
-uses four setup clocks before bits, another low clock for MOSI, then five
-clocks of deselection. This phase-aligned simulation provides no board-level
-setup or hold guarantee.
+for synchronization. Use **1 MHz** by default (500 ns high, 500 ns low).
+Our conservative host convention at 50 MHz requires both phases at least
+80 ns, CS setup before the first low phase at least 120 ns, CS hold after
+the last fall at least 120 ns and at least 120 ns deselected between words.
+The legacy `clk/4` ceiling alone gives insufficient low-time margin. The
+aligned 10 MHz regression uses 40 ns high and 60 ns low. With the same
+period and 40 ns low the master samples an old bit before the synchronized
+fall advances MISO. See the [phase grid](verification.md) for digital tests.
+Allow additional margin for actual pads and interconnect.
 
 The [sampler](../src/chimaera_config_spi.v) captures status on synchronized
 CS assertion. Each returned word describes the state **before** its command.
 A short final word raises a framing error visible in the next snapshot.
+CS assertion captures that flag and clears it for the new word.
 A complete word strobes at bit 32, so trailing bits cannot undo it.
 
 ## Wire format
@@ -101,7 +138,7 @@ Each field below is unsigned. Clear all unused bits.
 | 6 WRITE_MUTATION, 7 WRITE_CONTRACT | Per context, slots 0–3 in each table. Word 0 carries the **upper** half of the 32-bit record, word 1 the lower half |
 | 4 SET_PIN_MODES | Payload 7:0 is the open-drain mask. A one forces the output value low whenever enabled |
 | E COMMIT | Address is total rows minus one. Payload is CRC16. A good load is valid and still halted |
-| 3 CONTROL | Payload 1 resumes a valid image. Payload 0 halts and releases. A halt followed by resume restarts at the entries |
+| 3 CONTROL | Payload 1 resumes a valid image. Payload 0 releases the loaded runtime. Halt then resume restarts at the entries. Bootstrap is outside this control |
 
 CRC is MSB-first polynomial `0x1021`, initial `0xFFFF`, no final XOR.
 Only WRITE_DESCRIPTOR payload bytes enter the CRC. It excludes metadata,
@@ -118,14 +155,49 @@ or reproduces every compiler ownership check in hardware.
 | 5:4 | Enabled contexts, bit 4 for context 0 |
 | 3, 2:0 | Trigger OR any upper count bit, then the low three bits of the saturating violation counter |
 
-For the pulse image expect `0x40800000 | (0xCA08 << 6) | 0x10` during
-COMMIT. During RESUME expect the same value with bit 31 set. The
-[pin driver](../test/pins/link.py) repeats RESUME once to check bit 30
-cleared. There is no read-only opcode. Sending zero begins a new load.
-On a bad CRC or invalid order, quiesce peers and start again at BEGIN.
-Capture trigger information before reset. The monitor uses chip reset,
-so reloading does not clear an earlier sticky violation. Reset restores
-the bootstrap endpoints.
+### Recover an uncertain load
+
+There is no read-only command. Zero is BEGIN. The [trusted installer](../compiler/loader.py)
+takes a compiler image and a transport. `port.isolate(True)` must disconnect
+the peers independently of the chip. `port.transfer(word)` must clock one
+32-bit frame and return the external rising-edge samples. Run the interactive
+Icarus transport with `python3 scripts/host-spi.py`. For another transport
+pass the result of `compile_source` as follows.
+
+```python
+from compiler.loader import install
+
+status = install(port, compilation.packed_program)
+```
+
+The installer reconstructs the stream and checks **each** pre-command
+snapshot after BEGIN. It adds HALT before RESUME to inspect the commit,
+then repeats RESUME to verify running status. Keep peers disconnected on
+an exception. The simulator models the switch as a host interlock and
+checks physical output enables separately. Below is one pulse recovery
+with a clean monitor. All numbers are hexadecimal.
+
+| Command on MOSI | MISO at start | Interpretation and next action |
+| --- | --- | --- |
+| `00000000` | previous state | Discard this snapshot only. Start from row zero |
+| Sixteen descriptor writes | first `403FFFC0` | Halted, CRC starts at FFFF. Check each running count and CRC |
+| Context then pin modes | `40B28200` then `40B28210` | Two rows, CRC CA08, enable context 0 |
+| Corrupt `E040CA09` | `40B28210` | Command has yet to act |
+| `30000000` | `60B28210` | CRC rejected during load. Remain isolated |
+| `00000000` | previous error | Clear load error. Repeat all writes, context and modes |
+| `E040CA08` | `40B28210` | Send COMMIT once |
+| `30000000` | `C0B28210` | Valid and halted, no error |
+| `30000001` | `C0B28210` | Resume |
+| `30000001` | `80B28210` | Running. Reconnect only compatible peers |
+
+**Never retry COMMIT alone.** A successful commit, duplicate commit,
+HALT and BEGIN produced enable masks `00 → 02 → 02 → 00`. The duplicate
+invalidates the image outside a load, returning the pin mux to bootstrap.
+UIO 1 can drive high even following HALT. This chip cannot guarantee
+high impedance on malformed traffic. Start a new install from BEGIN on
+framing, ordering, CRC or transport uncertainty. If a sticky trigger or
+counter remains, record it and reset under isolation before reloading.
+BEGIN alone does not reset the monitor.
 
 ## Build another image
 
@@ -135,13 +207,13 @@ on UIO 3 can be observed with a pull-down when released.
 
 ```sh
 out=$(mktemp -d)
-python3 -m compiler compiler/examples/loaded/guard.chi --clock-hz 50000000 \
+python3 -m compiler compiler/examples/loaded/guard.chi --hardware --clock-hz 50000000 \
   --bind 'guard.cs=uio[7]' --bind 'guard.sclk=uio[4]' \
   --bind 'guard.mosi=uio[5]' --bind 'guard.clock=uio[0]' \
   --bind 'guard.data=uio[1]' --bind 'guard.select=uio[2]' \
   --bind 'observer.cs=uio[7]' --bind 'observer.mark=uio[3]' \
   --output "$out/guard"
-python3 -m compiler compiler/examples/loaded/fault.chi --clock-hz 50000000 \
+python3 -m compiler compiler/examples/loaded/fault.chi --hardware --clock-hz 50000000 \
   --bind 'fault.probe=uio[0]' --bind 'fault.flag=uio[1]' \
   --fault-seed 0x1234 --fault-threshold 127 --output "$out/fault"
 sha256sum "$out"/*.loader.bin
@@ -152,8 +224,12 @@ sha256sum "$out"/*.loader.bin
 | Pulse | 0 request | 1 response | 2 / 21 / CA08 |
 | I²C | 5 SCL, 4 SDA | 4 open drain | 6 / 55 / E435 |
 | Guard | 7 CS, 4 clock, 5 data | 0 clock, 1 data, 2 select, 3 mark | 16 / 134 / 26A1 |
-| Identity | 7 CS, 4 clock, 5 data | 6 MISO | 14 / 117 / 0D5D |
-| UART | 0 RX | 1 TX | 19 / 157 / D10F |
+| I²C write, seed ACE1 | 5 SCL, 4 SDA | 4 open drain, 5 released | 10 / 88 / 7C1C |
+| Identity | 7 CS, 4 clock, 5 data | 6 MISO | 22 / 181 / 1BF3 |
+| UART | 0 RX | 1 TX | 21 / 173 / 8DD7 |
+| Bridge | 7 CS, 4 clock, 5 data | 1 TX | 14 / 117 / 91FA |
+| Intervention | 7 CS, 4 clock, 5 data | 1 TX, 3 mark | 20 / 169 / B559 |
+| PS/2 | 0 request, 1 clock, 2 data | 1 and 2 open drain | 26 / 213 / 5BA7 |
 | Scan | 0 start, 1 TDO | 2 TCK, 3 TMS, 4 TDI, 5 match | 32 / 261 / 3C1A |
 | Pixel | 0 start | 1 data | 16 / 133 / 1141 |
 | Fault | 0 probe | 1 flag | 3 / 34 / 9388 |
@@ -174,13 +250,21 @@ An LSB-first input may require a bit-reversed comparison. One context has
 one eight-bit shift register and one four-bit counter. Variable names do
 not allocate more registers. Reset them deliberately between frames.
 
-Check the **packed** row count. A chain of predicates can need additional
-level-test rows and clocks. Keep events apart through the worst reload
-collision and account for these extra rows. The manifest's scheduling
-check is conditional. The [competition report](report.md) walks through
-a real one-clock collision. Read the [parser](../compiler/parser.py),
-[static checks](../compiler/compiler.py) and [packer](../compiler/backend.py)
-for the accepted subset.
+Check `packed_state_descriptors`. Each additional predicate can require
+a comparison row. A sequence of k firings costs at most k clocks in one
+context or 2k with contention to arm the next source state. The per-row
+rearm field counts the firing edge. `source_successor_paths` gives the gap
+to the next eligible synchronized event for each immediate path. The
+legacy `minimum_safe_inter_event_spacing_cycles` is the maximum of those
+bounds. `end_to_end_protocol_spacing_cycles` remains unknown. A protocol
+may require an entire UART reply before another selection.
+
+An ordinary armed action commits on the matching synchronized edge.
+`+1cy` counts that edge inclusively. The v1 IR nominal field excludes
+synchronization, mutations and monitor masking. The two-sample external
+response in the bench includes synchronization. A pending reload can miss
+an edge. A second predicate missed a fall one clock later and accepted it
+two clocks later. See the [regression](../test/host/test_packed.py).
 
 | Descriptor bits | Fields, low to high |
 | --- | --- |
@@ -192,8 +276,52 @@ for the accepted subset.
 | 120–127 | Count increment/reset, shift reset/load, two serial-mode bits, two unused bits |
 
 Event codes 0 through 5 are none, rise, fall, level, rise with level and
-fall with level. The serial field selects hold (0), sample left (1), or
-the hardware's shift-right mode (2). Auxiliary mutation and contract
-records live outside these rows. The optional threshold applies to flip
-and delay predicates, inclusively from 0 to 255. Zero admits a draw of
-zero. Omitting the option keeps the old always-admit threshold of 255.
+fall with level. Modes 0, 1 and 2 select hold, sample left and send right.
+For `shift_out` use one previously sampled variable and one exclusively
+owned push-pull output. Counting is allowed. Combining it with another
+pin action, sample or reset is rejected.
+
+### Decode a live row
+
+Row 4 (`bit0`) in the ordinary bridge is
+`200000a0001010001000019000000000`. The transmitted payload words are
+`0000 0000 0190 1000 1000 0010 00A0 2000`. Bits 125:124 select 2,
+the timeout is 50, timeout successor is 5, and the value mask and both
+enable fields select UIO 1 (`02`). The static value is zero. On immediate
+reload either context takes the previous firing's updated low bit.
+A deferred reload uses the stored byte. Firing drives that preselected
+bit and shifts the register. Thus C7 emits a one at CS rise +52, while
+04 emits a zero at the same offset. The eight data rows keep the same
+timing for any byte.
+
+### Decode auxiliary records
+
+Each context has four mutation and four contract slots outside the 32
+rows. Write high half first. Unused slots are zero. Neither table, seed,
+modes nor entries are protected by the descriptor CRC. Preserve the
+complete stream and its hash.
+
+| Bits | Mutation | Contract |
+| --- | --- | --- |
+| 31 | Enable | Enable |
+| 30:28 | 1 flip, 2 delay, 3 NACK, 4 drop, 5 hold low, 6 duplicate, 7 late release | 1 stable, 2 minimum high, 3 strict upper high, 4 event within, 5 forbidden level |
+| 27:24 | 1 for byte equality | Pin A (target) |
+| 23:16 | Compare updated shifter with this byte | Pin B in 23:20, A and B edge codes in 19:18 and 17:16. Rise 1, fall 2. Level tests use 19:18 for the level |
+| 15:0 | Payload in 15:8, selector in 7:0 | Clock bound, zero when unused |
+
+For flip and delay the selector is an inclusive threshold on the XOR
+of the two LFSR bytes. Zero admits a zero draw. The default 255 admits
+all. The other effects use a zero upper selector and low three pin bits
+where applicable. NACK and drop suppress actions. A hold needs an
+explicit release path. `91A5807F` flips bit 7 on a qualifying A5 with
+threshold 127. A missed draw can be retried on another firing while the
+comparison still matches. The LFSR advances once per firing clock across
+both contexts, including helper rows.
+
+`B0000004` is `high_width(request) < 4 cycles` on UIO 0. At the clock
+after the fourth consecutive high the monitor reports even if the pin has
+just fallen. Strict bounds are 1–65535. Inclusive `<=` is host-only and
+tests for the next high sample. Raising the encoded bound by one would
+move the report edge and overflow at 65535. Minimum `>=` checks on the
+fall. A violation masks both output enables for one clock and leaves a
+sticky trigger. See the [width scoreboard](../test/rtl/width_tb.v).

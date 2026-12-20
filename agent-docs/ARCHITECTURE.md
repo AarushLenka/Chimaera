@@ -34,16 +34,11 @@ Each reaction cell stores:
 | Timeout successor | Next state ID if the deadline is hit first. |
 | Small counter/shift metadata | Minimal per-context scratch state (e.g. bit count within a byte). |
 
-**Core timing guarantee (must hold for every cell, every mode):** once an event is
-detected by the input synchronizer and event matcher, the predecoded pin action is
-committed with a **fixed, statically known latency** — always the same number of
-cycles for a given action, regardless of what other reaction cells are doing.
-Because asynchronous external inputs require synchronization first, the guarantee
-is stated as "fixed cycles after the *synchronized* event is observed," not
-"instantaneous." This is the mechanism behind `SPEC.md` §3's central claim and must
-be preserved through every RTL change — treat any code path that makes this latency
-data-dependent or contention-dependent as a correctness bug, not a style issue (see
-`AGENTS.md` §4).
+An armed cell commits its ordinary predecoded action on the synchronized
+matching edge. Count this edge inclusively as one. The top-level digital
+pin test sees the response two clock samples after the raw input. This
+excludes deliberate mutation delays, suppression and monitor release.
+Contention affects reload and subsequent event acceptance.
 
 Each reaction cell's event-kind/mask/level comparison is a retained combinational
 `chimaera_event_matcher` module. This synthesis boundary separates synchronized
@@ -72,10 +67,16 @@ equivalence proof covers both context buses for all candidate addresses,
 decisions and descriptor contents. The routed result is recorded in
 the [gate report](../submission/evidence/gate-result.json).
 
-A deferred cell is unarmed during its reload edge, so an external event arriving
-on that edge is not captured. Until the DSL can declare and prove protocol timing
-requirements, a two-context manifest therefore records a minimum safe two-cycle
-inter-event spacing assumption rather than claiming unconditional schedulability.
+A deferred cell is unarmed during its reload edge, so an edge arriving
+then is lost. Context 0 wins a fresh tie. With k rows through the final
+comparison, the gap to an immediate source successor is bounded by k
+clocks alone or 2k with contention. Protocol spacing can be much longer.
+
+Serial mode 1 shifts a sample left into the eight-bit register. Mode 2
+uses the selected byte's low bit for the predecoded action mask. On an
+immediate reload the selected byte includes the current firing's update.
+A pending reload uses the saved byte. The new row fires later and shifts
+right with zero fill. Both contexts implement this path.
 
 Keeping each context's successor calculation local allows both decisions
 to be captured on a simultaneous fire.
@@ -130,24 +131,20 @@ GPIO instructions" architecture rejected in `SPEC.md` §4. If a future need seem
 require more than this interface can do, treat that as a signal to revisit the
 *protocol/mode design*, not to grow the configuration interface into a CPU.
 
-The Phase 5 interface samples active-low CS, serial clock, and MOSI on dedicated
-inputs, with MISO on `uo_out[0]` while CS is active. Thirty-two-bit MSB-first
-frames are synchronized into the 50 MHz system domain, so configuration SCLK is
-limited to less than one quarter of the system clock (12.5 MHz at the current
-target). `BEGIN` halts execution before writes; `COMMIT` checks complete ordered
-records, CRC, context entries, and all successor targets; a separate `CONTROL`
-frame resumes a valid program.
+At 50 MHz, default to a 1 MHz mode-0 host. Use at least four system clocks
+per high and low phase and six each for CS setup, hold and idle. The
+falling SCLK edge must synchronize before the next external sample.
+Every 32-bit transfer returns the pre-command snapshot on UO 0.
+Only descriptor payload words enter the CRC. Never replay a standalone
+COMMIT. Invalidating a program outside a load selects bootstrap even on
+HALT. Use external isolation and the [recovery sequence](../docs/programming.md).
 
 ## 7. Fault injection hardware
 
-Implemented as a small conditional-modification stage sitting between a reaction
-cell's predecoded pin action and the actual pin drive, gated by:
-
-- A condition evaluated against current transaction state (address, byte position,
-  transaction count — sourced from the shared execution engine's counters/
-  registers).
-- The shared LFSR (§3) for any pseudo-random component, always seeded
-  deterministically per `SPEC.md` §8's reproducibility requirement.
+Each mutation compares the updated eight-bit register. A matching
+value can persist over multiple firings. Flip and delay also test the XOR
+of the LFSR bytes against an inclusive threshold. Advance the shared LFSR
+once per clock with at least one fire, including helper firings.
 
 The fault stage must never be able to violate the open-drain safety property in
 §4 — a fault can *change timing or data*, but the same structural pin-safety
@@ -172,9 +169,11 @@ as the reaction cells, evaluates armed temporal assertions (grammar defined in
 `DSL_SPEC.md`), and on violation performs all four actions from `SPEC.md` §9
 (trigger output, freeze trace, record violation + timestamp, release driven pins)
 without halting the reaction cells' continued operation. The current compact
-records cover stable-while, high-width minimum/maximum, event-within, and
+records cover stable-while, high-width minimum and strict upper threshold, event-within, and
 negative pin conditions. The monitor uses four trace entries, records the first
-violating record, and releases outputs for one cycle so execution can resume.
+violating record, and masks enables for one clock. The upper threshold
+compares the previous active count even at a fall. It reports one clock
+after the Nth high. Only trigger and compact count status reach the pins.
 
 ## 9. Phase 4 implementation checkpoint
 
@@ -196,8 +195,8 @@ bidirectional pins to the loaded runtime and releases them while loading/halted.
 
 ## 10. Phase 5 loader/runtime checkpoint
 
-The compiler emits the accepted 32 × 128-bit descriptor format and a CRC-protected
-loader stream for protocol and supported Phase 6 sources. Two generic reaction
+The compiler emits the accepted 32 × 128-bit descriptor format and a loader stream
+with CRC16 over descriptor payloads for protocol and supported Phase 6 sources. Two generic reaction
 cells execute the loaded descriptors. Their event/action fast paths are
 independent; descriptor rearm uses two local candidate decoders followed by private read paths and the pending-first reload policy in §3.
 Mutation and contract records stay outside the descriptor fast

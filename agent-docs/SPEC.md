@@ -28,17 +28,18 @@ and event logic. The compiler has conditional scheduling assumptions.
   project's phase ordering (see `IMPLEMENTATION.md`) is built around taking that
   advice seriously.
 
-## 3. Core architectural claim
+## 3. Reaction and rearm
 
-> Every armed protocol state has a **statically bounded event-to-output latency**,
-> independent of what other sleeping contexts are doing — specifically, a fixed
-> number of cycles after the synchronized event is observed (not claiming
-> instantaneous response, since asynchronous inputs require synchronization).
+For an **armed** row the ordinary pin action commits on the synchronized
+matching edge. Event wins over timeout. An intentional fault can change,
+delay or suppress the action and the timing monitor can mask the enables.
+In top-level digital tests the raw input is sampled two edges before the
+corresponding action. The asynchronous pin has phase uncertainty.
 
-This is the project's central technical differentiator and must hold for every
-reaction cell in every mode. See `ARCHITECTURE.md` §2 for the hardware mechanism
-that makes this true, and §4 (below) for why this matters more than raw protocol
-count.
+One reload can be granted per edge. A pending row goes first. Every
+additional comparison row needs a separate fire. A disarmed context can
+lose an event. See [the timing contract](../docs/programming.md) and
+[boundary tests](../test/host/test_packed.py).
 
 ## 4. Why this design over alternatives (context, not a decision to revisit)
 
@@ -59,7 +60,7 @@ The chosen direction — one shared, generic, event-driven engine, programmed
 per-protocol after fabrication — is what makes the final demo (Demo 5: loading a
 brand-new protocol post-fabrication with no RTL change) possible at all.
 
-## 5. What's in v1 (must work for submission)
+## 5. Original v1 targets
 
 - Two reaction cells sharing one execution engine (see `ARCHITECTURE.md` §2–3).
 - Protocol support: **UART, I2C, SPI**.
@@ -145,9 +146,13 @@ is recorded, not fatal to the chip's operation).
 trace through the first violation. Only trigger and compact counter
 status are exposed. There is no serial trace readout or post-trigger
 window. Release lasts a clock per violation and the trigger persists
-until chip reset.
+until chip reset. The upper-width monitor is strict. It reports one
+clock after the Nth high even on a fall. Inclusive maxima are host-only.
 
-## 10. Capture → compile → replay (host-side)
+## 10. Original capture and replay goal (partial)
+
+Current captures come from external simulation. The internal trace has no
+serial readout. Treat the following as the original proposal.
 
 1. On-chip: record `(delta_time, changed_pin_mask, new_pin_values)` into a small
    trace buffer, using variable-length/run-length encoding so idle gaps cost little
@@ -166,27 +171,19 @@ and a correctness one: keeping "smart" work off-chip means the chip's behavior
 stays fully specified and provable (§13), which matters for the safety guarantees
 in §8/§13 and for area.
 
-## 11. Demo script (five demos, same physical chip, no RTL changes between them)
+## 11. Demonstration scope
 
-1. **Basic compliance.** Load UART, SPI, and I2C programs; demonstrate standard
-   transmit/receive behavior for each.
-2. **I2C sensor impersonation.** Chip behaves as a temperature sensor with
-   writable registers, clock stretching, and configurable response delay.
-3. **SPI flash identity patch.** Chip sits between a controller and a real SPI
-   flash device, forwards normal reads, but replaces the JEDEC ID response
-   (rewrite mode, §7).
-4. **Reproducible fault.** Configure a fault (e.g. "NACK every 17th access to
-   register 0x03"), show the exact same failure recurring after reset with the
-   same seed (§8).
-5. **New protocol after fabrication.** Load a protocol that was never planned for
-   at design time (PS/2, one-wire, pulse-width, or a custom protocol) purely by
-   loading a new program — zero RTL changes. This demo is the direct answer to the
-   competition's central requirement that the chip stay useful for protocols not
-   hard-wired before fabrication, and must not be cut under any scope pressure.
+The [current demo](../docs/demo.md) converts arbitrary individual SPI
+bytes to UART. A second program injects deterministic faults and marks
+selected input bytes independently. Both require a complete selection
+and space for the reply. Also demonstrated after layout are a JTAG
+IDCODE scan, a pixel pattern and PS/2 framing.
 
-Each demo needs a corresponding simulation test (see `AGENTS.md` §6) before being
-considered complete, and later a real-silicon validation once chips are back from
-fabrication (Phase 9 of `IMPLEMENTATION.md`).
+The I²C sensor example covers a bounded address plus one data write.
+There is no storage readback or supported stretching. The SPI identity
+image answers one command on dedicated MISO. The separate guard regenerates
+a framed byte. Transparent flash proxying, arbitrary streaming and
+fabricated-chip results remain outside the evidence.
 
 ## 12. Host configuration interface
 
@@ -194,40 +191,26 @@ A serial link controls halt, resume, descriptor writes, context entries,
 open-drain modes, seed, mutation and contract records. Every select
 returns a pre-command status word. The [programming guide](../docs/programming.md)
 gives the exact format. The hardware has no timestamped start command.
+Isolate peers through reset and all ownership changes. Begin a fresh load
+on error. Never retry COMMIT by itself. The default host clock is 1 MHz.
+At 50 MHz require at least 80 ns for each phase and 120 ns for each CS
+setup, hold and inter-frame idle interval.
 
-## 13. Proof-carrying microcode (compiler-side static checks)
+## 13. Compiler checks and limits
 
-Before any program is loaded onto the chip, the host compiler must statically
-verify:
+The compiler checks role ownership, electrical modes, named successors,
+duration encodings and reserved pins. The hardware subset is stackless,
+uses at most two contexts and 32 packed rows and exposes no mailbox.
+Require `--hardware` for deployment. The loader checks descriptor CRC16,
+row order and structural bounds. The host is trusted for the auxiliary
+records, bindings and pin modes.
 
-- No unbounded busy loops.
-- Every real-time response has a calculable latency.
-- No two contexts own the same output pin simultaneously.
-- Open-drain pins never actively drive high.
-- Every program-counter target is valid.
-- Control flow remains stackless and within the program region.
-- FIFO/mailbox use is bounded.
-- The program cannot disable the configuration interface.
-- Required timing is schedulable at the configured clock.
-
-The compiler emits a small program manifest summarizing the proof result (example
-shape — exact fields may evolve, but the concept and intent must not be dropped):
-
-```
-Maximum response latency:      3 cycles
-Maximum active contexts:       3
-Owned pins:                    A0, A1, B0, B1
-Open-drain pins:               A0, B0
-Worst-case mailbox occupancy:  4 bytes
-Program CRC:                   ...
-```
-
-A lightweight **on-chip** loader validates only the structural parts and a
-checksum against this manifest — the heavy proof work itself stays off-chip
-(consistent with §10's host/chip split). This is the project's core verification
-narrative: *the compiler doesn't just generate microcode, it proves the generated
-program satisfies declared real-time and electrical-safety constraints* — and this
-framing should be preserved in the eventual competition write-up.
+Conditional level-only cycles are conservatively rejected. A possible
+timer-driven cycle leaves progress unknown. A path through k physical
+rows needs up to k clocks to the next source state in one context, or
+2k with two. This excludes further waits. A manifest supplies local
+bounds and leaves end-to-end protocol timing unproved. Each application
+has a [separate peer contract](../docs/verification.md).
 
 ## 14. What to explicitly avoid (design anti-goals)
 

@@ -4928,3 +4928,7 @@ Reproduced the stale binary with an invalid binding. Extended same-prefix regres
 ## 2026-12-20 — Require complete hosted precheck receipts
 
 Both retained nine-check reports passed. Downloaded e101c57 shuttle XML and Markdown passed all ten. Both e101c57 uploads matched all three views, commit, run URL and PDK. Swapping the URL, inserting an XML skip, omitting the tenth case or editing the Markdown failed. Downloaded historical GL and RTL fallback reports have all six cases each. Historical loaded JSON matches the older eight-case report at both levels.
+
+## 2026-12-20 — Align the programming contract, pinout and datasheet with g7b
+
+Ran all programming guide shell blocks. The bridge and intervention loader hashes matched. Checked pulse snapshots, row 4 and the 91A5807F mutation record. Pinned d66cf179 tools passed --ihp --check-docs and produced two pages with Typst 0.13.1 in a disposable checkout. Reviewed the rendered pinout. All 20 pin cases now match RTL and g7b over 1,046,638 aligned clocks, plus 120 external SPI timings and recovery. Gate-derived plots match all eight SVGs.

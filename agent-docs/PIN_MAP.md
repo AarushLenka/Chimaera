@@ -12,10 +12,8 @@ Every Tiny Tapeout project gets exactly:
 - 8 dedicated outputs (`uo_out[7:0]`)
 - 8 bidirectional pins (`uio_in[7:0]` / `uio_out[7:0]` / `uio_oe[7:0]`)
 
-Confirm the exact current signal names against the Tiny Tapeout template
-repository at project start (Phase 0 of `IMPLEMENTATION.md`) — these names are
-stable across recent Tiny Tapeout shuttles but should be verified, not assumed,
-since this document was drafted before template setup.
+The checked [wrapper](../src/project.v) uses these ports, `clk`,
+active-low `rst_n` and `ena`. Isolate peers before selection or reset.
 
 ## 2. Current allocation
 
@@ -28,9 +26,9 @@ The UI and UO assignments stay fixed.
 |---|---|---|
 | `uio[3:0]` | Port A (Device A side) | UART baseline: `uio[0]` RX and `uio[1]` TX; `uio[3:2]` released/input. |
 | `uio[7:4]` | Port B (Device B side) | I2C and SPI Phase 4 endpoint pins. |
-| `ui_in[1:0]` | Legacy Port B selector | Used only before a loaded-program `BEGIN`: `00` I2C, `01` SPI, `10`/`11` disabled. |
+| `ui_in[1:0]` | Legacy Port B selector | Used while the bootstrap path owns the pins. `00` I2C, `01` SPI, `10`/`11` disabled. |
 | `ui_in[2]` | Host configuration CS | Active low. An incomplete 32-bit transaction is rejected. |
-| `ui_in[3]` | Host configuration SCLK | MSB-first; must remain below `clk/4` (12.5 MHz at 50 MHz). |
+| `ui_in[3]` | Host configuration SCLK | Mode 0, MSB first, default 1 MHz. At 50 MHz allow ≥80 ns per phase and ≥120 ns for CS setup, hold and idle. |
 | `ui_in[4]` | Host configuration MOSI | Carries 32-bit command frames. |
 | `ui_in[7:5]` | Reserved host inputs | Must not be relied on by loaded programs. |
 | `uo_out[0]` | Host MISO / received-byte bit 0 | MISO while configuration CS is active; legacy received-byte bit 0 otherwise. |
@@ -44,24 +42,21 @@ The UI and UO assignments stay fixed.
 | `uio[6]` | Port B reserved in I2C / SPI MISO | Push-pull output only in SPI while CS is low. |
 | `uio[7]` | Port B reserved in I2C / SPI CS | SPI input, active low. |
 
-After a valid loaded program resumes, its compiler bindings may use any `uio` bit,
-subject to static output-ownership and open-drain checks. During `BEGIN`, loading,
-or an explicit halt, the loaded runtime releases every `uio` output. The legacy
-mapping below remains the power-on fallback and regression fixture.
+## 3. Loaded ownership
 
-## 3. Per-protocol pin usage within a port (Port A shown; Port B mirrors)
+A valid image or load in progress selects the loaded path. During loading
+and while a valid image is halted, all UIO enables are low. A duplicate
+COMMIT after success can invalidate the loaded image outside a load and
+restore bootstrap UIO 1 high. HALT alone leaves that drive intact.
+Isolate through reset and reconfiguration, start over at BEGIN and check
+running status before reconnecting. See the [trusted host](../compiler/loader.py).
 
-| Protocol | Pins used within the 4-pin port | Notes |
-|---|---|---|
-| UART | 1 TX (push-pull out), 1 RX (input) | 2 of 4 pins used; remaining 2 free for a second simultaneous protocol instance or left idle. |
-| SPI | SCLK, MOSI, MISO, CS — all 4 pins | Uses the full 4-pin port. |
-| I2C | SDA (open-drain, bidirectional), SCL (open-drain, bidirectional/input depending on mode) | 2 of 4 pins used; open-drain configuration is mandatory per `ARCHITECTURE.md` §4 — never push-pull for these two, even in fault-injection scenarios (`ARCHITECTURE.md` §7). |
-
-Exact pin-to-protocol-role mapping (e.g. "which physical `uio` bit is SPI SCLK
-specifically") must be fixed in the DSL's pin-declaration syntax (`DSL_SPEC.md`
-§"pin declarations") so a DSL program can name a role (`sda`, `sclk`, etc.) rather
-than a raw bit number — this indirection is intentional and should not be
-collapsed away for convenience.
+Loaded roles span all eight pins. In the [bridge](../compiler/examples/loaded/bridge.chi),
+UIO 7/4/5 receive CS, SCLK and MOSI. UIO 1 drives TX. The second context
+in the intervention image observes those same inputs and marks A5 on
+UIO 3. Use a pull-down on the marker when released. The I²C and PS/2
+images require pull-ups. Consult the [binding table](../docs/programming.md)
+for each image before connecting a peer.
 
 ## 4. Open-drain vs. push-pull — must match `ARCHITECTURE.md` §4
 

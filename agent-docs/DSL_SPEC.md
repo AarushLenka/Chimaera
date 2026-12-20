@@ -5,17 +5,6 @@ language (DSL) used to describe protocols, fault injections, and timing contract
 which the host-side compiler (`SPEC.md` §13) turns into microcode for the chip's
 reaction cells (`ARCHITECTURE.md` §2).
 
-**Status of this document:** the syntax below is a working starting design
-(adapted from initial project research), not a finalized grammar. The agent should
-implement a parser against this grammar, but is expected to refine exact syntax
-details during implementation where the language is ambiguous or awkward in
-practice — any such refinement must be reflected back into this document and
-logged in `decisions.md`, per `AGENTS.md` §1 and §8. What must **not** change
-without an explicit logged decision is the *shape* of what the language expresses
-(pin declarations, states with event/timeout transitions, separate mutation and
-contract blocks) — that shape is load-bearing for the architecture in
-`ARCHITECTURE.md`.
-
 ## Implemented subset at g7b
 
 See the [programming guide](../docs/programming.md), [loaded examples](../compiler/examples/loaded/)
@@ -31,7 +20,7 @@ The original grammar and goals below include proposed syntax.
   reference — this is explicitly checked in `IMPLEMENTATION.md` Phase 5.
   If a construct requires deep familiarity with the compiler internals to use
   correctly, that's a language design problem, not a documentation problem.
-- Everything expressible in the language must be **staticaly checkable** per the
+- Everything expressible in the language must be **statically checkable** per the
   proof obligations in `SPEC.md` §13. Do not add a language feature (e.g. unbounded
   loops, dynamic pin ownership) that would make one of those checks impossible.
 - Protocol definitions, fault/mutation definitions, and contract/assertion
@@ -63,15 +52,11 @@ protocol i2c_sensor {
     pin scl input
 ```
 
-- `pin <role_name> <mode>` declares a named role, not a raw bit number — actual
-  physical pin binding happens at load time via the host configuration interface
-  (`SPEC.md` §12), per `PIN_MAP.md` §3's indirection requirement.
-- During host compilation, every role is bound explicitly (for example,
-  `--bind i2c_sensor.sda=uio[4]`). This lets the compiler prove ownership and
-  open-drain safety before a future loader accepts the same mapping.
-- Valid modes: `open_drain`, `input`, `output` (push-pull output),
-  `bidirectional` (direction switches per-state; each state using it must specify
-  direction explicitly in its body).
+- `pin <role_name> <mode>` declares a role. Bind each role at compile
+  time with an option such as `--bind 'i2c_sensor.sda=uio[4]'`.
+- Modes are `input`, `output` (push-pull), `open_drain` and
+  `bidirectional`. Per-state direction syntax remains a proposal.
+  Serial shift-out requires a push-pull `output`.
 - The compiler must statically verify, per `SPEC.md` §13, that no two
   simultaneously-active contexts declare conflicting ownership of the same
   physical pin, and that no pin declared `open_drain` is ever driven high by any
@@ -98,7 +83,7 @@ protocol i2c_sensor {
 - Inside a state body:
   - `on <event> { <actions> }` — actions to take when the named event condition
     fires. Valid event forms: `rise(<pin>)`, `fall(<pin>)`, `level(<pin>, <0|1>)`,
-    `pattern(<mask_expr>)`.
+    and a rise or fall qualified by pin levels. Pattern syntax is reserved.
   - `sample <pin> into <variable>` — latch a pin's current value into a named
     working variable (backed by reaction-cell sample-mask hardware,
     `ARCHITECTURE.md` §2). Repeated samples shift the prior value left and append
@@ -185,17 +170,16 @@ protocol i2c_sensor {
 
 ```
 mutation delayed_ack for i2c_sensor {
-    when address == 0x48 && transaction_count % 17 == 0
+    when address_shift == 0x84
     delay next action by 3 cycles
 }
 ```
 
 - `mutation <name> for <protocol> { when <condition> <effect> }` attaches a conditional
   modification to a named protocol's normal behavior.
-- `<condition>` may reference any protocol variable/counter in scope (address,
-  bit counts, a `transaction_count` implicitly maintained per protocol instance)
-  and the shared LFSR's current value (via a reserved variable, e.g.
-  `random_bits(N)`) for seeded pseudo-random conditions.
+- Hardware conditions compare the sampled byte for equality to one
+  eight-bit literal. A persistent match can affect successive firings.
+  See [auxiliary fields](../docs/programming.md).
 - Valid `<effect>` forms (non-exhaustive — extend as needed, but keep each new
   effect form traceable to a real hardware mechanism in `ARCHITECTURE.md` §7,
   never something the hardware can't actually do):
@@ -205,21 +189,15 @@ mutation delayed_ack for i2c_sensor {
   - `hold <pin> low for <N> cycles` (clock stretching, per `SPEC.md` §8 examples)
   - `duplicate edge on <pin>`
   - `release <pin> after <N> extra cycles`
-- **Reproducibility requirement (hard, from `SPEC.md` §8):** the compiler must be
-  able to state, for any compiled program including mutations, that behavior is
-  fully determined by `(program hash, random seed, trigger count)`. Any mutation
-  effect that can't satisfy this (e.g. depends on real-world timing jitter not
-  derived from the LFSR) is invalid and must be rejected at compile time, not
-  merely discouraged in documentation.
+- Reproduction requires the complete image, reset history and input trace.
+  The shared LFSR advances once per firing clock. The low-byte threshold
+  gates flip and delay. Explicitly release held open-drain lines. A
+  bounded hold counter alone cannot establish bus progress.
 
 ## 5. `contract` blocks (runtime timing assertions, per `SPEC.md` §9)
 
 ```
 contract valid_i2c for i2c_sensor {
-    assert stable(sda) while scl == 1
-        except start_condition
-        except stop_condition
-
     assert high_width(scl) >= 4 cycles
 }
 ```
@@ -229,14 +207,13 @@ contract valid_i2c for i2c_sensor {
 - Valid assertion forms (non-exhaustive, extend carefully — same rule as §4:
   every form must map to something the contract-checker hardware in
   `ARCHITECTURE.md` §8 can actually evaluate):
-  - `assert stable(<pin>) while <condition> [except <named_exception>...]`
+  - `assert stable(<pin>) while <pin> == <0|1>`. Exceptions are rejected.
   - `assert high_width(<pin>) >= N cycles` checks a falling edge.
     `< N cycles` reports on the clock after the Nth consecutive high,
     even on a fall. N ranges from 1 through 65535. Inclusive `<=` is
     host-only and detects the first additional high sample.
   - `assert <event_a> within <duration> after <event_b>`
-  - `assert not (<condition>)` (general negative assertion, for cases like "no
-    push-pull contention")
+  - `assert not (<pin> == <0|1>)`
 - On violation, behavior is fixed by `SPEC.md` §9 (trigger output, freeze trace,
   record violation + timestamp, release driven pins, continue operating with an
   incremented violation counter) — this is not configurable per-contract; don't
@@ -244,21 +221,12 @@ contract valid_i2c for i2c_sensor {
 
 ## 6. Compiler output
 
-For every compiled `protocol` (plus any attached `mutation`/`contract` blocks),
-the compiler must emit, per `SPEC.md` §13:
+### Source and packed behavior
 
-- The chip-loadable microcode binary.
-- A cycle-accurate reference software model instance (for fast host-side testing
-  without full RTL simulation, per `AGENTS.md` §5).
-- Generated cocotb (or equivalent) randomized tests.
-- The formal proof-obligation results as a program manifest (exact fields per
-  `SPEC.md` §13's example).
-- A human-readable state diagram.
-- A textual waveform expectation ("ASCII waveform expect test," per the project's
-  Jane Street–aligned testing philosophy referenced in `SPEC.md` §13 — this format
-  should make timing behavior reviewable as a plain-text source-control diff).
-
-### 6.1 Phase 5 checkpoint status
+The source model treats multiple predicates as one decision. The packed
+model follows helper descriptors, modulo-16 counts, byte shifts and the
+pending reload. A timeout chooses its own successor. A matching event
+wins a simultaneous timeout.
 
 The compiler emits a deterministic `chimaera-host-ir-v1` object, proof manifest,
 Graphviz state diagram, textual event/action expectation, and fixed-seed randomized
@@ -273,7 +241,7 @@ and separate Phase 6 record tables,
 the compiler also emits `.loader.bin` and marks the manifest
 `chip_loadable: true`. The backend lowers conditions through helper descriptors,
 enforces the 32-descriptor post-lowering limit, and emits the exact loader format
-in `PHASE5_ABI_PROPOSAL.md`. The Phase 6 mutation slice lowers `flip bits <mask>
+in the [programming guide](../docs/programming.md). The Phase 6 mutation slice lowers `flip bits <mask>
 in <sampled_variable>`, `delay next action by <N> cycles`, `nack`, `drop byte`,
 `hold <pin> low for <N> cycles`, `duplicate edge on <pin>`, and `release <pin>
 after <N> extra cycles` when their condition is an equality against that same

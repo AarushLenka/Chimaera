@@ -4980,3 +4980,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Future changes to the pinned check inventory require review.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Align the programming contract, pinout and datasheet with g7b
+
+**Context** — The specification mixed initial goals with guarantees. Frequency alone left MISO ambiguous, and bootstrap can reacquire pins after a malformed load.
+
+**Decision** — Show timing in clocks and nanoseconds, a complete isolated recovery, mode 2 at row 4, auxiliary fields and limits on progress, monitor and bus claims. Preserve historical build and decision records.
+
+**Alternatives considered** — A single frequency ceiling or a generic claim of load safety fails under characterized inputs.
+
+**Consequences** — A real transport needs independent peer isolation. The status snapshot and CRC have limited coverage.
+
+**Status** — Implemented within the authorized g7b software work.
