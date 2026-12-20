@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import tempfile
 from pathlib import Path
 from typing import Sequence
 
@@ -50,17 +51,28 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="artifact prefix (default: source path without suffix)",
     )
+    parser.add_argument("--hardware", action="store_true",
+                        help="require a loadable image or fail without outputs")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     arguments = parser.parse_args(argv)
-    bindings = dict(arguments.bind)
-    if len(bindings) != len(arguments.bind):
-        parser.error("each logical role may be bound only once")
     prefix = arguments.output or arguments.source.with_suffix("")
+    suffixes = (".loader.bin", ".manifest.json", ".chobj", ".states.dot",
+                ".wave.txt", ".random_test.py")
+    outputs = {suffix: Path(str(prefix) + suffix) for suffix in suffixes}
+    if arguments.source.resolve() in (path.resolve() for path in outputs.values()):
+        parser.error("an output would overwrite the source")
     try:
+        # Remove the old binary first, even on parse or lowering errors. Stage
+        # on the same filesystem, then publish the complete loader last.
+        for path in outputs.values():
+            path.unlink(missing_ok=True)
+        bindings = dict(arguments.bind)
+        if len(bindings) != len(arguments.bind):
+            parser.error("each logical role may be bound only once")
         compilation = compile_source(
             arguments.source.read_text(encoding="utf-8"),
             clock_hz=arguments.clock_hz,
@@ -68,17 +80,32 @@ def main(argv: Sequence[str] | None = None) -> int:
             fault_seed=arguments.fault_seed,
             fault_threshold=arguments.fault_threshold,
         )
-    except (OSError, ChimaeraError) as error:
+        image = compilation.packed_program
+        if arguments.hardware and image is None:
+            parser.exit(1, f"cannot build hardware image: {compilation.manifest['lowering_error']}\n")
+        data = {
+            ".chobj": compilation.object_bytes,
+            ".states.dot": compilation.state_diagram.encode(),
+            ".wave.txt": compilation.waveform_expectation.encode(),
+            ".random_test.py": compilation.randomized_test.encode(),
+            ".manifest.json": compilation.manifest_json().encode(),
+        }
+        if image is not None:
+            data[".loader.bin"] = image.loader_bytes
+        prefix.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=prefix.parent) as directory:
+            for suffix, payload in data.items():
+                (Path(directory) / suffix).write_bytes(payload)
+            try:
+                for suffix in data:
+                    (Path(directory) / suffix).replace(outputs[suffix])
+            except BaseException:
+                for path in outputs.values():
+                    path.unlink(missing_ok=True)
+                raise
+    except (OSError, UnicodeError, ChimaeraError) as error:
         parser.exit(1, f"{parser.prog}: error: {error}\n")
 
-    prefix.parent.mkdir(parents=True, exist_ok=True)
-    prefix.with_suffix(".chobj").write_bytes(compilation.object_bytes)
-    prefix.with_suffix(".manifest.json").write_text(compilation.manifest_json(), encoding="utf-8")
-    prefix.with_suffix(".states.dot").write_text(compilation.state_diagram, encoding="utf-8")
-    prefix.with_suffix(".wave.txt").write_text(compilation.waveform_expectation, encoding="utf-8")
-    prefix.with_suffix(".random_test.py").write_text(compilation.randomized_test, encoding="utf-8")
-    if compilation.packed_program is not None:
-        prefix.with_suffix(".loader.bin").write_bytes(compilation.packed_program.loader_bytes)
     print(
         f"compiled {arguments.source}: {compilation.manifest['state_descriptors']} states, "
         f"CRC32 {compilation.manifest['program_crc32']}"
@@ -89,5 +116,5 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"CRC16 {compilation.packed_program.crc16:04x}"
         )
     else:
-        print("host object emitted; source uses features not yet lowerable to the chip-loader ABI")
+        print(f"host only: {compilation.manifest['lowering_error']}")
     return 0

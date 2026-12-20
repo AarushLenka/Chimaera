@@ -4812,3 +4812,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — External Python callers should import from `compiler` and regenerate older randomized replay scripts. Loader bytes and the host object format stay compatible. Inventory commands in the challenge record apply to its original checkpoint.
 
 **Status** — Implemented at the owner's request.
+
+## 2026-12-20 — Invalidate failed builds and check autonomous paths
+
+**Context** — The generated guard replay failed at cycle 10. A separate level loop fired 1,000 times while labelled bounded, and an impossible count of 16 left a prior 84-byte image.
+
+**Decision** — Follow conditional, implicit and explicit level edges. Reject cycles in that graph and withhold proof on possible timer cycles. Stage all CLI output together and install the loader last. Require --hardware for a mandatory loader.
+
+**Alternatives considered** — Rejecting all timer cycles would also reject useful counted waveforms. Host-only objects retain the lowering diagnostic.
+
+**Consequences** — A pass requires an external edge in each cycle. A timer warning requires a separate application check. One writer per prefix is assumed.
+
+**Status** — Implemented within the authorized g7b software work.

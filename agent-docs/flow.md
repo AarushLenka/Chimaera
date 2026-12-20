@@ -4872,3 +4872,7 @@ The datasheet rendered with the new example path. The recorded physical audit pa
 The compiler also writes imports into each generated replay. The host test now invokes the documented module, writes the pulse program outside the checkout and runs its replay in an isolated Python process. The pulse, guard and fault examples produced exactly the same loader files and host objects as before the move.
 
 All 33 host tests, five replay groups and eight RTL pin cases passed. The stimuli and sampled values matched the previous gate traces over 308,639 clocks. We reran reload and fault injection on the g7b netlist and checked all 51,075 clocks in those two cases. Hosted results for this change are tracked separately by revision.
+
+## 2026-12-20 — Invalidate failed builds and check autonomous paths
+
+We exported e101c57 and reproduced the stale binary, spin and random replay failures. The first two became regressions. All 35 host tests passed, including an interrupted write and successful recovery. The guard still needs the extra clocks spent in comparison rows.

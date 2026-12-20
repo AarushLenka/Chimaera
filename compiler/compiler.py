@@ -151,6 +151,39 @@ def _check_expr_names(expr: Expr, allowed: set[str], location: Any) -> None:
         raise _error(location, f"unknown name(s) in condition: {', '.join(unknown)}")
 
 
+def _autonomous_cycle(states, *, include_timeouts):
+    """Return a cycle witness in the graph with all external edges removed."""
+    visiting, done = set(), set()
+
+    def search(index):
+        if index in visiting:
+            return index
+        if index in done:
+            return None
+        visiting.add(index)
+        row = states[index]
+        targets = []
+        if row["event_kind_name"] == "level":
+            targets.extend(item["target"] for item in row["successors"])
+            if all(item["condition"] is not None for item in row["successors"]):
+                targets.append(index)
+        if include_timeouts and row["timeout_target"] is not None:
+            targets.append(row["timeout_target"])
+        for target in targets:
+            witness = search(target)
+            if witness is not None:
+                return witness
+        visiting.remove(index)
+        done.add(index)
+        return None
+
+    for row in states:
+        witness = search(row["id"])
+        if witness is not None:
+            return witness
+    return None
+
+
 def _compile_protocol(
     protocol: Protocol,
     clock_hz: int,
@@ -350,36 +383,14 @@ def _compile_protocol(
             }
         )
 
-    # A level-sensitive state must make progress. Otherwise a stable asserted
-    # input can keep firing the shared bookkeeping path forever, which is the
-    # hardware equivalent of an unbounded busy loop. Edge-triggered cycles are
-    # safe because another external transition is required before they refire.
-    level_edges: dict[int, int] = {}
-    for descriptor in descriptors:
-        if descriptor["event_kind_name"] != "level":
-            continue
-        unconditional = next(
-            (
-                successor["target"]
-                for successor in descriptor["successors"]
-                if successor["condition"] is None
-            ),
-            descriptor["id"],
+    # Reject cycles composed entirely of level events, including a possible
+    # fall-through back to this state. Predicates need not be mutually exclusive.
+    cycle = _autonomous_cycle(descriptors, include_timeouts=False)
+    if cycle is not None:
+        raise _error(
+            protocol.states[cycle].location,
+            f"level-sensitive path can busy-loop through state {descriptors[cycle]['name']!r}",
         )
-        if descriptors[unconditional]["event_kind_name"] == "level":
-            level_edges[descriptor["id"]] = unconditional
-    for start in level_edges:
-        seen: set[int] = set()
-        current = start
-        while current in level_edges:
-            if current in seen:
-                state_name = descriptors[current]["name"]
-                raise _error(
-                    protocol.states[current].location,
-                    f"level-sensitive path can busy-loop through state {state_name!r}",
-                )
-            seen.add(current)
-            current = level_edges[current]
 
     return (
         {
@@ -775,12 +786,16 @@ def compile_source(
         if not any(m["effect"]["kind"] in {"flip_bits", "delay"} for m in mutation_ir):
             raise CompileError("a fault threshold requires a flip or delay mutation")
         ir["fault_threshold"] = fault_threshold
-    packed_program = None
+    timed_cycles = {}
+    for protocol in protocol_ir:
+        witness = _autonomous_cycle(protocol["states"], include_timeouts=True)
+        if witness is not None:
+            timed_cycles[protocol["name"]] = protocol["states"][witness]["name"]
+    lowering_error = None
     try:
         packed_program = pack_program(ir)
-    except PackingError:
-        # Preserve a deterministic host object and diagnostics for DSL
-        # effects whose hardware record has not landed yet.
+    except PackingError as error:
+        lowering_error = str(error)
         packed_program = None
     payload = json.dumps(ir, sort_keys=True, separators=(",", ":")).encode("utf-8")
     crc = binascii.crc32(payload) & 0xFFFFFFFF
@@ -788,6 +803,8 @@ def compile_source(
     sha256 = hashlib.sha256(object_bytes).hexdigest()
     manifest: dict[str, Any] = {
         "object_format": "chimaera-host-ir-v1",
+        "lowering_error": lowering_error,
+        "possible_autonomous_cycles": timed_cycles,
         "chip_loadable": packed_program is not None,
         "loader_stream_available": packed_program is not None,
         "program_sha256": sha256,
@@ -815,7 +832,10 @@ def compile_source(
         "open_drain_pins": sorted(open_drain),
         "worst_case_mailbox_occupancy_bytes": 0,
         "proofs": {
-            "bounded_control_flow": "pass",
+            "bounded_control_flow": (
+                "unknown (possible timer-driven cycle)" if timed_cycles
+                else "pass (every cycle needs an external edge)"
+            ),
             "fixed_reaction_latency": "pass",
             "output_ownership": "pass",
             "open_drain_low_only": "pass",
