@@ -13,12 +13,19 @@ protocol uart {
     state idle {
         on fall(rx) {
             reset data
-            goto bit0
+            goto waitmid
         }
+    }
+    state waitmid {
+        within 24 cycles else -> checkmid
+    }
+    state checkmid {
+        on level(rx, 0) -> bit0
+        within 1 cycle else -> idle
     }
     state bit0 {
         sample rx into data
-        within 75 cycles else -> bit1
+        within 50 cycles else -> bit1
     }
     state bit1 {
         sample rx into data

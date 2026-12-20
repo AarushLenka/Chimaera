@@ -4888,3 +4888,7 @@ An independent sequence with one low between pulses caught a second discrepancy 
 ## 2026-12-20 — Confirm the image before reconnecting peers
 
 Across 20 offsets the 40/60, 50/50 and 60/40 ns grids produced 20, 10 and zero correct words respectively at both levels. The interactive RTL master loaded at 500 ns halves, reloaded at 80 ns, injected bad order, short frames, CRC and duplicate COMMIT and recovered. Host tests also interrupted COMMIT. The gate repeat is part of final verification.
+
+## 2026-12-20 — Observe both I²C wires and qualify UART starts
+
+On the updated RTL simulation 256 sensor writes produced 512 ACKs and 256 free STOPs. Only 84 passed the separate address sweep. For 84 5A SDA released at +4 and +2. UART accepted starts 26 through 50, rejected 1 through 25 and answered only 53 in the clean sweep. Intact 53 worked at 48 through 52 clocks per bit. These are digital trials at one phase.

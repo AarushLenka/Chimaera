@@ -1,5 +1,5 @@
-// Loaded I2C sensor slice: address ACK, writable byte capture, stretch, and
-// deterministic response delay. SDA/SCL remain structurally open-drain.
+// Bounded 400 kHz I2C write test. Keep the deterministic delay.
+// This version releases the clock and requires two complete bytes.
 protocol i2c_sensor {
     pin sda open_drain
     pin scl open_drain
@@ -67,11 +67,6 @@ protocol i2c_sensor {
     state ignore {
         on rise(scl) -> idle
     }
-}
-
-mutation stretch_response for i2c_sensor {
-    when address == 0x84
-    hold scl low for 2 cycles
 }
 
 mutation delay_response for i2c_sensor {

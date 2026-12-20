@@ -1,17 +1,7 @@
 """Protocol checks deliberately use raw pin observations, never DUT state."""
-import os
-from pathlib import Path
-
 import pytest
 
-from link import Link, RESUME
-
-
-@pytest.fixture
-def chip(request):
-    work = Path(os.environ["CHIMAERA_WORK"]) / request.node.name
-    work.mkdir()
-    return Link(work)
+from link import RESUME
 
 
 def roles(name, **pins):

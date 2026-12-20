@@ -4860,3 +4860,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — The transport must provide independent isolation. A sticky monitor needs reset. The aligned pin harness now checks both external and post-edge samples.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Observe both I²C wires and qualify UART starts
+
+**Context** — The stuck clock survived 500 released samples. The loaded responder answered even after a one-clock start.
+
+**Decision** — Remove the unreleased hold and retain a separate stuck-clock control. Check both lines before every rising system edge. Sample UART low after 25 clocks.
+
+**Alternatives considered** — Keeping stretch would require a proven release. Qualifying later than the midpoint would trade away valid starts.
+
+**Consequences** — The sensor accepts bounded writes only. Its delay predicate matches a data byte of 84 too. Midpoint qualification still accepts a 26-clock low followed by nominal data.
+
+**Status** — Implemented within the authorized g7b software work.

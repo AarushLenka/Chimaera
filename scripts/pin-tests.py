@@ -14,6 +14,9 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / 'test/pins'
 CASES = ['reconfigure', 'scan', 'pixel', 'uart', 'identity', 'guard', 'fault', 'sweep', 'spacing', 'width']
+FIRMWARE = ["sensor", "start", "stuck"]
+SWEEPS = ["sensor_all", "address_all", "uart_all"]
+CASES += FIRMWARE
 MODELS = {
     'stdcell/verilog/sg13cmos5l_stdcell.v': 'b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2',
     'stdcell/verilog/sg13cmos5l_udp.v': '5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055',
@@ -67,18 +70,23 @@ def sources(gates, work, fetch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rtl-sweeps', action='store_true', help='run the exhaustive RTL controls')
     parser.add_argument('--gates', action='store_true', help='use the g7b netlist and PDK_ROOT')
     parser.add_argument('--fetch-models', action='store_true',
                         help='download only three verified simulation files into a fresh PDK_ROOT')
     parser.add_argument('--jobs', type=int, default=2, choices=range(1, 9))
     parser.add_argument('--out', type=Path, help='new directory for raw samples and XML')
-    parser.add_argument('--case', action='append', choices=CASES)
+    parser.add_argument('--case', action='append', choices=CASES + SWEEPS)
     args = parser.parse_args()
     if args.fetch_models and not args.gates:
         parser.error('--fetch-models requires --gates')
     if args.gates and not os.environ.get('PDK_ROOT'):
         parser.error('set PDK_ROOT for --gates')
-    names = args.case or CASES
+    if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):
+        parser.error('run with assertions enabled')
+    if args.rtl_sweeps and (args.gates or args.case):
+        parser.error('--rtl-sweeps is a standalone RTL suite')
+    names = args.case or (SWEEPS if args.rtl_sweeps else CASES)
     if len(set(names)) != len(names):
         parser.error('each case may be selected once')
     if args.out:
@@ -95,7 +103,8 @@ def main():
 
     def test(name):
         xml = work / (name + '.xml')
-        node = f'test/pins/loaded.py::test_{name}'
+        module = "firmware" if name in FIRMWARE + SWEEPS else "loaded"
+        node = f'test/pins/{module}.py::test_{name}'
         result = subprocess.run([sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider',
                                  '-q', '-s', node, '--junitxml', xml], env=env, cwd=ROOT,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

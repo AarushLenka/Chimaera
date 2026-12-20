@@ -159,23 +159,39 @@ def demo_i2c_sensor() -> None:
         {"i2c_sensor.sda": "uio[4]", "i2c_sensor.scl": "uio[5]"},
         fault_seed=0xACE1,
     )
-    address_trace = _i2c_byte(0x84)
-    address_trace.extend((0x00, 0x20, 0x00))
-    first = _replay(sensor, address_trace)
-    assert first[-4].contexts["i2c_sensor"].state_after == "ack"
-    ack_index = next(
-        index
-        for index, result in enumerate(first)
-        if result.contexts["i2c_sensor"].state_after == "ack_hold"
-    )
-    assert first[ack_index].drive_enable & 0x20
+    # Resolve both wires against the previous sink enables. The top-level
+    # sensor pin test closes this feedback loop on the DUT itself.
+    model = ChipReferenceModel(sensor)
+    pins = []
+    sinks = 0
 
-    register_trace = _i2c_byte(0x5A, include_start=False)
-    register_trace.extend((0x00, 0x20, 0x00))
-    register_results = _replay(sensor, address_trace + register_trace)
-    register_state = register_results[-1].contexts["i2c_sensor"]
-    assert register_state.variables["address"] & 0xFF == 0x5A
-    print("PASS demo 2: I2C sensor ACK, writable byte capture, stretch, and delay")
+    def hold(value, ticks):
+        nonlocal sinks
+        for _ in range(ticks):
+            resolved = value & ~sinks
+            assert resolved & 32 == value & 32, "stuck SCL"
+            pins.append(resolved)
+            result = model.step(resolved)
+            assert not result.drive_value & result.drive_enable
+            sinks = result.drive_enable
+
+    hold(48, 10)
+    hold(32, 8)
+    for byte in (0x84, 0x5a):
+        for bit in reversed(range(8)):
+            data = ((byte >> bit) & 1) << 4
+            hold(data, 10)
+            hold(data | 32, 8)
+        hold(16, 10)
+        hold(48, 8)
+        assert pins[-8:] == [32]*8
+    hold(0, 10)
+    hold(32, 8)
+    hold(48, 10)
+    assert not sinks and pins[-10:] == [48]*10
+    results = _replay(sensor, pins)
+    assert results[-1].contexts["i2c_sensor"].variables["address"] == 0x5a
+    print("PASS demo 2: resolved I2C write, two ACKs, delayed release and STOP")
 
 
 def demo_spi_identity_rewrite() -> None:
