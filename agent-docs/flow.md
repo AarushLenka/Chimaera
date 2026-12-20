@@ -4858,3 +4858,11 @@ The expanded gate I2C test passed. Its companion sweep process stopped with exit
 The first push at c93359ad7fb6a0ebe78f86ce3668a4a226a30aea produced GDS run 50460751294. Its downloaded custom artifact matched the full revision, PDK and all three file hashes. An intentionally different 40-digit revision failed the new check. At the time of writing the hosted precheck is pending. This records an artifact check only.
 
 The overview, programming guide, competition and physical reports, test matrix, demo and owner checklist now link to the evidence. Local link and anchor checks passed. The compiler commands generated CA08, 26A1 and 9388 for pulse, guard and fault. The preflight demo passed. The Tiny Tapeout docs check passed. Typst initially lacked a network dependency, then rendered the datasheet with the pinned template. All five SVGs were rendered and inspected. All 280 files and both generated configuration files still match their initial digests. Final validation uses a fresh checkout, then exact revision receipts outside Git.
+
+## 2026-12-20 — Follow a program from the compiler to the pins
+
+We moved all 17 programs into the compiler package and grouped them by how a reader can use them. The programming guide now starts with a pulse under `basics/`. The verification guide follows it through the serial loader into a pin test. The design history moved under `agent-docs/`. All 519 files in the retained g7b run matched the inventory made before the move.
+
+The updated commands passed 33 host tests, five replay groups, ten standalone RTL benches and three equivalence checks. The six fallback cases passed at RTL and on zero-delay gates. The digest file from the companion lab also lists two lab-only experiments, so we checked the eight cases named by the branch report. The stimuli, sampled pins and reports agreed between RTL and gates across 308,639 clocks. Each output digest matched the tagged capture. The command sweep passed only 03 and blocked the other 255 bytes.
+
+The datasheet rendered with the new example path. The recorded physical audit passed and all 280 submission files matched the frozen inventory. The next check is to bind both published artifacts and the hosted results to the full revision of this layout change. Those receipts stay outside the checkout.

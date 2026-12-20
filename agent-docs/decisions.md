@@ -4788,3 +4788,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Reviewers can reproduce the loaded experiment and bind the exact GDS, LEF and full netlist to an Actions run. Internal timestamp, trace and violation ID have no host read command. The public checkout does not contain the large working databases required to rerun the entire physical flow.
 
 **Status** — Implemented and checked locally. Final hosted evidence is keyed to the pushed revision.
+
+## 2026-12-20 — Group compiler examples, tests and design history by purpose
+
+**Context** — Finding a program or its test used to require knowing the development phase. The owner asked for a shorter repository root and both project logs under `agent-docs/`.
+
+**Decision** — Keep `chimaera/` importable from the checkout and group its programs under `chimaera/examples/`. Keep the Tiny Tapeout harness in `test/` alongside the host, RTL, formal and pin tests. Store the two append-only logs and the 8×4 study in `agent-docs/`. Retain original paths inside historical records, archived ECO scripts and sealed evidence.
+
+**Alternatives considered** — Moving the Python package deeper would add a setup step to the compiler examples. Moving the harness would break the gate action's entry point. Duplicate copies at old paths would leave two places to maintain each program.
+
+**Consequences** — Scripts, CI and guides now use the new paths. The loaded report changes three source labels. Its measurements and the frozen g7b package are unchanged. The companion lab still uses its tagged checkout at `6f17d9f`.
+
+**Status** — The owner authorized one branch push after local checks and background monitoring of the resulting workflows.
