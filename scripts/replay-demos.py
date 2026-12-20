@@ -24,12 +24,9 @@ def _compile(
     bindings: dict[str, str],
     *,
     fault_seed: int = 1,
-    strip_contracts: bool = False,
 ) -> Compilation:
     source_path = EXAMPLES / relative_path
     source = source_path.read_text(encoding="utf-8")
-    if strip_contracts:
-        source = source.split("\ncontract", 1)[0]
     compilation = compile_source(
         source,
         clock_hz=CLOCK_HZ,
@@ -66,7 +63,7 @@ def _replay(
                 rising,
                 falling,
                 context.drive_value,
-                context.drive_enable,
+                0 if result.contract_release_pulse else context.drive_enable,
                 0,
                 0,
             )
@@ -143,14 +140,22 @@ def demo_basic_compliance() -> None:
     i2c = _compile(
         "basics/i2c_ack.chi",
         {"i2c_ack.sda": "uio[4]", "i2c_ack.scl": "uio[5]"},
-        strip_contracts=True,
     )
     i2c_inputs = _i2c_byte(0x84)
     i2c_inputs.extend((0x00, 0x20, 0x00))
-    i2c_results = _replay(i2c, i2c_inputs)
-    assert any(result.contexts["i2c_ack"].drive_enable & 0x10 for result in i2c_results)
+    # Keep the compact edge sequence as a negative. Its one-clock highs
+    # violate the actual minimum of four and mask the first ACK action.
+    short = _replay(i2c, i2c_inputs)
+    assert [i for i, r in enumerate(short) if r.contract_release_pulse] == list(range(2, 21, 2))
+    assert short[18].contexts["i2c_ack"].drive_enable == 0x10 and not short[18].drive_enable
+    # At the exact boundary every high is legal. The ninth clock
+    # has SDA low for its entire duration and the next falling edge releases.
+    legal = _replay(i2c, [value for value in i2c_inputs for _ in range(4)])
+    assert not any(r.contract_trigger for r in legal)
+    assert [i for i, r in enumerate(legal) if r.drive_enable == 0x10] == list(range(72, 80))
+    assert not any(r.drive_enable & r.drive_value for r in legal)
     assert i2c.manifest["open_drain_pins"] == ["uio[4]"]
-    print("PASS demo 1: UART, SPI, and I2C loaded endpoint compliance")
+    print("PASS demo 1: UART and SPI edge programs, I2C ACK with active clock contract")
 
 
 def demo_i2c_sensor() -> None:
@@ -229,7 +234,7 @@ def demo_spi_identity_rewrite() -> None:
 
     passthrough = _replay(rewrite, _spi_command(0x03) + [0x10, 0x00, 0x80])
     assert passthrough[-2].drive_enable == 0
-    print("PASS demo 3: SPI flash JEDEC identity rewrite and normal-command release")
+    print("PASS demo 3: SPI identity byte and other-command release")
 
 
 def demo_reproducible_fault() -> None:
@@ -291,7 +296,7 @@ def demo_new_protocol_and_transducers() -> None:
     assert allowed[-2].contexts["spi_firewall"].state_before == "allowed"
     assert blocked[-2].contexts["spi_firewall"].state_before == "blocked"
     assert blocked[-2].drive_enable == 0
-    print("PASS demo 5: new wire protocol plus translation and firewall policy")
+    print("PASS demo 5: wire proxy, bit-order example and internal SPI classification")
 
 
 def main(source_root: Path | None = None) -> int:

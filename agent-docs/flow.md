@@ -4940,3 +4940,7 @@ Recomputed each group from the tracked JSON. The aligned 20-case results and raw
 ## 2026-12-20 — Lead the entry with data-dependent behavior and its failure boundary
 
 Ran the README command with all three RTL cases passing and validated 251 local paths and anchors. Cross-checked the 22-byte counts and the throughput denominator against the raw capture and report. Jane Street and Tiny Tapeout criteria checked on 20 December. The separate shuttle route pins ttihp27a at 715292c and support tools at a329b99.
+
+## 2026-12-20 — Keep the minimum SCL contract active in the short replay
+
+A fresh checkout passed 49 host cases, five runtime groups, 11 benches, smoke, lint, synthesis, the three SAT checks and 6/6 bootstrap cases at each level. The new replay then passed both width controls. Ran the added bootstrap CI command with only three downloaded models. The clean Python environment reproduced 30 generated tests, all 20 RTL reports and four sweeps. An additional 30,720 synchronized samples matched the implementation. An independent decoder found one load per bridge run, exactly 256 bytes and 48 marker clocks in the intervention. The paired results support the local candidate. Review the exact published revision and both remote prechecks after authorization.

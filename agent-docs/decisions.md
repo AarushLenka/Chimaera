@@ -5016,3 +5016,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — One command exercises all three serial cases. Hosted readiness still belongs to the exact revision after owner-authorized publication.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Keep the minimum SCL contract active in the short replay
+
+**Context** — The final review found that the historical address-only runtime demo dropped its contract for one-clock inputs. Top-level pin tests used the intact program. The external gate workflow also needed a local counterpart checking every bootstrap test by name.
+
+**Decision** — Run the complete image on both the original short sequence and an exact four-clock boundary. In CI run the six fallback gate cases with the same minimal models and reject missing, failed or skipped XML cases.
+
+**Alternatives considered** — A short high legitimately masks the ACK at sample 18. Treat it as a negative control and retain the legal sequence separately.
+
+**Consequences** — No compiler, image, top-level stimulus, physical input or protocol expectation changed in this step. Fresh Yosys 0.63 synthesis reported 50,540 generic cells including submodules. This functional count has no physical area or timing interpretation. No new placement, routing or extraction.
+
+**Status** — Implemented within the authorized g7b software work.

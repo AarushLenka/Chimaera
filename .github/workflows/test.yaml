@@ -115,6 +115,13 @@ jobs:
           python3 scripts/pin-tests.py --group "$GROUP" --jobs 3 --gates --fetch-models --out samples/gl
           python3 scripts/check-pins.py samples/rtl samples/gl --group "$GROUP"
           cmp samples/rtl/results.json samples/gl/results.json
+      - name: Require all six bootstrap cases on the packaged netlist
+        if: matrix.group == 'loaded'
+        run: |
+          cp submission/nl/tt_um_chimaera.nl.v test/gate_level_netlist.v
+          make -C test GATES=yes
+          cp test/results.xml samples/gl/bootstrap.xml
+          python3 scripts/check-cocotb.py samples/gl/bootstrap.xml
       - name: Check external SPI timing and isolated recovery
         if: matrix.group == 'controls'
         run: |

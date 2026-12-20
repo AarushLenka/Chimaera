@@ -255,6 +255,12 @@ its trigger high as the output re-enables on the next clock.
 | Loaded pins | [Twenty cases](../test/pins/) on RTL and g7b | External serial load, peers, negative tests and synchronized model comparison |
 | Physical | [Extracted analysis](physical.md) | Selected process, voltage and temperature corners, nominal parasitics and signoff checks |
 
+The address-only runtime replay keeps the four-clock minimum SCL high
+contract enabled. A one-clock high masks the first ACK action. At the
+four-clock boundary the ACK stays enabled through the whole ninth high.
+These inputs arrive at the synchronized runtime. The pin tests separately
+resolve both wires with feedback.
+
 The SAT checks cover [private descriptor selection](../scripts/check_descriptor_read.py)
 for arbitrary rows and decisions, [lookahead branch predicates](../scripts/check_branch_lookahead.py)
 for both sample values and four mutations, and [event matching](../scripts/check_event_matcher.py)
@@ -307,7 +313,8 @@ and its precheck on the same three files. Its precheck requests the
 `e73adb4045731ddec21634146d536380057f6a26` PDK build. The original
 physical run uses `2bbec755dc67ca3db0261c3d6163e15735d66710`.
 Both custom actions name their artifact `tt_submission`, so identify the
-run before downloading. [Test CI](../.github/workflows/test.yaml) keeps
-the fallback and loaded reports separate. [Docs CI](../.github/workflows/docs.yaml)
+run before downloading. [Test CI](../.github/workflows/test.yaml) requires the six named
+bootstrap tests on RTL and the packaged netlist in addition to the
+paired loaded-program checks. [Docs CI](../.github/workflows/docs.yaml)
 renders the [datasheet](info.md). See the [owner checklist](demo.md)
 for the exact revision check.
