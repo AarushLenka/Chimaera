@@ -41,7 +41,7 @@ something is in scope.
 
 ## 2. Required documentation habit: `decisions.md` and `flow.md`
 
-You must create and continuously maintain two files at the repository root:
+You must create and continuously maintain two files in `agent-docs/`:
 **`decisions.md`** and **`flow.md`**. These are not optional or "nice to have" —
 they are a required deliverable of every work session, and the human is relying on
 them to write the competition submission description later. Create both during your
@@ -96,7 +96,7 @@ description, and for debugging "what changed since this worked" questions later
 retroactively clean the story up to look tidier than it was. That honesty is the
 whole point of the file.
 
-Both files live at the repository root, are committed to version control like any
+Both files live in `agent-docs/`, are committed to version control like any
 other project file, and are never deleted or rewritten from scratch — only appended
 to (with occasional light reorganization for readability, never loss of content).
 

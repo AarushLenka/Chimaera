@@ -177,7 +177,7 @@ python3 scripts/verify-submission-route.py
 
 Expect 278 hashed payloads, 280 files including README and manifest.
 An owner with the original run can additionally run
-`python3 scripts/audit-physical-signoff.py scoping/8x4/runs/g7b-fanout-antenna`.
+`python3 scripts/audit-physical-signoff.py agent-docs/physical/runs/g7b-fanout-antenna`.
 The [physical guide](physical.md) explains the dependency.
 
 The [pinned workflow](../.github/workflows/gds.yaml) packages g7b and

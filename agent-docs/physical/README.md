@@ -1,5 +1,14 @@
 # Physical implementation checkpoints
 
+The 8×4 study, ECO scripts and investigation records are kept together
+here. The archived scripts and sealed manifest retain the original
+`scoping/8x4/` paths. To inspect them in that layout, use the
+[validated source tree](https://github.com/AarushLenka/Chimaera/tree/6f17d9f9053f28504d945f3d437dd1906c0ea7a9/scoping/8x4).
+The current owner checkout keeps the unchanged g7b run under
+`agent-docs/physical/runs/g7b-fanout-antenna/`. It stays outside Git.
+[Verification instructions](../../docs/verification.md#package-and-publication)
+cover the checks that work from a fresh clone.
+
 The [scope study](SCOPE.md) describes the December 10 experiment. The
 [installed package](../../submission/README.md) supersedes its open questions.
 The 6×4 floorplan ran out of routing room. The wider grid allowed nearby

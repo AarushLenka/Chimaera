@@ -168,4 +168,4 @@ evidence and draft this report. The independent decoders are separate
 algorithms in the same project, without an independent human certification.
 The evidence is the reproducible stimulus, pin samples, rejection controls,
 SAT checks, signoff reports and published-file hashes. See the
-[decision record](../decisions.md) and [engineering log](../flow.md).
+[decision record](../agent-docs/decisions.md) and [engineering log](../agent-docs/flow.md).

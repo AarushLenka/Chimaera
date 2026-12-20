@@ -97,4 +97,4 @@ All protocol results here are simulations. The timing margins come from
 extracted analysis. The package records its original local status. Check
 the exact revision's runs for hosted results. Portal submission is separate.
 
-[License](LICENSE) · [Decision log](decisions.md) · [Development log](flow.md)
+[License](LICENSE) · [Decision log](agent-docs/decisions.md) · [Development log](agent-docs/flow.md)
