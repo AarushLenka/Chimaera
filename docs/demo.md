@@ -51,7 +51,7 @@ with `--gates` after setting up the pinned models.
       both official artifacts as below, including the full netlist. The
       interface-only black box is kept separately in [stub](../submission/stub/).
 - [ ] Include the [competition report](report.md), AI assistance section,
-      [programming examples](../chimaera/examples/loaded/), [test matrix](verification.md)
+      [programming examples](../compiler/examples/loaded/), [test matrix](verification.md)
       and [physical report](physical.md) with the exact revision.
 - [ ] Check the [Jane Street FAQ and final form](https://blog.janestreet.com/protocol-emulator-asic-competition/)
       and [Tiny Tapeout instructions](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)

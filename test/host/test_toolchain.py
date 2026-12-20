@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import contextlib
 import io
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
-from chimaera import (
+from compiler import (
     ChipReferenceModel,
     CompileError,
     ReferenceModel,
@@ -17,7 +20,8 @@ from chimaera import (
 )
 
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "chimaera" / "examples"
+ROOT = Path(__file__).resolve().parents[2]
+EXAMPLES = ROOT / "compiler" / "examples"
 EXAMPLE = EXAMPLES / "basics" / "pulse_ack.chi"
 I2C_EXAMPLE = EXAMPLES / "basics" / "i2c_ack.chi"
 LOADER_EXAMPLE = EXAMPLES / "basics" / "loader_pulse.chi"
@@ -193,18 +197,25 @@ class CompilerTests(unittest.TestCase):
         self.assertIn("PASS: 256 randomized cycles", output.getvalue())
 
     def test_generated_randomized_test_replays_chip_loadable_program_in_rtl(self) -> None:
-        compilation = compile_source(
-            LOADER_EXAMPLE.read_text(encoding="utf-8"),
-            clock_hz=50_000_000,
-            bindings={
-                "loader_pulse.request": "uio[0]",
-                "loader_pulse.response": "uio[1]",
-            },
-        )
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            exec(compilation.randomized_test, {"__name__": "__generated_test__"})
-        self.assertIn("PASS: 256 randomized cycles", output.getvalue())
+        # A generated script outside the checkout must find the package in a fresh process.
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory) / "pulse"
+            subprocess.check_output(
+                [
+                    sys.executable, "-m", "compiler", LOADER_EXAMPLE.relative_to(ROOT),
+                    "--clock-hz", "50000000",
+                    "--bind", "loader_pulse.request=uio[0]",
+                    "--bind", "loader_pulse.response=uio[1]",
+                    "--output", prefix,
+                ],
+                cwd=ROOT,
+            )
+            self.assertEqual(len(prefix.with_suffix(".loader.bin").read_bytes()), 84)
+            output = subprocess.check_output(
+                [sys.executable, "-I", "-B", prefix.with_suffix(".random_test.py")],
+                cwd=ROOT, text=True,
+            )
+        self.assertIn("PASS: 256 randomized cycles", output)
 
     def test_generated_randomized_test_replays_two_context_arbitration_in_rtl(self) -> None:
         compilation = compile_source(

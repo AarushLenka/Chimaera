@@ -20,7 +20,9 @@ def _binding(value: str) -> tuple[str, str]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Compile a Chimaera DSL source file")
+    parser = argparse.ArgumentParser(
+        prog="python3 -m compiler", description="Compile a Chimaera DSL source file"
+    )
     parser.add_argument("source", type=Path)
     parser.add_argument("--clock-hz", type=int, required=True)
     parser.add_argument(
@@ -67,7 +69,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             fault_threshold=arguments.fault_threshold,
         )
     except (OSError, ChimaeraError) as error:
-        parser.exit(1, f"chimaera: error: {error}\n")
+        parser.exit(1, f"{parser.prog}: error: {error}\n")
 
     prefix.parent.mkdir(parents=True, exist_ok=True)
     prefix.with_suffix(".chobj").write_bytes(compilation.object_bytes)

@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from chimaera import ChipReferenceModel, Compilation, compile_source, run_runtime_replay
+from compiler import ChipReferenceModel, Compilation, compile_source, run_runtime_replay
 
 
 CLOCK_HZ = 50_000_000
-EXAMPLES = ROOT / "chimaera" / "examples"
+EXAMPLES = ROOT / "compiler" / "examples"
 _REPLAY_SOURCE_ROOT: Path | None = None
 
 

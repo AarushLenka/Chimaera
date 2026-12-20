@@ -6,7 +6,7 @@ with Python 3.11 or newer.
 
 ```sh
 out=$(mktemp -d)
-python3 -m chimaera chimaera/examples/basics/loader_pulse.chi \
+python3 -m compiler compiler/examples/basics/loader_pulse.chi \
   --clock-hz 50000000 \
   --bind 'loader_pulse.request=uio[0]' \
   --bind 'loader_pulse.response=uio[1]' \
@@ -14,7 +14,9 @@ python3 -m chimaera chimaera/examples/basics/loader_pulse.chi \
 wc -c "$out/pulse.loader.bin"
 ```
 
-The binary contains 21 four-byte frames. The [programming guide](../docs/programming.md)
+The binary contains 21 four-byte frames. From the same shell, run
+`python3 "$out/pulse.random_test.py"` with Icarus Verilog installed to
+replay 256 cycles against the RTL. The [programming guide](../docs/programming.md)
 explains the 84 bytes, how to bind pins and how to check the loader response.
 
 ## Choose a program

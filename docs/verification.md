@@ -76,7 +76,7 @@ Push-pull responses are observed separately from the stimulus bus.
 The [runner](../scripts/pin-tests.py) requires the expected test identity
 in each XML and no failures, errors or skips. The [compact report](pin-results.json)
 records bindings, program hashes, seeds, row counts, status reads and decoded
-results. Each image's `source` is relative to [chimaera/examples/](../chimaera/examples/).
+results. Each image's `source` is relative to [compiler/examples/](../compiler/examples/).
 Across the eight runs the two implementations produced identical
 pin traces over **308,639 clocks** including host traffic. Each assertion is
 scoped to its input sequence. Use `--case NAME` to isolate a case.
@@ -85,14 +85,14 @@ scoped to its input sequence. Use `--case NAME` to isolate a case.
 
 | Case and source | Stimulus, independent rule and result at RTL and zero delay | Boundary |
 | --- | --- | --- |
-| `reconfigure` · [pulse](../chimaera/examples/basics/loader_pulse.chi) and [I²C](../chimaera/examples/basics/i2c_ack.chi) | A 16-bit partial frame sets framing error. Word 1 before 0 sets load error. A bad commit CRC keeps outputs released through attempted resume. Then a valid pulse lasts four clocks. Reload without reset. At 100 and 400 kHz check resolved SDA for the entire ninth high, ACK 42, NACK 43, no active high, release after ACK | Write address only, no sensor data phase |
-| `identity` · [SPI](../chimaera/examples/replay/spi_flash_rewrite.chi) | Mode 0, MSB first. Sample eight rising edges after 9F to decode EF. Check MISO enable from the first response bit through two clocks after CS rises. 9E stays released. Abort after four command bits, halt/resume and retry | One identity byte. Partial commands need host recovery. An interrupted response can retain drive until halt |
-| `uart` · [8N1](../chimaera/examples/loaded/uart.chi) | Present 52, then 53 with low stop, then valid 53. TX stays high until 527 clocks after the valid start. Decode centers of 50-clock symbols and check every sample of the A6 reply | Fixed 1 Mbaud, idle-high input, no drift or noise sweep |
-| `guard` · [two contexts](../chimaera/examples/loaded/guard.chi) | 02, 20, 9F, 07 and a seven-bit abort leave the second bus idle. 03, 02, 03 demonstrate recovery. Decode output clock, select, data and marker enables | One full byte per select or a timed partial abort |
-| `sweep` · [same image](../chimaera/examples/loaded/guard.chi) | Send 00 through FF. Decode exactly one 03 downstream. All 255 others have no select or clock | Exhaustive across bytes at one spacing only |
-| `scan` · [JTAG](../chimaera/examples/loaded/scan.chi) | Follow TAP transitions on 43 rises spaced 16 clocks apart. Shift 32 bits LSB first. Decode 1BA00477, 1AA00477, 1BA00475. Match outputs are high, low, high | One synthetic IDCODE-selected peer. Only bits 31:24 are compared on chip |
-| `pixel` · [GRB](../chimaera/examples/loaded/pixel.chi) | Decode 24 pulse widths, 62 clocks per bit, highs of 32, 16 and 32 clocks by group. Decode FF00FF. Trailing low 15,547 clocks. Reject a 23-clock high | One V5/W waveform, digital timing only |
-| `fault` · [probe](../chimaera/examples/loaded/fault.chi) | Independent bit-array oracle, 16 flags per seed. Repeated 1234 matches every sample, BEEF changes flags. Short probe trips at sample 173, flag enable drops for one tick, status low nibble 9 | One threshold, one contract and this event history |
+| `reconfigure` · [pulse](../compiler/examples/basics/loader_pulse.chi) and [I²C](../compiler/examples/basics/i2c_ack.chi) | A 16-bit partial frame sets framing error. Word 1 before 0 sets load error. A bad commit CRC keeps outputs released through attempted resume. Then a valid pulse lasts four clocks. Reload without reset. At 100 and 400 kHz check resolved SDA for the entire ninth high, ACK 42, NACK 43, no active high, release after ACK | Write address only, no sensor data phase |
+| `identity` · [SPI](../compiler/examples/replay/spi_flash_rewrite.chi) | Mode 0, MSB first. Sample eight rising edges after 9F to decode EF. Check MISO enable from the first response bit through two clocks after CS rises. 9E stays released. Abort after four command bits, halt/resume and retry | One identity byte. Partial commands need host recovery. An interrupted response can retain drive until halt |
+| `uart` · [8N1](../compiler/examples/loaded/uart.chi) | Present 52, then 53 with low stop, then valid 53. TX stays high until 527 clocks after the valid start. Decode centers of 50-clock symbols and check every sample of the A6 reply | Fixed 1 Mbaud, idle-high input, no drift or noise sweep |
+| `guard` · [two contexts](../compiler/examples/loaded/guard.chi) | 02, 20, 9F, 07 and a seven-bit abort leave the second bus idle. 03, 02, 03 demonstrate recovery. Decode output clock, select, data and marker enables | One full byte per select or a timed partial abort |
+| `sweep` · [same image](../compiler/examples/loaded/guard.chi) | Send 00 through FF. Decode exactly one 03 downstream. All 255 others have no select or clock | Exhaustive across bytes at one spacing only |
+| `scan` · [JTAG](../compiler/examples/loaded/scan.chi) | Follow TAP transitions on 43 rises spaced 16 clocks apart. Shift 32 bits LSB first. Decode 1BA00477, 1AA00477, 1BA00475. Match outputs are high, low, high | One synthetic IDCODE-selected peer. Only bits 31:24 are compared on chip |
+| `pixel` · [GRB](../compiler/examples/loaded/pixel.chi) | Decode 24 pulse widths, 62 clocks per bit, highs of 32, 16 and 32 clocks by group. Decode FF00FF. Trailing low 15,547 clocks. Reject a 23-clock high | One V5/W waveform, digital timing only |
+| `fault` · [probe](../compiler/examples/loaded/fault.chi) | Independent bit-array oracle, 16 flags per seed. Repeated 1234 matches every sample, BEEF changes flags. Short probe trips at sample 173, flag enable drops for one tick, status low nibble 9 | One threshold, one contract and this event history |
 
 ### Timing contracts and negative controls
 
@@ -153,7 +153,7 @@ for arbitrary pins, masks and all 16 matcher kinds. Structural checks
 inspect the synthesized topology. This is block equivalence. No proof
 here establishes full-chip sequential equivalence.
 
-The [software model](../chimaera/model.py) checks enabled outputs, masked
+The [software model](../compiler/model.py) checks enabled outputs, masked
 values and trigger across each application window with a two-edge input
 offset. Host variables can be wider than physical registers and the model
 does not express every extra branch row. Use bounded programs, reset

@@ -4800,3 +4800,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — Scripts, CI and guides now use the new paths. The loaded report changes three source labels. Its measurements and the frozen g7b package are unchanged. The companion lab still uses its tagged checkout at `6f17d9f`.
 
 **Status** — The owner authorized one branch push after local checks and background monitoring of the resulting workflows.
+
+## 2026-12-20 — Name the Python package for its purpose
+
+**Context** — The package repeated the repository name, which made the compiler hard to identify in the root listing.
+
+**Decision** — Use `compiler/` for the Python package and its 17 examples. Invoke it from the checkout with `python3 -m compiler`. Update generated replay imports, test paths, ignore rules and guides together.
+
+**Alternatives considered** — An alias would leave a second entry point to maintain. Renaming the host object format would break existing data without improving navigation.
+
+**Consequences** — External Python callers should import from `compiler` and regenerate older randomized replay scripts. Loader bytes and the host object format stay compatible. Inventory commands in the challenge record apply to its original checkpoint.
+
+**Status** — Implemented at the owner's request.

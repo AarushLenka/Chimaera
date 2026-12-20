@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 from typing import NamedTuple
 
-from chimaera import ChipReferenceModel, compile_source
+from compiler import ChipReferenceModel, compile_source
 
 ROOT = Path(__file__).resolve().parents[2]
 IDLE = 4
@@ -68,7 +68,7 @@ class Link:
             self.checks.append((first, expected, mask))
 
     def load(self, filename, bindings, idle=0, *, seed=1, corrupt=False, **options):
-        source = (ROOT / "chimaera" / "examples" / filename).read_text()
+        source = (ROOT / "compiler" / "examples" / filename).read_text()
         program = compile_source(source, clock_hz=50_000_000, fault_seed=seed,
                                  bindings={k: f"uio[{v}]" for k, v in bindings.items()},
                                  **options)

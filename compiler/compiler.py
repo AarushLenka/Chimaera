@@ -640,12 +640,12 @@ import sys
 from pathlib import Path
 
 
-if (Path.cwd() / "chimaera").is_dir():
+if (Path.cwd() / "compiler").is_dir():
     sys.path.insert(0, str(Path.cwd()))
 
-from chimaera import ChipReferenceModel, load_host_object
-from chimaera.backend import pack_program
-from chimaera.rtl_replay import run_runtime_replay
+from compiler import ChipReferenceModel, load_host_object
+from compiler.backend import pack_program
+from compiler.rtl_replay import run_runtime_replay
 
 
 OBJECT = base64.b64decode("{encoded}")

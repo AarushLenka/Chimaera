@@ -4866,3 +4866,9 @@ We moved all 17 programs into the compiler package and grouped them by how a rea
 The updated commands passed 33 host tests, five replay groups, ten standalone RTL benches and three equivalence checks. The six fallback cases passed at RTL and on zero-delay gates. The digest file from the companion lab also lists two lab-only experiments, so we checked the eight cases named by the branch report. The stimuli, sampled pins and reports agreed between RTL and gates across 308,639 clocks. Each output digest matched the tagged capture. The command sweep passed only 03 and blocked the other 255 bytes.
 
 The datasheet rendered with the new example path. The recorded physical audit passed and all 280 submission files matched the frozen inventory. The next check is to bind both published artifacts and the hosted results to the full revision of this layout change. Those receipts stay outside the checkout.
+
+## 2026-12-20 — Check the renamed compiler from a fresh process
+
+The compiler also writes imports into each generated replay. The host test now invokes the documented module, writes the pulse program outside the checkout and runs its replay in an isolated Python process. The pulse, guard and fault examples produced exactly the same loader files and host objects as before the move.
+
+All 33 host tests, five replay groups and eight RTL pin cases passed. The stimuli and sampled values matched the previous gate traces over 308,639 clocks. We reran reload and fault injection on the g7b netlist and checked all 51,075 clocks in those two cases. Hosted results for this change are tracked separately by revision.
