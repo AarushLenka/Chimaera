@@ -4992,3 +4992,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — A real transport needs independent peer isolation. The status snapshot and CRC have limited coverage.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Explain the scope and provenance of each result
+
+**Context** — A total can include the archived base cases twice, or count repeated bridge configuration as new application traffic.
+
+**Decision** — Separate aligned paired clocks, independent RTL sweeps, the host timing grid and physical analysis. Document the exact test matrix, legacy placeholder and null build revision.
+
+**Alternatives considered** — The physical tools and published metadata alone cannot recover a source commit for the historical build.
+
+**Consequences** — The archive remains immutable. A fresh checkout can recreate the listed evidence except the local run-state audit.
+
+**Status** — Implemented within the authorized g7b software work.

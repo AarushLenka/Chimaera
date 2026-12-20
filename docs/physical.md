@@ -99,6 +99,30 @@ passed nine checks. These are results for this layout, these constraints
 and these corners. Only the extracted results support the 50 MHz timing
 claim. No fabricated sample has been measured here.
 
+## Identify the preserved build
+
+The [manifest](../submission/MANIFEST.json) records a local build run
+with `build_source_commit` set to `null`. Its archived RTL and metadata
+are the source snapshot. The [live check](../scripts/check_snapshot.py)
+compares all 14 Verilog files by name and SHA-256, the physical
+configuration, the project fields, the reviewed descriptive pin labels
+and both complete publishing workflows. The live metadata updates the
+allocation comment and bootstrap/loaded descriptions. Build fields
+match the archive. Review the corresponding digests when changing
+a publication job or the descriptive pin section.
+
+The header of [project.v](../src/project.v) still contains the template
+placeholder “Copyright (c) 2024 Your Name”. It is preserved byte for byte
+with the evidence. [Project metadata](../info.yaml) identifies Aarush
+Lenka as the project author. The placeholder establishes no individual
+source authorship. The license and archived header remain unchanged.
+
+A fresh `g7b-provenance` receipt identifies the current checkout,
+source and view hashes, archived tools and both action and support-tool
+pins. The [owner checklist](demo.md) compares it to the downloaded
+receipt. This binds the files to a publishing revision. It cannot recover
+a missing historical build SHA or prove RTL-to-layout equivalence.
+
 ## Reproduction boundary
 
 The [manifest](../submission/MANIFEST.json) identifies the LibreLane
