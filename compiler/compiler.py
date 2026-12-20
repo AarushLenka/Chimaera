@@ -669,7 +669,7 @@ def replay():
     loaded = load_host_object(OBJECT)
     if loaded.ir["mutations"] and not CHIP_LOADABLE:
         raise RuntimeError("generated mutation replay awaits the hardware lowering for this effect")
-    model = ChipReferenceModel(loaded)
+    model = ChipReferenceModel(loaded, starting=True)
     random_source = random.Random(SEED)
     trace = []
     rtl_trace = []
@@ -713,6 +713,39 @@ second = replay()
 assert first == second, "fixed-seed reference replay is not deterministic"
 print(f"PASS: {{STEPS}} randomized cycles, seed={{SEED}}, final={{first[-1]}}")
 '''
+
+
+def _rearm_paths(protocols, image):
+    """Bound the gap from a firing to the next source state, including helpers.
+
+    A physical row gets service on its firing edge or, with a competitor,
+    on the next edge. Every comparison helper matches unconditionally.
+    A timeout takes the direct target and bypasses normal predicates.
+    """
+    if image is None:
+        return {}
+    names = [f"{p['name']}.{s['name']}" for p in protocols for s in p["states"]]
+    paths = {}
+    for pc, name in enumerate(names):
+        paths[name] = []
+        row = image.descriptors[pc]
+        if row >> 35 & 65535:
+            paths[name].append(dict(via="timeout", target=names[row >> 101 & 31],
+                                    gap=len(protocols)))
+        if not row & 7:
+            continue
+        depth = 1
+        while True:
+            gap = depth * len(protocols)
+            yes, no = row >> 91 & 31, row >> 96 & 31
+            paths[name].append(dict(via=f"match {depth}", target=names[yes], gap=gap))
+            if no < len(names):
+                if no != yes:
+                    paths[name].append(dict(via="default", target=names[no], gap=gap))
+                break
+            row = image.descriptors[no]
+            depth += 1
+    return paths
 
 
 def compile_source(
@@ -801,6 +834,8 @@ def compile_source(
     crc = binascii.crc32(payload) & 0xFFFFFFFF
     object_bytes = _OBJECT_MAGIC + struct.pack(">I", len(payload)) + payload + struct.pack(">I", crc)
     sha256 = hashlib.sha256(object_bytes).hexdigest()
+    paths = _rearm_paths(protocol_ir, packed_program)
+    spacing = max((path["gap"] for items in paths.values() for path in items), default=None)
     manifest: dict[str, Any] = {
         "object_format": "chimaera-host-ir-v1",
         "lowering_error": lowering_error,
@@ -809,13 +844,14 @@ def compile_source(
         "loader_stream_available": packed_program is not None,
         "program_sha256": sha256,
         "program_crc32": f"{crc:08x}",
-        "maximum_response_latency_cycles": 1,
+        "maximum_response_latency_cycles": 1 if packed_program and not mutation_ir else None,
+        "armed_unmodified_action_inclusive_cycles": 1 if packed_program else None,
+        "source_successor_paths": paths,
+        "end_to_end_protocol_spacing_cycles": None,
         "maximum_rearm_latency_cycles": (
             len(protocol_ir) if packed_program is not None else None
         ),
-        "minimum_safe_inter_event_spacing_cycles": (
-            len(protocol_ir) if packed_program is not None else None
-        ),
+        "minimum_safe_inter_event_spacing_cycles": spacing,
         "configuration_sclk_max_hz": clock_hz // 4,
         "maximum_active_contexts": len(protocol_ir),
         "state_descriptors": state_count,
@@ -836,7 +872,10 @@ def compile_source(
                 "unknown (possible timer-driven cycle)" if timed_cycles
                 else "pass (every cycle needs an external edge)"
             ),
-            "fixed_reaction_latency": "pass",
+            "fixed_reaction_latency": (
+                "one inclusive edge for armed ordinary actions, before mutations and monitor masking"
+                if packed_program else "unknown (host only)"
+            ),
             "output_ownership": "pass",
             "open_drain_low_only": "pass",
             "valid_successors": "pass",
@@ -847,11 +886,11 @@ def compile_source(
             "timing_contract_records": (
                 "pass (hardware records and runtime monitor)"
                 if contract_ir and packed_program is not None
-                else "pass (no contracts armed)"
+                else "host only" if contract_ir else "pass (no contracts armed)"
             ),
             "shared_execution_schedulability": (
-                "conditional pass (pending-first single-port reload; source must "
-                f"permit {len(protocol_ir)} inclusive cycle(s) between events)"
+                f"conditional (pending-first reload, allow up to {spacing} clocks from a fire "
+                "to the next source state, excluding protocol waits and subsequent deadlines)"
                 if packed_program is not None
                 else "deferred until all source features lower to the execution ABI"
             ),

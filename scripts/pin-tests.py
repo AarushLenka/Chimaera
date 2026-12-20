@@ -13,7 +13,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / 'test/pins'
-CASES = ['reconfigure', 'scan', 'pixel', 'uart', 'identity', 'guard', 'fault', 'sweep']
+CASES = ['reconfigure', 'scan', 'pixel', 'uart', 'identity', 'guard', 'fault', 'sweep', 'spacing']
 MODELS = {
     'stdcell/verilog/sg13cmos5l_stdcell.v': 'b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2',
     'stdcell/verilog/sg13cmos5l_udp.v': '5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055',

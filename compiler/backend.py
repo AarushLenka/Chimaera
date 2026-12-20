@@ -445,6 +445,15 @@ def pack_program(ir: Mapping[str, Any]) -> PackedProgram:
             )
 
             action_kinds = {action["kind"] for action in state["actions"]}
+            for kind in ("count", "sample"):
+                if sum(a["kind"] == kind for a in state["actions"]) > 1:
+                    raise PackingError(f"cannot {kind} twice in one hardware row")
+            updates = set()
+            for action in state["actions"]:
+                if action["kind"] in ("sample", "count"):
+                    updates.add(action["variable"])
+                if action["kind"] == "reset" and action["variable"] in updates:
+                    raise PackingError("g7b resets before sampling or incrementing")
             serial_mode = SERIAL_SAMPLE_LEFT if "sample" in action_kinds else SERIAL_NONE
             if serial_mode == SERIAL_SAMPLE_LEFT:
                 sample_mask = int(state["sample_mask"])

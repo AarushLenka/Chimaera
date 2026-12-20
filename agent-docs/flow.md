@@ -4876,3 +4876,7 @@ All 33 host tests, five replay groups and eight RTL pin cases passed. The stimul
 ## 2026-12-20 — Invalidate failed builds and check autonomous paths
 
 We exported e101c57 and reproduced the stale binary, spin and random replay failures. The first two became regressions. All 35 host tests passed, including an interrupted write and successful recovery. The guard still needs the extra clocks spent in comparison rows.
+
+## 2026-12-20 — Budget a reload for every comparison
+
+The fixed input prefix 7e50d4659edbc53cc3f3be fires compare row 15 alongside the marker. Both now see one LFSR advance and the marker stays enabled through cycle 10. The independent chain peer saw no response at gap one, then a response at sample 10 for gap two. All 38 host tests, five runtime groups and the original eight RTL pin tests passed. Sensor clock resolution is still pending.

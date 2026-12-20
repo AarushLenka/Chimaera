@@ -311,3 +311,18 @@ def test_fault(chip):
     assert traces['0'] == traces['1'] and replies[0] != replies[2]
     chip.report(seeds=[f'{s:04x}' for s in seeds], flags=replies, threshold=127,
                 trigger=173, released_cycles=1, status_low_nibble=9)
+
+
+def test_spacing(chip):
+    results = {}
+    for gap in (1, 2, 3):
+        chip.load("basics/chain.chi", roles("chain", req=0, response=1))
+        chip.play(str(gap), [0]*6 + [1]*gap + [0]*10)
+    for label, samples in chip.execute().items():
+        first = next((i for i, t in enumerate(samples) if t.oe), None)
+        gap = int(label)
+        assert first == (None if gap == 1 else 8 + gap)
+        assert all(t.oe == t.driven == (2 if first is not None and i >= first else 0)
+                   for i, t in enumerate(samples))
+        results[label] = first
+    chip.report(first_response=results)

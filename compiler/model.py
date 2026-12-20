@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping, Protocol
 
+from .backend import PackingError, _protocol_variables, pack_program
 from .errors import CompileError
 
 
@@ -86,7 +87,7 @@ def _advance_lfsr(value: int) -> int:
 
 
 class ReferenceModel:
-    """Model one compiled protocol context at synchronized-clock granularity."""
+    """Interpret source states atomically without packing or contention."""
 
     def __init__(self, compilation: _HasIR, protocol: str):
         matches = [item for item in compilation.ir["protocols"] if item["name"] == protocol]
@@ -104,7 +105,7 @@ class ReferenceModel:
         self.fault_lfsr = int(compilation.ir.get("fault_seed", 1))
         if self.fault_lfsr == 0:
             raise CompileError("fault seed must be non-zero")
-        self.state_id = int(self.protocol["entry_state"])
+        self.entry = self.state_id = int(self.protocol["entry_state"])
         self.timer = int(self.states[self.state_id]["timeout_cycles"])
         self.previous_inputs = 0
         self.drive_value = 0
@@ -160,6 +161,9 @@ class ReferenceModel:
         self.drive_enable &= 0xFF
 
     def _tick_delayed_output(self) -> None:
+        # Nonblocking whole-vector writes use the pre-edge registers. If
+        # multiple writes mature, the last assignment to each vector wins.
+        old = self.drive_value, self.drive_enable
         if self.pending_action is not None:
             if self.pending_delay <= 1:
                 self._commit_action(self.pending_action)
@@ -169,18 +173,20 @@ class ReferenceModel:
                 self.pending_delay -= 1
 
         if self.pending_duplicate is not None:
+            self.drive_value, self.drive_enable = old
             self._commit_action(self.pending_duplicate)
             self.pending_duplicate = None
 
         if self.pending_release_mask:
             if self.pending_release_delay <= 1:
-                self.drive_enable &= ~self.pending_release_mask
+                self.drive_enable = old[1] & ~self.pending_release_mask
                 self.pending_release_mask = 0
                 self.pending_release_delay = 0
             else:
                 self.pending_release_delay -= 1
 
         if self.hold_mask:
+            self.drive_value, self.drive_enable = old
             self.drive_value &= ~self.hold_mask
             self.drive_enable |= self.hold_mask
             if self.hold_remaining <= 1:
@@ -189,11 +195,33 @@ class ReferenceModel:
             else:
                 self.hold_remaining -= 1
 
+    def _execute(self, state, synchronized_inputs):
+        for state_action in state["actions"]:
+            if state_action["kind"] == "sample":
+                bit = (synchronized_inputs >> self.pin_indexes[state_action["pin"]]) & 1
+                old = self.variables.get(state_action["variable"], 0)
+                self.variables[state_action["variable"]] = ((old << 1) | bit) & 0xFFFF
+            elif state_action["kind"] == "count":
+                name = state_action["variable"]
+                self.variables[name] = (self.variables.get(name, 0) + 1) & 0xFFFF
+            elif state_action["kind"] == "reset":
+                self.variables[state_action["variable"]] = 0
+        return state["action_value"]
+
+    def _successor(self, state, inputs):
+        values = self._condition_values(inputs)
+        for successor in state["successors"]:
+            condition = successor["condition"]
+            if condition is None or _eval_expr(condition, values):
+                return int(successor["target"])
+        return self.state_id
+
     def step(self, synchronized_inputs: int, *, advance_fault: bool = True) -> StepResult:
         """Advance one clock using the already-synchronized 8-bit input sample."""
 
         if not 0 <= synchronized_inputs <= 0xFF:
             raise ValueError("synchronized_inputs must fit in 8 bits")
+        old = self.drive_value, self.drive_enable
         self._tick_delayed_output()
         state = self.states[self.state_id]
         before = str(state["name"])
@@ -206,21 +234,10 @@ class ReferenceModel:
             oe_mask = int(state["oe_mask"])
             output_action = (
                 action_mask,
-                int(state["action_value"]),
+                self._execute(state, synchronized_inputs),
                 oe_mask,
                 int(state["oe_value"]),
             )
-            for state_action in state["actions"]:
-                if state_action["kind"] == "sample":
-                    bit = (synchronized_inputs >> self.pin_indexes[state_action["pin"]]) & 1
-                    old = self.variables.get(state_action["variable"], 0)
-                    self.variables[state_action["variable"]] = ((old << 1) | bit) & 0xFFFF
-                elif state_action["kind"] == "count":
-                    name = state_action["variable"]
-                    self.variables[name] = (self.variables.get(name, 0) + 1) & 0xFFFF
-                elif state_action["kind"] == "reset":
-                    self.variables[state_action["variable"]] = 0
-
             # The first hardware fault slice mutates the sampled shift
             # register after the normal action update. This ordering makes a
             # captured byte reproducible while keeping output actions at the
@@ -262,7 +279,7 @@ class ReferenceModel:
                             self.variables[variable] ^ int(effect["mask"] or 0)
                         ) & 0xFFFF
                     elif effect["kind"] == "delay":
-                        delay_cycles = max(delay_cycles, int(effect["amount"] or 0))
+                        delay_cycles = int(effect["amount"] or 0)
                     elif effect["kind"] in {"nack", "drop_byte"}:
                         suppress_action = True
                     elif effect["kind"] == "hold_low":
@@ -283,13 +300,14 @@ class ReferenceModel:
                 output_action[1],
                 output_action[2],
                 (output_action[3] & ~effective_late_mask)
-                | (self.drive_enable & effective_late_mask),
+                | (old[1] & effective_late_mask),
             )
             if not suppress_action:
                 if delay_cycles:
                     self.pending_action = effective_action
                     self.pending_delay = delay_cycles
                 else:
+                    self.drive_value, self.drive_enable = old
                     self._commit_action(effective_action)
                 if duplicate_mask:
                     self.pending_duplicate = (
@@ -300,8 +318,9 @@ class ReferenceModel:
                     )
                 if effective_late_mask and late_release_cycles:
                     self.pending_release_mask = effective_late_mask
-                    self.pending_release_delay = delay_cycles + late_release_cycles
+                    self.pending_release_delay = (delay_cycles + late_release_cycles) & 255
             if hold_mask and hold_cycles:
+                self.drive_value, self.drive_enable = old
                 self.hold_mask = hold_mask
                 self.hold_remaining = hold_cycles
                 self.drive_value &= ~hold_mask
@@ -314,13 +333,8 @@ class ReferenceModel:
                 if state["timeout_target"] is not None:
                     next_state = int(state["timeout_target"])
             else:
-                values = self._condition_values(synchronized_inputs)
-                for successor in state["successors"]:
-                    condition = successor["condition"]
-                    if condition is None or _eval_expr(condition, values):
-                        next_state = int(successor["target"])
-                        break
-            if next_state == int(self.protocol["entry_state"]) and self.state_id != next_state:
+                next_state = self._successor(state, synchronized_inputs)
+            if next_state == self.entry and self.state_id != next_state:
                 self.variables["transaction_count"] += 1
             self.state_id = next_state
             self.timer = int(self.states[self.state_id]["timeout_cycles"])
@@ -355,6 +369,64 @@ class ReferenceModel:
             drive_enable=self.drive_enable,
             variables=dict(self.variables),
         )
+
+
+class PackedContext(ReferenceModel):
+    """Execute physical rows, including zero-mask level tests inserted by lowering."""
+
+    def __init__(self, compilation, protocol, image, context):
+        super().__init__(compilation, protocol)
+        self.shift_name, self.count_name = _protocol_variables(self.protocol)
+        for variable in (self.shift_name, self.count_name):
+            if variable:
+                self.variables[variable] = 0
+        names = [s["name"] for p in compilation.ir["protocols"] for s in p["states"]]
+        self.states = {}
+        for pc, word in enumerate(image.descriptors):
+            kind = word & 7
+            self.states[pc] = dict(
+                name=names[pc] if pc < len(names) else f"compare@{pc}",
+                event_kind_name=("none", "rise", "fall", "level", "rise_while_level",
+                                 "fall_while_level")[kind],
+                event_mask=word >> 3 & 255, event_value=word >> 11 & 255,
+                level_mask=word >> 19 & 255, level_value=word >> 27 & 255,
+                timeout_cycles=word >> 35 & 65535, sample_mask=word >> 51 & 255,
+                action_mask=word >> 59 & 255, action_value=word >> 67 & 255,
+                oe_mask=word >> 75 & 255, oe_value=word >> 83 & 255,
+                timeout_target=word >> 101 & 31, word=word,
+            )
+        self.entry = self.state_id = image.context_entries[context]
+        self.timer = self.states[self.state_id]["timeout_cycles"]
+
+    def _execute(self, state, inputs):
+        word = state["word"]
+        value = state["action_value"]
+        shift = self.variables.get(self.shift_name, 0)
+        mode = word >> 124 & 3
+        if mode == 2:
+            # The predecoded value was captured at reload. The private
+            # shifter cannot change again until this very firing.
+            value = state["action_mask"] if shift & 1 else 0
+        if word >> 122 & 1:
+            shift = 0
+        if word >> 123 & 1:
+            shift = word >> 112 & 255
+        if mode == 1:
+            shift = (shift << 1 | bool(inputs & state["sample_mask"])) & 255
+        elif mode == 2:
+            shift >>= 1
+        if self.shift_name:
+            self.variables[self.shift_name] = shift
+        if self.count_name:
+            count = 0 if word >> 121 & 1 else self.variables[self.count_name]
+            self.variables[self.count_name] = (count + (word >> 120 & 1)) & 15
+        return value
+
+    def _successor(self, state, inputs):
+        word = state["word"]
+        count_match = not (word >> 106 & 1) or self.variables[self.count_name] == word >> 107 & 15
+        shift_match = not (word >> 111 & 1) or self.variables[self.shift_name] == word >> 112 & 255
+        return word >> (91 if count_match and shift_match else 96) & 31
 
 
 class ContractReferenceMonitor:
@@ -465,17 +537,26 @@ class ContractReferenceMonitor:
 class ChipReferenceModel:
     """Run all compiled contexts against the same synchronized input sample."""
 
-    def __init__(self, compilation: _HasIR):
+    def __init__(self, compilation: _HasIR, *, starting: bool = False):
+        # Deserialized host objects carry IR only. Rebuild the physical image
+        # deterministically. Host-only sources still have a semantic model.
+        try:
+            image = pack_program(compilation.ir)
+        except PackingError:
+            image = None
         self.contexts = {
-            protocol["name"]: ReferenceModel(compilation, protocol["name"])
-            for protocol in compilation.ir["protocols"]
+            p["name"]: (PackedContext(compilation, p["name"], image, i)
+                        if image else ReferenceModel(compilation, p["name"]))
+            for i, p in enumerate(compilation.ir["protocols"])
         }
         self.open_drain_mask = 0
         for protocol in compilation.ir["protocols"]:
             for pin in protocol["pins"]:
                 if pin["mode"] == "open_drain":
                     self.open_drain_mask |= 1 << int(pin["index"])
-        self.pending_context: str | None = None
+        # Runtime replay starts just after context 0 loads. Ordinary step
+        # callers may start with both contexts already armed.
+        self.pending_context = list(self.contexts)[1] if starting and len(self.contexts) == 2 else None
         self.fault_lfsr = int(compilation.ir.get("fault_seed", 1))
         self.contract_monitor = ContractReferenceMonitor(compilation)
 

@@ -209,8 +209,10 @@ module chimaera_generated_replay_tb;
 {chr(10).join(trace_rows)}
 
     repeat (3) @(posedge clk);
+    @(negedge clk);
     rst_n = 1'b1;
     repeat (2) @(posedge clk);
+    @(negedge clk);
     execution_halted = 1'b0;
     // One edge enters the running state and one edge services the entry load.
     repeat (2) @(posedge clk);

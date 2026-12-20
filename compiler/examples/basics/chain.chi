@@ -1,0 +1,19 @@
+// Two predicates require a second row when num != 3.
+protocol chain {
+  pin req input
+  pin response output
+  state first {
+    on rise(req) {
+      count num
+    }
+    when num == 3 -> first
+    when num == 1 -> second
+    goto first
+  }
+  state second {
+    on fall(req) {
+      drive response high
+      goto first
+    }
+  }
+}

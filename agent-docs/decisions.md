@@ -4824,3 +4824,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — A pass requires an external edge in each cycle. A timer warning requires a separate application check. One writer per prefix is assumed.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-20 — Budget a reload for every comparison
+
+**Context** — An atomic source branch marked the guard observer free at cycle 10. One extra row also cost a single-context program a falling edge.
+
+**Decision** — Keep ReferenceModel for source semantics. ChipReferenceModel executes the encoded physical rows, uses four and eight bit registers, and arbitrates after both fires. Record worst-case service per path.
+
+**Alternatives considered** — Changing the random seed or counting only declared states would hide contention. A single scalar cannot describe application waits.
+
+**Consequences** — Manifest gaps cover the immediate source successor. Program-specific timing still needs a peer. Mutation scheduling uses pre-edge values and last-write priority.
+
+**Status** — Implemented within the authorized g7b software work.
