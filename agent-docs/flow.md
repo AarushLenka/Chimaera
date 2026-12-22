@@ -4952,3 +4952,9 @@ The downloaded v2 lab rebuilt eight plots and the viewer. A separate pin decoder
 ## 2026-12-23 | Use the two identical replies as the first experiment
 
 Ran the shuttle example in a clean clone. It checked the exact workflow, XML, Markdown, source receipt, metadata and physical views. The release ZIP and browser download matched and offline Chrome exercised all 278 transactions, corruption and restoration at desktop and checked the narrow layouts. The three serial gate simulations passed again. Rendered the datasheet with the pinned support tools and Typst 0.13.1, then adjusted the pulse instructions to keep COMMIT intact.
+
+## 2026-12-23 | Draw the film from checked samples and the routed layout
+
+Ran `video/evidence.py` on the fresh v2 download. Its loader decode found 118 frames in the bridge and 170 in the intervention capture. Reassembly of all four gate batches matched the continuous bridge stream. A fresh three-case functional gate run and the host phase sweep also matched. In a copy of transfer 2, the +77 center changed 04 to 05. The source file stayed unchanged.
+
+The first speech pass pronounced hexadecimal A as I. Corrected the spoken spelling and checked both the individual takes and final audio. Rebalanced the caption breaks, matched the highlighted SPI position to the UART cursor, and made the one-sample edit visible. FFmpeg decoded all 2,632 frames at 1920 × 1080 and 30 fps. Compared decoded audio against 27 source takes, inspected the cue frames and cuts and measured −16.1 LUFS and −1.7 dB true peak. No upload or physical rebuild.

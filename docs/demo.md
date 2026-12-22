@@ -32,6 +32,12 @@ Advance the cursor to +5. The marker is released even as UART continues.
 The [observer](../compiler/examples/loaded/intervene.chi) saw the original
 MOSI stream. A pulse alone cannot establish whether the byte changed.
 
+## Inside the film
+
+[Which 25 was injected?](../video/README.md) maps the narrated film
+to these samples and includes the editable source. The question marks
+at the start hide the two inputs until both UART frames are visible.
+
 ## Run the experiment again
 
 With [Python, pytest and Icarus](verification.md), run from the project root.

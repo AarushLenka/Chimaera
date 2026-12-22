@@ -12,7 +12,8 @@ bits differ 50 clocks later.
 ![Captured SPI bytes C7 and 04 aligned at deselection, with their UART replies](docs/plots/bridge.svg)
 
 [Open the offline pin lab](https://github.com/AarushLenka/Chimaera/releases/download/g7b-lab-v2/Chimaera-pin-lab.html) ·
-[One-minute demo](docs/demo.md) · [Engineering report](docs/report.md) ·
+[One-minute demo](docs/demo.md) · [Film sources](video/README.md) ·
+[Engineering report](docs/report.md) ·
 [Programming](docs/programming.md) · [Verification](docs/verification.md) ·
 [Physical design](docs/physical.md)
 

@@ -1,0 +1,27 @@
+open|These two UART replies are identical.|These two you-art replies are identical.
+open|Only one came from an A5 on the SPI bus.|Only one came from an A-five on the S P I bus.
+arch|Chimaera is a programmable/protocol emulator.|Chimera is a programmable protocol emulator.
+arch|The host loads a table, then stays quiet.|The host loads a table, then stays quiet.
+arch|Two contexts can react on the same clock.|Two contexts can react on the same clock.
+arch|Only one can load its next row/on that edge.|Only one can load its next row on that edge.
+code|After routing, we found a shift mode/the compiler never used.|After routing, we found a shift mode the compiler never used.
+code|We added shift_out to the language.|We added shift out to the language.
+bits|Watch C7 arrive,/most significant bit first.|Watch see seven arrive, most significant bit first.
+bits|Two clocks after deselection,/the start bit goes low.|Two clocks after deselection, the start bit goes low.
+bits|The same register sends/its low bit first over UART.|The same register sends its low bit first over you-art.
+change|04 starts on time,/with a different first bit.|Zero four starts on time, with a different first bit.
+sweep|One program converted all 256 byte values.|One program converted all two hundred and fifty six byte values.
+sweep|Four gate runs reproduced/the full sequence.|Four gate runs reproduced the full sequence.
+flip|Now load a second program./It can flip the top bit of A5.|Now load a second program. It can flip the top bit of eigh five.
+flip|That turns A5 into 25.|That turns A-five into two five.
+mark|The other context samples/the original input.|The other context samples the original input.
+mark|For A5 it drives a marker/high for three clocks.|For eigh five, it drives a marker high for three clocks.
+mark|A genuine 25 leaves the marker released.|A genuine two five leaves the marker released.
+tally|All sixteen A5s were marked./Thirteen changed.|All sixteen A-fives were marked. Thirteen changed.
+tally|The pulse tells us what arrived,/even when the flip misses.|The pulse tells us what arrived, even when the flip misses.
+lost|There’s no queue./Send A6 during a reply, and it’s lost.|There's no queue. Send A-six during a reply, and it's lost.
+lost|With enough space,/the next byte gets through.|With enough space, the next byte gets through.
+check|Invert one recorded sample./The decoder catches it.|Invert one recorded sample. The decoder catches it.
+die|Both programs run on/the same 50 MHz design.|Both programs run on the same fifty megahertz design.
+die|Timing comes from/extracted layout analysis.|Timing comes from extracted layout analysis.
+end|To change the experiment,/load a different table.|To change the experiment, load a different table.

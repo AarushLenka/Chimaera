@@ -5045,10 +5045,22 @@ validation uses the frozen package. **Status** — Owner authorized.
 
 **Context** The old one-minute page assumed a simulator and mixed the demo with release administration.
 
-**Decision** Use the published viewer to compare transfers 2, 5 and 15. Keep the fresh command beside it. Put the official receipt procedure in verification and record the distinct shim and functional views in the physical guide.
+**Decision** Use the published viewer to compare transfers 2, 5 and 15. Keep the fresh command beside it. Put the official receipt procedure in verification and record the distinct stub and functional views in the physical guide.
 
 **Alternatives considered** The C7 and 04 pair still explains dynamic output. The two 25 replies make the need for the other context visible immediately.
 
 **Consequences** The pulse identifies the original input even on a missed draw. The datasheet now gives the marker behavior and the release procedure in two pages.
+
+**Status** Implemented under the approved presentation scope.
+
+## 2026-12-23 | Draw the film from checked samples and the routed layout
+
+**Context** Two 25 replies have the same ten UART symbols. A label on TX alone cannot distinguish the injected fault.
+
+**Decision** Decode the release files independently, show UIO 3 enable at CS +2 through +4, then expose three marked but unchanged A5s. Use the actual top-level GDS polygons for the physical view. Label the schematic and keep the two close-up time scales separate.
+
+**Alternatives considered** A desktop recording would leave less space for the bit labels. Drawing directly from samples lets each annotation follow the capture at 1080p. Offline speech keeps private working files on the host.
+
+**Consequences** The film source requires the v2 lab and unchanged GDS. The MP4, WAVs and model downloads stay outside Git. A change in any of the selected pin files or the GDS stops the render.
 
 **Status** Implemented under the approved presentation scope.
