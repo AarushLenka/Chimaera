@@ -4948,3 +4948,7 @@ A fresh checkout passed 49 host cases, five runtime groups, 11 benches, smoke, l
 ## 2026-12-23 | Separate current instructions from archived results
 
 The downloaded v2 lab rebuilt eight plots and the viewer. A separate pin decoder found 256 conversions and 48 high marker samples. The 20 fresh RTL cases matched the downloaded functional gate files over 1,046,638 aligned clocks. The two sample firmware comments changed without altering behavior. Recompiled the documented snippets, replayed all 30 generated programs and ran 49 host tests. The published shuttle XML and Markdown agree on ten checks. Both legacy KLayout jobs ran out of time and left only pin-label XML. All three custom uploads matched the package. The retained extracted run and 278-file package passed their read-only checks.
+
+## 2026-12-23 | Use the two identical replies as the first experiment
+
+Ran the shuttle example in a clean clone. It checked the exact workflow, XML, Markdown, source receipt, metadata and physical views. The release ZIP and browser download matched and offline Chrome exercised all 278 transactions, corruption and restoration at desktop and checked the narrow layouts. The three serial gate simulations passed again. Rendered the datasheet with the pinned support tools and Typst 0.13.1, then adjusted the pulse instructions to keep COMMIT intact.

@@ -5040,3 +5040,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** The software guides now distinguish 117 compiler words from 118 frames in the bridge capture. The host installer adds a further HALT for isolated readback. All sealed views remain intact.
 
 **Status** Implemented under the approved presentation scope.
+
+## 2026-12-23 | Use the two identical replies as the first experiment
+
+**Context** The old one-minute page assumed a simulator and mixed the demo with release administration.
+
+**Decision** Use the published viewer to compare transfers 2, 5 and 15. Keep the fresh command beside it. Put the official receipt procedure in verification and record the distinct shim and functional views in the physical guide.
+
+**Alternatives considered** The C7 and 04 pair still explains dynamic output. The two 25 replies make the need for the other context visible immediately.
+
+**Consequences** The pulse identifies the original input even on a missed draw. The datasheet now gives the marker behavior and the release procedure in two pages.
+
+**Status** Implemented under the approved presentation scope.

@@ -1,147 +1,111 @@
 # Chimaera
 
-**Load 14 rows, stop the host clock and send any byte over SPI.**
-Chimaera sends that same byte over UART, reversing the wire order as it
-goes. The first two inputs below are `C7` and `04`. The start bits line
-up. The data changes with MOSI.
+Chimaera is a programmable protocol emulator for the Jane Street ASIC
+competition. A host loads a table of pin actions, then stops clocking the
+configuration port. The ASIC keeps running at 50 MHz.
 
-![Two captured SPI bytes, aligned at deselection, and their distinct UART responses](docs/plots/bridge.svg)
+A [14-row program](compiler/examples/loaded/bridge.chi) converted **all 256
+SPI byte values to UART** in simulation. The first two were `C7` and `04`.
+The starts line up two clocks after chip select rises. The first data
+bits differ 50 clocks later.
 
-[Competition report](docs/report.md) · [One-minute demo](docs/demo.md) ·
-[Programming guide](docs/programming.md) · [Verification](docs/verification.md) ·
-[Physical design](docs/physical.md) · [Datasheet](docs/info.md)
+![Captured SPI bytes C7 and 04 aligned at deselection, with their UART replies](docs/plots/bridge.svg)
 
-## Try it
+[Open the offline pin lab](https://github.com/AarushLenka/Chimaera/releases/download/g7b-lab-v2/Chimaera-pin-lab.html) ·
+[One-minute demo](docs/demo.md) · [Engineering report](docs/report.md) ·
+[Programming](docs/programming.md) · [Verification](docs/verification.md) ·
+[Physical design](docs/physical.md)
 
-Run from the repository root with Python 3.11, pytest and Icarus Verilog.
-[Setup and gate instructions](docs/verification.md) include the pinned
-dependencies and clean-checkout commands.
+## Which 25 was injected?
+
+Download the HTML lab and open it locally. Choose **Fault + witness**.
+Compare `A5 → 25` with `25 → 25`. Both replies look identical on UART.
+Only the first has a three-clock pulse on UIO 3.
+
+In this [second program](compiler/examples/loaded/intervene.chi), one
+context can flip bit 7 while another reads the original SPI wires with
+its own shift register. Of 22 inputs, all 16 original A5 bytes produced
+a marker. The seeded fault changed 13 of them. Even the three unchanged
+A5 bytes produced a pulse. The marker identifies the input, so checking
+whether a fault took effect requires looking at TX as well.
+
+![A5 becomes 25 while the second context marks the original](docs/plots/intervene.svg)
+
+## Reproduce the serial tests
+
+From the repository root with Python 3.11, pytest and Icarus Verilog,
+run the following [three RTL cases](test/pins/bridge.py).
 
 ```sh
 python3 scripts/pin-tests.py --group serial
 ```
 
-The runner compiles the [bridge](compiler/examples/loaded/bridge.chi),
-clocks its loader through the host pins and prints the raw trace directory.
-Look for `"distinct": 256` and `"rejected": "inverted data center"`.
-The decoder reads both buses and rejects a damaged copy. All 256 shuffled
-bytes passed in a single RTL run and in four independent batches on the
-frozen zero-delay gate netlist.
+Look for `"distinct": 256`, `"changed": 13` and `"lost": "a6"`. The last
+result comes from sending A6 while the previous reply was still on TX.
+There is no queue. Send one complete mode-0 byte per selection and
+leave time for the 1 Mbaud 8N1 reply. A partial input can carry into
+the next transaction. [Restart after truncation](docs/programming.md#recover-an-uncertain-load).
 
-At 50 MHz, use one mode-0 byte per select, 5–12 clocks per half and
-525–584 clocks deselected. TX starts two samples after CS rises, at
-1 Mbaud 8N1. There is no queue. The `overlap` case loses A6 during
-a reply. A truncated byte can contaminate the next one. Restart on
-incomplete input.
+The [v2 release](https://github.com/AarushLenka/Chimaera/releases/tag/g7b-lab-v2)
+includes the raw recordings, checksums and a self-contained verifier.
+For a fresh run at both levels, follow the [setup guide](docs/verification.md).
 
-## Change a byte and witness the original
+## How one layout runs different programs
 
-A [second load](compiler/examples/loaded/intervene.chi) adds a seeded
-bit flip and an independent observer. Both contexts read the same wires.
-One transmits the resulting byte and the other pulses UIO 3 whenever
-the original was A5. In 22 transfers, all 16 A5 inputs were marked.
-Thirteen became 25 and three passed unchanged. An ordinary 25 went
-through without a mark. The test checks the entire bit stream and every
-enable, including the one-clock reload collision.
+![The host loads 32 shared rows. Two contexts react to inputs and share one reload grant.](docs/architecture.svg)
 
-![A5 becomes 25 while the second context marks the original](docs/plots/intervene.svg)
+A row describes what to wait for, what to drive and which row to arm
+next. Both contexts can act on the same clock. Only one gets a new row
+on that edge. The other can miss an edge while it waits. That distinction
+once turned a six-clock SPI high into [seven](docs/report.md#why-the-second-bus-matters).
 
-## How it works
-
-![The compiler programs 32 rows. Two reaction contexts share reload service, while the monitor can release outputs.](docs/architecture.svg)
-
-Each row can wait for an edge or a deadline, change pin values and enables,
-sample a bit, and choose the next row. This [complete example](compiler/examples/basics/loader_pulse.chi)
-uses two rows. A rising request produces a pulse capped at four clocks.
+The bridge uses this row to send the low bit of the byte it just received.
+The compiler learned to emit serial mode 2 after routing. Both the RTL
+and the layout already contained the datapath.
 
 ```text
-protocol loader_pulse {
-    pin request input
-    pin response output
-    state idle {
-        on rise(request) {
-            drive response high
-            count requests
-            goto wait_release
-        }
-    }
-    state wait_release {
-        on fall(request) {
-            drive response low
-            goto idle
-        }
-        within 4 cycles else -> idle
-    }
+state bit0 {
+    shift_out payload to tx
+    within 50 cycles else -> bit1
 }
 ```
 
-See the [wire format and exact load](docs/programming.md). The
-[reconfiguration test](test/pins/loaded.py) replaces this program with an
-I²C address target without resetting the chip.
+Start with the [two-row pulse](compiler/examples/basics/loader_pulse.chi)
+to learn the compiler. The [reconfiguration test](test/pins/loaded.py)
+replaces it with an I²C target without reset. The [post-layout challenge](docs/challenge.md)
+records how the JTAG and pixel exercises were selected.
 
-## Put a command gate between two buses
-
-The [guard](compiler/examples/loaded/guard.chi) regenerates 03 on a
-second select, clock and data bus. At one fixed spacing all other 255
-bytes were blocked. A separate [jitter study](docs/plots/jitter.svg)
-covers 512 transfers including 128 aborts.
-
-![Regenerated clock and select for 03 and an idle output bus for 02](docs/plots/guard.svg)
-
-This is a **framed, one-byte gate**. Allow at least 32 idle clocks after
-a partial transfer and 112 after a full one. A long selection carrying
-03 FF can emit 03. A seven-bit prefix and a five-clock gap can also
-combine with the next byte. There is no address, payload or read path.
-
-## What changed after layout
-
-The [challenge record](docs/challenge.md) fixes the draw, references and
-success criteria before firmware. Both selections used the existing compiler.
-
-| Program | What the external checker observes |
+| Loaded program | What the simulated peer saw |
 | --- | --- |
-| [JTAG](compiler/examples/loaded/scan.chi) | 43 TCK rises, 32 IDCODE bits, return to idle, high-byte match and mismatch |
-| [WS2812B V5/W](compiler/examples/loaded/pixel.chi) | GRB `FF 00 FF`, 320/640 ns digital highs, 310.94 µs trailing low at 50 MHz |
-| [UART](compiler/examples/loaded/uart.chi) | 1 Mbaud 8N1, `53` → `A6`, silence on wrong data or a bad stop |
-| [SPI identity](compiler/examples/replay/spi_flash_rewrite.chi) | `9F` → one `EF` byte, high impedance on `9E`. Use dedicated MISO and 40 idle clocks for abort recovery |
-| [I²C write](compiler/examples/replay/i2c_sensor.chi) | Two resolved ACKs and free STOP for 84 5A at 100 and 400 kHz, without stretching or readback |
-| [PS/2](compiler/examples/loaded/keyboard.chi) | Two inhibited requests followed by two 1C make codes on open-drain pins |
-| [Fault and monitor](compiler/examples/loaded/fault.chi) | Repeated seed gives identical flags. A short pulse sets UO 7 and releases output enables for one clock |
+| [SPI command gate](compiler/examples/loaded/guard.chi) | Regenerated 03 on a separate bus. Blocked the other 255 complete bytes at one spacing. [Framing limits](docs/verification.md#timing-contracts-and-negative-controls) apply. |
+| [SPI identity](compiler/examples/replay/spi_flash_rewrite.chi) | One EF reply to 9F. Keep MISO dedicated and allow 40 idle clocks after abort. |
+| [UART](compiler/examples/loaded/uart.chi) | 53 elicited A6 at 1 Mbaud. Wrong data and a low stop produced silence. |
+| [I²C write](compiler/examples/replay/i2c_sensor.chi) | Two ACKs and a free bus at STOP for 84 5A at 100 and 400 kHz. No readback or stretching. |
+| [PS/2](compiler/examples/loaded/keyboard.chi) | Two inhibited requests followed by two 1C make codes. |
+| [JTAG](compiler/examples/loaded/scan.chi) | A 32-bit IDCODE scan of one synthetic peer. The chip compares only the final byte. |
+| [WS2812B V5/W](compiler/examples/loaded/pixel.chi) | One GRB pattern, FF 00 FF, with 320 and 640 ns highs. |
+| [Timing fault](compiler/examples/loaded/fault.chi) | A short pulse set UO 7 and masked the output enables for one clock. |
 
-The [historical lab and narrated tour](https://github.com/AarushLenka/Chimaera/releases/tag/g7b-lab-v1)
-use the older paths at `6f17d9f`. Reproduce its additional experiments
-in this checkout with `python3 scripts/pin-tests.py --group lab`.
+## Evidence for g7b
 
-## Layout and evidence
+The [published revision](https://github.com/AarushLenka/Chimaera/tree/62c9b2f105563785811ab80da77e68c8e35d438e)
+passed the [ttihp27a shuttle precheck](https://github.com/AarushLenka/Chimaera/actions/runs/50622784313)
+with ten checks. Two [legacy prechecks](docs/physical.md#hosted-precheck)
+timed out during KLayout. Their readiness jobs were skipped.
 
-Twenty paired simulations agree over **1,046,638 aligned clocks**.
-Four [RTL sweeps](docs/sweep-results.json) add 1,637,749 clocks.
-[Raw hashes](docs/pin-hashes.json) and [decoded results](docs/pin-results.json)
-let you check a new run without trusting the plots.
-
-**g7b · IHP SG13CMOS5L · 8 × 4 tiles · 1724.16 × 710.64 µm · 50 MHz**.
-Extracted worst setup is **+0.354099 ns**, worst hold **+0.108370 ns**.
-All three corners have zero fanout findings at eight loads.
-[Signoff table](submission/evidence/gate-result.json) ·
-[Sealed package](submission/README.md) · [Manifest](submission/MANIFEST.json) ·
-[Program hashes and results](docs/pin-results.json) ·
-[Actions by revision](https://github.com/AarushLenka/Chimaera/actions?query=branch%3Asubmission-8x4)
-
-GDS SHA-256 is `3d62948f0333127f6fd4181c2861421ef62a48ae3f3c03d089a4b8815d2266d0`.
-All protocol results here are simulations. The timing margins come from
-extracted analysis. The package records its original local status. Check
-the exact revision's runs for hosted results. Portal submission is separate.
+- [Twenty paired cases](docs/pin-results.json) agree across 1,046,638 aligned
+  RTL and zero-delay gate samples, including configuration. The [four
+  RTL sweeps](docs/sweep-results.json) are separate.
+- The [8 × 4 IHP CMOS5L layout](submission/gds/tt_um_chimaera.gds) measures
+  1724.16 × 710.64 µm. At 50 MHz the [extracted analysis](submission/evidence/gate-result.json)
+  gives worst setup of +0.354099 ns and worst hold of +0.108370 ns across
+  three nominal-RC corners. There are no silicon measurements.
+- [Package](submission/README.md) · [Manifest](submission/MANIFEST.json) ·
+  [Pin hashes](docs/pin-hashes.json) · [Datasheet](docs/info.md) ·
+  [AI assistance](docs/report.md#development-and-ai-assistance)
 
 ## Repository guide
 
-| Directory | What lives here |
-| --- | --- |
-| [src/](src/) | Verilog for the chip and its physical design configuration |
-| [compiler/](compiler/) | Python compiler, reference model and [example programs](compiler/examples/) |
-| [test/](test/) | Host tests, RTL benches, formal checks, pin tests and Tiny Tapeout simulation entry points |
-| [scripts/](scripts/) | Commands that run simulations, draw waveforms and check the physical package |
-| [submission/](submission/) | Frozen g7b layout, netlist, timing data and signoff evidence |
-| [docs/](docs/) | Datasheet, programming guide, verification results and competition report |
-| [agent-docs/](agent-docs/) | Design specifications, [decision log](agent-docs/decisions.md), [development log](agent-docs/flow.md) and [physical design history](agent-docs/physical/) |
-
+[RTL](src/) · [Compiler](compiler/) · [Examples](compiler/examples/) ·
+[Tests](test/) · [Scripts](scripts/) · [Design records](agent-docs/) ·
 [License](LICENSE)

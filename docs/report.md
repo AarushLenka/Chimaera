@@ -1,13 +1,28 @@
-# Chimaera · What happens to the next byte?
+# Chimaera | Programmable reactions at the pins
 
 **Jane Street Protocol Emulator ASIC Competition · Aarush Lenka**
 
-Give the chip `C7` over SPI, then `04`, leaving time for a reply each
-time. It sends `C7`, then `04` over UART. SPI presents the most
-significant bit first. UART starts at the other end. The configuration
-pins stay quiet throughout. A single [14-row program](../compiler/examples/loaded/bridge.chi)
-did this for **every possible byte** on a design that had already
-finished routing.
+A UART log shows two identical replies, both `25`. One came from a
+controller sending `25` over SPI. The other started as `A5`. A test
+fixture needs a way to tell the two apart even when it caused the error
+itself. Chimaera runs one program to convert the byte and inject a
+fault, and a second context to mark what arrived on the wire.
+
+The design starts with a constraint. When an input edge arrives, the
+output action must already be ready. Each context holds one *reaction*,
+a condition, timer and pin update packed into a programmable row. An
+armed context can execute that update on the synchronized edge itself.
+Choosing the next reaction can take longer. That trade makes the two
+replies possible and explains a [timing failure](#why-the-second-bus-matters)
+that a byte decoder missed.
+
+## First, send every byte unchanged
+
+The control experiment uses just one context. Feed it `C7`, then `04`,
+leaving time for a reply. SPI presents the most significant bit first.
+UART starts at the other end. A single [14-row program](../compiler/examples/loaded/bridge.chi)
+handled all 256 byte values after the layout was frozen. The host
+configuration pins stayed idle throughout the transfers.
 
 ![The UART start stays put while the eight data bits change](plots/bridge.svg)
 
@@ -19,9 +34,11 @@ python3 scripts/pin-tests.py --group serial
 ```
 
 With Python 3.11, pytest and Icarus this runs the RTL demonstration.
-The [first load](../test/pins/bridge.py) takes 117 host frames. After
-a status check the host stops. Eight incoming rising edges shift MOSI
-into a register. The rising select starts TX. This is the next row.
+The compiler produces 117 host frames. The [pin test](../test/pins/link.py)
+sends those frames plus a repeated RESUME to read status. It then
+leaves the host link idle. Eight incoming rising edges shift MOSI
+into a register. Two sampled clocks after CS rises, TX goes low for
+the start bit. The next row waits 50 clocks before sending bit 0.
 
 ```text
 state bit0 {
@@ -30,11 +47,12 @@ state bit0 {
 }
 ```
 
-One useful feature was already in the routed datapath. A two-bit
-field could take the low bit of a byte as the next pin action, then
-shift right when that action fired. The compiler previously selected
-only hold or sample. Exposing the third choice meant specifying
-which byte gets used if the two contexts need a new row at once.
+The [routed runtime](../src/chimaera_program_runtime.v) already had a
+third serial mode. The old compiler used only hold and sample. Setting
+bits 125:124 to 2 lets the next pin action take its value from the low
+bit of the live byte. When that action fires the register shifts right.
+Adding `shift_out` to the language required settling which value to
+use when both contexts request a row together.
 On an immediate reload it is the updated byte. On a deferred reload
 it is the stored byte. A [two-context regression](../test/host/test_serial.py)
 makes the second context wait, then transmit the bit it just sampled.
@@ -48,18 +66,18 @@ runs each took 64 consecutive bytes with the same load. After aligning
 the repeated setup intervals, every input and output sample agreed.
 
 The UART side sets the pace. Each 8N1 frame takes 10 µs at 50 MHz.
-With 5–12 clocks per SPI half and 525–584 clocks between selections,
-the shuffled run delivered about 70,600 bytes/s excluding setup.
+With 5 to 12 clocks per SPI half and 525 to 584 clocks between selections,
+the shuffled run delivered about 70,600 bytes/s. Divide 256 by
+181,299 application clocks at 50 MHz, including the final idle gap.
 That is a rate for this stimulus. There is no FIFO. Sending A6 during
 a 53 reply loses A6. Sending seven bits `0000001` and then selecting
 again for `80` produces `03` even after a long idle. The capture state
 is still waiting for bit eight. A peer must send complete frames and
-restart the program after truncation.
+[restart the program](programming.md#recover-an-uncertain-load) after truncation.
 
 ## Tell a real 25 from an injected one
 
-A test fixture often needs to change a transaction and still tell
-the engineer what the controller originally sent. The [second
+The [second
 image](../compiler/examples/loaded/intervene.chi) spends 20 rows.
 Context 0 receives and serializes as before. A mutation can flip
 bit 7 of A5. Context 1 reads the same input pins with its own shifter,
@@ -74,8 +92,14 @@ recognizes A5 and drives a marker. It never reads the altered byte.
 | Original 25 | 1 | 25 | Released |
 | 42, 5A and FF | 5 | Unchanged | Released |
 
-With seed `1234` and threshold 127 the first eleven transactions
-changed every selected input. Continuing that exact history produced
+Open the [pin lab](demo.md). Transfers 2 and 5 produce the two identical
+replies. Only transfer 2 drives UIO 3 high at offsets +2, +3 and +4.
+Transfer 15 shows why the marker needs careful interpretation. It goes
+high even though TX still sends A5. Look at both outputs to distinguish
+an attempted fault from a successful one.
+
+With seed `0x1234` and threshold 127 the fault changed every A5 in the
+first eleven transactions. Continuing that exact history produced
 three unaltered A5 replies. A missed draw on bit eight leaves A5
 available for a second test at the start action. The independent
 [oracle](../test/pins/bridge.py) counts the observer's comparison
@@ -196,14 +220,14 @@ driving another bit on expiry. The first bit now arrives three clocks
 after the fall. The worst release observed across 33 truncation points
 was 30 clocks. Keep MISO dedicated and allow 40 idle clocks.
 
-**The peer can invalidate a passing test.** A replay that supplied every
+**The peer can hide a stuck bus.** A replay that supplied every
 requested I²C rise hid a clock held low by the target. With wired-low
 feedback the ACK had zero high samples and the line stayed low through
 500 more released clocks. Removing the hold and keeping the delay gave
 512 ACKs and 256 free STOPs over all data bytes at RTL. The example
 covers one bounded write. The loaded UART also needed its own test.
 A one-clock start glitch used to elicit a reply. A midpoint check now
-rejects widths 1–25 at the original data timing. The bootstrap UART
+rejects widths 1 to 25 at the original data timing. The bootstrap UART
 has separate logic and tests.
 
 **A keyboard needs both open-drain lines.** The [PS/2 transmitter](../compiler/examples/loaded/keyboard.chi)
@@ -269,8 +293,9 @@ those numbers.
 
 ## Where the checks end
 
-The [compiler](../compiler/compiler.py) checks role ownership, open-drain
-actions, control flow, durations and binding isolation. Lowering checks
+The [compiler](../compiler/compiler.py) checks pin ownership, open-drain
+actions, control flow and durations. A role name does not allocate a
+register. The hardware target fits one byte and one counter per context. Lowering checks
 representability. A manifest can report a conditional scheduling result.
 The peer must actually satisfy the spacing assumptions.
 The host must isolate peers during reset and loading. A duplicate COMMIT
@@ -283,13 +308,31 @@ general proof of protocol conformance or arbitrary program safety.
 tests and extracted analysis. The [implementation](physical.md) is a frozen
 8 × 4 custom GDS. These results precede fabrication.
 
+## What another program can change
+
+A different command table, a new edge sequence or another serial bit
+order can fit the existing layout if the program fits in 32 rows and
+the peer respects the rearm gaps. The first two examples after routing
+used the original toolchain. The bridge needed a new language operation
+for a datapath already present. These are two ways to extend the same
+ASIC after fabrication.
+
+More rows, a second simultaneous reload grant or a receive FIFO would
+change the hardware. So would a guarantee that malformed host traffic
+can never restore a bootstrap driver. A field deployment would also
+need a board test of clocking, pull-ups and peer isolation. The
+[release](https://github.com/AarushLenka/Chimaera/releases/tag/g7b-lab-v2)
+contains the digital evidence and [shuttle results](physical.md#hosted-precheck).
+
 ## Development and AI assistance
 
 Aarush Lenka directed the project, set the freeze boundary and approved
 the recorded setup trade and g7b installation. AI coding assistants
 helped develop and debug the RTL and tools, investigate physical closure,
 write firmware and tests, operate verification tools, organize the
-evidence and draft this report. The independent decoders are separate
+evidence and draft this report. They also helped build the offline
+viewer and render the demonstration from recorded pin samples. The
+voice-over uses local text-to-speech. The independent decoders are separate
 algorithms in the same project, without an independent human certification.
 The evidence is the reproducible stimulus, pin samples, rejection controls,
 SAT checks, signoff reports and published-file hashes. See the

@@ -329,7 +329,19 @@ Both custom actions name their artifact `tt_submission`, so identify the
 run before downloading. [Test CI](../.github/workflows/test.yaml) requires the six named
 bootstrap tests on RTL and the packaged netlist in addition to the
 paired loaded-program checks. [Docs CI](../.github/workflows/docs.yaml)
-renders the [datasheet](info.md). See the [receipt check below](#verify-a-hosted-revision)
+renders the [datasheet](info.md). To inspect a local PDF in a disposable
+clone, use the pinned `tt/` checkout above with Typst 0.13.1 on PATH.
+Keep its Python dependencies separate from the simulation environment.
+
+```sh
+python3.11 -m venv "$work/docs"
+"$work/docs/bin/python" -m pip install -r tt/requirements.txt
+"$work/docs/bin/python" tt/tt_tool.py --ihp --check-docs --create-pdf
+pdfinfo datasheet.pdf
+```
+
+The preview uses the template's default project number. It does not assign
+a shuttle slot. See the [receipt check below](#verify-a-hosted-revision)
 for the exact revision check. At [62c9b2f](https://github.com/AarushLenka/Chimaera/releases/tag/g7b-lab-v2)
 the [shuttle](https://github.com/AarushLenka/Chimaera/actions/runs/50622784313)
 passed all ten checks. The two legacy prechecks timed out during KLayout.
