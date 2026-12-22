@@ -4958,3 +4958,7 @@ Ran the shuttle example in a clean clone. It checked the exact workflow, XML, Ma
 Ran `video/evidence.py` on the fresh v2 download. Its loader decode found 118 frames in the bridge and 170 in the intervention capture. Reassembly of all four gate batches matched the continuous bridge stream. A fresh three-case functional gate run and the host phase sweep also matched. In a copy of transfer 2, the +77 center changed 04 to 05. The source file stayed unchanged.
 
 The first speech pass pronounced hexadecimal A as I. Corrected the spoken spelling and checked both the individual takes and final audio. Rebalanced the caption breaks, matched the highlighted SPI position to the UART cursor, and made the one-sample edit visible. FFmpeg decoded all 2,632 frames at 1920 × 1080 and 30 fps. Compared decoded audio against 27 source takes, inspected the cue frames and cuts and measured −16.1 LUFS and −1.7 dB true peak. No upload or physical rebuild.
+
+## 2026-12-23 | Explain the route check's tile-table dependency
+
+A disposable clone reproduced the missing-table traceback. Tested the new diagnostic with no tile file, then supplied an incorrect 8 × 4 entry in a temporary fixture. Both failed. The d66cf179 tile table passed, including comparisons of all three published GDS, LEF and Verilog sets with their exact run URLs and commit IDs.

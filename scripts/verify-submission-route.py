@@ -81,7 +81,13 @@ def main() -> int:
     config = read_json(repo / "src/config.json")
     if config.get("CLOCK_PERIOD") != 20:
         errors.append(f"src/config.json CLOCK_PERIOD={config.get('CLOCK_PERIOD')!r}")
-    tile_table = (repo / "tt/tech/ihp-sg13cmos5l/tile_sizes.yaml").read_text()
+    tile_file = repo / "tt/tech/ihp-sg13cmos5l/tile_sizes.yaml"
+    if not tile_file.is_file():
+        parser.error(
+            f"Missing {tile_file}. Install the pinned Tiny Tapeout support tools in tt/ "
+            "as described in docs/verification.md#package-and-publication."
+        )
+    tile_table = tile_file.read_text()
     expected_entry = f'{tiles}: "0 0 {EXPECTED_DIE[2]} {EXPECTED_DIE[3]}"'
     if expected_entry not in tile_table:
         errors.append(f"pinned IHP tile table does not contain {expected_entry}")

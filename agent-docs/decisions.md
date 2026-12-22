@@ -5064,3 +5064,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** The film source requires the v2 lab and unchanged GDS. The MP4, WAVs and model downloads stay outside Git. A change in any of the selected pin files or the GDS stops the render.
 
 **Status** Implemented under the approved presentation scope.
+
+## 2026-12-23 | Explain the route check's tile-table dependency
+
+**Context** A clean clone can verify the 278 package files without support tools. Running the separate route check before the tt/ checkout caused a FileNotFoundError.
+
+**Decision** Fail immediately when the IHP tile table is absent and point to the pinned setup in the verification guide.
+
+**Alternatives considered** Inferring the table from the package would remove an external check of the die size.
+
+**Consequences** A missing installation and incorrect geometry still fail independently. The official hosted result stays bound to the published commit.
+
+**Status** Implemented under the approved presentation scope.
