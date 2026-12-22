@@ -5076,3 +5076,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** A missing installation and incorrect geometry still fail independently. The official hosted result stays bound to the published commit.
 
 **Status** Implemented under the approved presentation scope.
+
+## 2026-12-23 | Distinguish the two A5 trials from the two 25 replies
+
+**Context** The witness plot aligns two original A5s. The opening viewer exercise instead aligns two 25 replies with different inputs. The adjacent text could lead a reader to infer the wrong pair.
+
+**Decision** Name both inputs above the plot and point to data bit 7. Give the shared 32-row limit and the private register sizes beside the diagram.
+
+**Alternatives considered** Replacing the generated graphic would break agreement with the released plot set.
+
+**Consequences** Readers can reach the short architecture explanation from the first figure and verify both comparisons against the original viewer.
+
+**Status** Implemented under the approved presentation scope.

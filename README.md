@@ -1,8 +1,9 @@
 # Chimaera
 
 Chimaera is a programmable protocol emulator for the Jane Street ASIC
-competition. A host loads a table of pin actions, then stops clocking the
-configuration port. The ASIC keeps running at 50 MHz.
+competition. One context can change a byte while the other marks the
+original input with a pulse on a separate pin. Both run at 50 MHz with the
+host configuration port idle.
 
 A [14-row program](compiler/examples/loaded/bridge.chi) converted **all 256
 SPI byte values to UART** in simulation. The first two were `C7` and `04`.
@@ -13,6 +14,7 @@ bits differ 50 clocks later.
 
 [Open the offline pin lab](https://github.com/AarushLenka/Chimaera/releases/download/g7b-lab-v2/Chimaera-pin-lab.html) ·
 [One-minute demo](docs/demo.md) · [Film sources](video/README.md) ·
+[Five-minute overview](#how-one-layout-runs-different-programs) ·
 [Engineering report](docs/report.md) ·
 [Programming](docs/programming.md) · [Verification](docs/verification.md) ·
 [Physical design](docs/physical.md)
@@ -30,7 +32,10 @@ a marker. The seeded fault changed 13 of them. Even the three unchanged
 A5 bytes produced a pulse. The marker identifies the input, so checking
 whether a fault took effect requires looking at TX as well.
 
-![A5 becomes 25 while the second context marks the original](docs/plots/intervene.svg)
+The plot below compares **two A5 inputs**. Line up the last data bit of
+the two replies. Only the lower trace sends a zero there.
+
+![Both A5s trigger the marker. Bit 7 changes in the lower TX trace.](docs/plots/intervene.svg)
 
 ## Reproduce the serial tests
 
@@ -53,11 +58,13 @@ For a fresh run at both levels, follow the [setup guide](docs/verification.md).
 
 ## How one layout runs different programs
 
-![The host loads 32 shared rows. Two contexts react to inputs and share one reload grant.](docs/architecture.svg)
+![The table holds up to 32 rows. Two contexts react to inputs and share one reload grant.](docs/architecture.svg)
 
-A row describes what to wait for, what to drive and which row to arm
-next. Both contexts can act on the same clock. Only one gets a new row
-on that edge. The other can miss an edge while it waits. That distinction
+The host loads a table of up to 32 reactions over SPI. Each 128-bit
+row describes what to wait for, what to drive and which row to arm
+next. Each context has an eight-bit shift register and a four-bit
+counter. Both can act on the same clock. Only one gets a new row on
+that edge. The other can miss an edge while it waits. That distinction
 once turned a six-clock SPI high into [seven](docs/report.md#why-the-second-bus-matters).
 
 The bridge uses this row to send the low bit of the byte it just received.

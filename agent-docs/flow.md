@@ -4962,3 +4962,7 @@ The first speech pass pronounced hexadecimal A as I. Corrected the spoken spelli
 ## 2026-12-23 | Explain the route check's tile-table dependency
 
 A disposable clone reproduced the missing-table traceback. Tested the new diagnostic with no tile file, then supplied an incorrect 8 × 4 entry in a temporary fixture. Both failed. The d66cf179 tile table passed, including comparisons of all three published GDS, LEF and Verilog sets with their exact run URLs and commit IDs.
+
+## 2026-12-23 | Distinguish the two A5 trials from the two 25 replies
+
+The clean clone reproduced all 27 preview frames, subtitle timings, speech mix, routing and thumbnail with the saved takes. Its serial RTL files matched both the release and the fresh serial gate simulations. The clone also passed the 49 host tests and 30 replays. Checked the plot's final data bit, compared the historical compiler and RTL inventory digests and resolved 340 local links and anchors in 30 Markdown files. All 32 distinct external Markdown targets returned HTTP 200 after redirects.

@@ -23,15 +23,15 @@ The cell and its context control registers hold the following fields.
 
 | Field | Purpose |
 |---|---|
-| Current state ID | Which microprogram state this context is in. |
-| Event mask + polarity | What pin pattern/edge this state is waiting for. |
-| Level condition | Optional level-based (not just edge-based) wait condition. |
-| Deadline / timeout | How long to wait before the timeout successor fires instead. |
-| Predecoded pin action | Set/clear/release/output-enable masks, precomputed so they can be committed immediately on event match. |
-| Sample mask | Which input pins to latch into working data when the event fires. |
-| Event successor | Next state ID if the event condition is met. |
-| Timeout successor | Next state ID if the deadline is hit first. |
-| Small counter/shift metadata | Minimal per-context scratch state (e.g. bit count within a byte). |
+| Current state ID | Identify the active descriptor. |
+| Event kind, mask and value | Select the edge or pin pattern that can fire the row. |
+| Level condition | Wait for a pin to be high or low, even if it already has that value. |
+| Timer | Fire the current row on expiry if no event matches. Zero disables expiry. |
+| Predecoded pin action | Update pin values and enables on either kind of firing. |
+| Sample mask | Select synchronized inputs for the current action. |
+| Event successors | Select the next descriptor using the branch predicate. |
+| Timeout successor | Select a separate next descriptor on expiry. A simultaneous event wins. |
+| Shift and count controls | Update the local byte and four-bit counter. |
 
 An armed cell commits its ordinary predecoded action on the synchronized
 matching edge. Count this edge inclusively as one. The top-level digital
@@ -47,10 +47,9 @@ and arbitrary pin, mask and value vectors. The final extracted results cover the
 
 ## 3. Shared execution engine
 
-A shared execution block serves both reaction cells whenever a cell needs
-bookkeeping work between firing and its next state being ready. The descriptor
-memory and write port remain shared, but each context now has a private
-combinational successor read bus: two retained selector banks feed the four
+The execution block computes both successors in parallel. The contexts
+share descriptor memory and its write port. Each context has a private
+combinational read bus. Two retained selector banks feed the four
 32-bit slices of that context's 128-bit descriptor. Pending-first arbitration
 controls only the reload enables. It never selects between context read data.
 This removes the cross-context grant from the descriptor data cone while
