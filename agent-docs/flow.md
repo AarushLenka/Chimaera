@@ -4944,3 +4944,7 @@ Ran the README command with all three RTL cases passing and validated 251 local 
 ## 2026-12-20 — Keep the minimum SCL contract active in the short replay
 
 A fresh checkout passed 49 host cases, five runtime groups, 11 benches, smoke, lint, synthesis, the three SAT checks and 6/6 bootstrap cases at each level. The new replay then passed both width controls. Ran the added bootstrap CI command with only three downloaded models. The clean Python environment reproduced 30 generated tests, all 20 RTL reports and four sweeps. An additional 30,720 synchronized samples matched the implementation. An independent decoder found one load per bridge run, exactly 256 bytes and 48 marker clocks in the intervention. The paired results support the local candidate. Review the exact published revision and both remote prechecks after authorization.
+
+## 2026-12-23 | Separate current instructions from archived results
+
+The downloaded v2 lab rebuilt eight plots and the viewer. A separate pin decoder found 256 conversions and 48 high marker samples. The 20 fresh RTL cases matched the downloaded functional gate files over 1,046,638 aligned clocks. The two sample firmware comments changed without altering behavior. Recompiled the documented snippets, replayed all 30 generated programs and ran 49 host tests. The published shuttle XML and Markdown agree on ten checks. Both legacy KLayout jobs ran out of time and left only pin-label XML. All three custom uploads matched the package. The retained extracted run and 278-file package passed their read-only checks.

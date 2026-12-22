@@ -1,5 +1,5 @@
-// SPI command firewall: permit read opcode 0x03 and release MISO for every
-// other command, including write/erase opcodes.
+// Internal classifier only. Both branches release MISO.
+// Use loaded/guard.chi for observable downstream filtering.
 protocol spi_firewall {
     pin cs input
     pin sclk input

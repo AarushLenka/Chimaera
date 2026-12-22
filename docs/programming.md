@@ -26,14 +26,22 @@ python3 -m compiler compiler/examples/loaded/intervene.chi "$@" \
 sha256sum "$out"/*.loader.bin
 ```
 
+The bridge uses 14 rows. Its 117 frames are BEGIN, 112 descriptor
+writes, context 0, pin modes, COMMIT and RESUME. The [pin bench](../test/pins/link.py)
+repeats RESUME to read running status, so the capture has **118**
+frames. The [installer](../compiler/loader.py) also inserts a HALT
+before the first RESUME to verify COMMIT while isolated.
+
 The first loader hashes to
 `477da613f8ac74428a80a1c3fae9453367a2066586bf132fb4d4ad35affb8551`.
 Use one complete mode-0 byte per select, starting with CS high and
 SCLK low. The [pin test](../test/pins/bridge.py) leaves one extra low
-half-period at each end of the selection. Use 5–12 clocks per half and
-525–584 clocks deselected as tested. The UART frame starts at raw
+half-period at each end of the selection. Use 5 to 12 clocks per half and
+525 to 584 clocks deselected as tested. The UART frame starts at raw
 deselection +2 and occupies 500 clocks at 50 MHz. There is no queue.
-After a partial byte, isolate and restart before continuing.
+If CS rises before bit eight, waiting longer cannot clear the partial
+byte. Isolate the peer, restore idle levels and reinstall from BEGIN
+using the [recovery procedure](#recover-an-uncertain-load).
 
 ## First load
 
@@ -62,8 +70,9 @@ PY
 python3 scripts/pin-tests.py --case reconfigure
 ```
 
-Require a zero exit from `--hardware`. The CLI removes previous outputs
-before compiling and publishes the loader last. Keep one prefix per build,
+Require a zero exit from `--hardware`. Once it has parsed the command line and checked the destination, the
+CLI removes previous outputs before compiling and publishes the loader
+last. A usage error such as a missing required option can occur earlier. Keep one prefix per build,
 especially with concurrent writers. Without the flag a host-only build
 can succeed with `chip_loadable` and `loader_stream_available` false and
 a `lowering_error`. The host object carries a CRC32 of the IR. The
@@ -72,7 +81,7 @@ the [binding and seed record](pin-results.json).
 
 The first program counts requests, drives the response high on a rising edge
 and low on a fall or a four-clock timeout. In the bench the input first goes
-high at sample 6 and stays high through 17. Output is high at samples 8–11.
+high at sample 6 and stays high through 17. Output is high at samples 8 through 11.
 The next program uses open-drain UIO 4 to acknowledge the write address 0x42.
 No reset separates the two loads.
 
@@ -131,11 +140,11 @@ Each field below is unsigned. Clear all unused bits.
 
 | Hex opcode | Effect and order |
 | --- | --- |
-| 0 BEGIN | Halt, invalidate, release pins, clear tables and load error, restart count and CRC |
+| 0 BEGIN | Halt, invalidate, release UIO, clear auxiliary records, entries, modes and load error, reset seed, count and CRC. Old descriptor bits remain until overwritten |
 | 1 WRITE_DESCRIPTOR | Increasing rows from zero, eight words each. Word 0 carries descriptor bits 15:0. Within every word send the high byte first |
 | 2 SET_CONTEXT | Payload bit 5 enables, bits 4:0 give the entry row. Context 0 must be enabled |
 | 5 SET_FAULT_SEED | Optional nonzero 16-bit seed, default 1 |
-| 6 WRITE_MUTATION, 7 WRITE_CONTRACT | Per context, slots 0–3 in each table. Word 0 carries the **upper** half of the 32-bit record, word 1 the lower half |
+| 6 WRITE_MUTATION, 7 WRITE_CONTRACT | Per context, slots 0 through 3 in each table. Word 0 carries the **upper** half of the 32-bit record, word 1 the lower half |
 | 4 SET_PIN_MODES | Payload 7:0 is the open-drain mask. A one forces the output value low whenever enabled |
 | E COMMIT | Address is total rows minus one. Payload is CRC16. A good load is valid and still halted |
 | 3 CONTROL | Payload 1 resumes a valid image. Payload 0 releases the loaded runtime. Halt then resume restarts at the entries. Bootstrap is outside this control |
@@ -173,7 +182,8 @@ status = install(port, compilation.packed_program)
 The installer reconstructs the stream and checks **each** pre-command
 snapshot after BEGIN. It adds HALT before RESUME to inspect the commit,
 then repeats RESUME to verify running status. Keep peers disconnected on
-an exception. The simulator models the switch as a host interlock and
+an exception. The installer calls `isolate(False)` on success, so arrange idle levels
+and compatible wiring before calling it. The simulator models the switch as a host interlock and
 checks physical output enables separately. Below is one pulse recovery
 with a clean monitor. All numbers are hexadecimal.
 
@@ -244,7 +254,10 @@ the documented idle gap for SPI.
 Declare roles first. A state can match a rise, fall, level, or an edge
 qualified by a level. Use `within N cycles else -> state` for a timeout.
 When both triggers coincide the event wins. Pin actions in a timed state
-apply on firing, including timeout. Provide defaults for branches. Sampling
+apply on firing, including timeout. Conditions on a loadable branch compare the counter or
+byte with integer literals for equality. Join terms with `&&`.
+The first matching branch wins. If none match and there is no
+`goto`, the state repeats. Sampling
 shifts left, so the first bit of an eight-bit sample ends up in bit 7.
 An LSB-first input may require a bit-reversed comparison. One context has
 one eight-bit shift register and one four-bit counter. Variable names do
@@ -268,17 +281,18 @@ two clocks later. See the [regression](../test/host/test_packed.py).
 
 | Descriptor bits | Fields, low to high |
 | --- | --- |
-| 0–34 | Kind 0–2, event mask 3–10, value 11–18, qualifier mask 19–26, value 27–34 |
-| 35–58 | 16-bit timeout, 8-bit sample mask |
-| 59–90 | Four bytes for value mask, value, enable mask, enable value |
-| 91–105 | Three five-bit successors for true, false and timeout |
-| 106–119 | Count compare enable, four-bit count, shift compare enable, eight-bit literal |
-| 120–127 | Count increment/reset, shift reset/load, two serial-mode bits, two unused bits |
+| 0 to 34 | Kind 0 to 2, event mask 3 to 10, value 11 to 18, qualifier mask 19 to 26, value 27 to 34 |
+| 35 to 58 | 16-bit timeout, 8-bit sample mask |
+| 59 to 90 | Four bytes for value mask, value, enable mask, enable value |
+| 91 to 105 | Three five-bit successors for true, false and timeout |
+| 106 to 119 | Count compare enable, four-bit count, shift compare enable, eight-bit literal |
+| 120 to 127 | Count increment/reset, shift reset/load, two serial-mode bits, two unused bits |
 
 Event codes 0 through 5 are none, rise, fall, level, rise with level and
 fall with level. Modes 0, 1 and 2 select hold, sample left and send right.
-For `shift_out` use one previously sampled variable and one exclusively
-owned push-pull output. Counting is allowed. Combining it with another
+For `shift_out` use a variable named by a `sample` in this context and one exclusively
+owned push-pull output. The compiler checks its name. You must arrange
+for a sample on the path that reaches it. Counting is allowed. Combining it with another
 pin action, sample or reset is rejected.
 
 ### Decode a live row
@@ -320,8 +334,10 @@ both contexts, including helper rows.
 
 `B0000004` is `high_width(request) < 4 cycles` on UIO 0. At the clock
 after the fourth consecutive high the monitor reports even if the pin has
-just fallen. Strict bounds are 1–65535. Inclusive `<=` is host-only and
+just fallen. Strict bounds run from 1 to 65,535. Inclusive `<=` is host-only and
 tests for the next high sample. Raising the encoded bound by one would
 move the report edge and overflow at 65535. Minimum `>=` checks on the
-fall. A violation masks both output enables for one clock and leaves a
-sticky trigger. See the [width scoreboard](../test/rtl/width_tb.v).
+fall. The monitor reports at most one record per clock, in slot order
+across context 0 then context 1. Each report masks both contexts'
+enables for one clock and leaves a sticky trigger. Repeated reports
+can extend the release. See the [width scoreboard](../test/rtl/width_tb.v).

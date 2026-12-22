@@ -19,7 +19,8 @@ would not prevent acceptance with the other named checks clean. The
 engineering target stayed at **eight loads** even though the signoff
 constraint is ten. See the [classifier](../submission/evidence/fanout-classification.log)
 and [competition requirements](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
-The team still needs a hosted precheck on the submission revision.
+The [published shuttle run](#hosted-precheck) checked the same views
+at `62c9b2f`.
 
 | Installed checkpoint | Findings per corner at 8 | Evidence |
 | --- | ---: | --- |
@@ -92,12 +93,44 @@ changes also affect loads, parasitics and arrival times.
 
 The [metrics](../submission/evidence/final/metrics.json) and
 [step reports](../submission/evidence/signoff/) record a 1724.16 × 710.64 µm
-die, about 62.30% utilization, and zero route, Magic and KLayout DRC,
+die and 62.30% utilization. Of 111,520 instances, 52,091 are standard
+cells and 59,429 are fillers. The macro count is zero. The descriptor
+table uses registers, so this layout has no SRAM power hookup to check.
+The 50,540 generic cells from the separate Yosys test are a different
+count.
+
+The reports show zero route, Magic and KLayout DRC,
 LVS, illegal overlap, antenna and power-grid violations. The
 [local package precheck](../submission/evidence/package-precheck/reports/results.md)
 passed nine checks. These are results for this layout, these constraints
 and these corners. Only the extracted results support the 50 MHz timing
 claim. No fabricated sample has been measured here.
+
+Each extraction report lists 121 unannotated nets before filtering and
+zero after filtering. The slack table uses the post-route nominal SPEF.
+The I/O constraints end at the project boundary. Neither those numbers
+nor a functional simulation predicts board-level setup and hold.
+
+## Hosted precheck
+
+The [published v2 revision](https://github.com/AarushLenka/Chimaera/tree/62c9b2f105563785811ab80da77e68c8e35d438e)
+passed the [ttihp27a shuttle precheck](https://github.com/AarushLenka/Chimaera/actions/runs/50622784313).
+The XML and Markdown reports list ten passes, including Verilog syntax.
+The older workflow on the [branch](https://github.com/AarushLenka/Chimaera/actions/runs/50622784608)
+and [tag](https://github.com/AarushLenka/Chimaera/actions/runs/50623006407)
+published the layouts and passed gate tests and viewer jobs. Both
+KLayout prechecks reached the six-hour limit. Each left a pin-label
+file without a final verdict and GitHub skipped both readiness jobs.
+The [run record](https://github.com/AarushLenka/Chimaera/releases/download/g7b-lab-v2/Chimaera-verification.json)
+lists the artifact digests. These results apply only to that revision.
+
+The [custom action](https://github.com/TinyTapeout/tt-gds-action/blob/715292c32fb10dbb8efe8e4378e66828e6977c05/custom_gds/action.yml)
+accepts a gate-level netlist as `verilog_path`. Both workflows publish
+[the functional netlist](../submission/nl/tt_um_chimaera.nl.v) under
+the top module's `.v` name. The [stub](../submission/stub/tt_um_chimaera.v)
+only describes the interface and supply pins. It cannot run the gate
+tests. The archived README's `NOT_RUN` and old run directory describe
+the original package. Subsequent hosted results live outside that seal.
 
 ## Identify the preserved build
 
@@ -119,7 +152,7 @@ source authorship. The license and archived header remain unchanged.
 
 A fresh `g7b-provenance` receipt identifies the current checkout,
 source and view hashes, archived tools and both action and support-tool
-pins. The [owner checklist](demo.md) compares it to the downloaded
+pins. The [receipt check](verification.md#verify-a-hosted-revision) compares it to the downloaded
 receipt. This binds the files to a publishing revision. It cannot recover
 a missing historical build SHA or prove RTL-to-layout equivalence.
 

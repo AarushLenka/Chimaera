@@ -3,8 +3,10 @@
 **Current status, 19 December 2026.** The frozen 8 × 4 g7b package
 supersedes early floorplan and hardening instructions below. Begin with
 the [project overview](../README.md), [reproduction guide](../docs/verification.md)
-and [owner checklist](../docs/demo.md). This document preserves the
-earlier learning plan.
+and [demonstration](../docs/demo.md). This document preserves the
+earlier learning plan. Its 24-tile budget, full proxy and automatic
+capture goals, and description of submission and manufacturing are
+historical. Fabrication depends on selection by Jane Street.
 
 **Who this is for:** you, assuming you know close to nothing about how this project
 actually comes together yet. This document explains *what you're building, why each

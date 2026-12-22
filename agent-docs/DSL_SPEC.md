@@ -1,36 +1,24 @@
-# DSL_SPEC.md — Chimaera Protocol Description Language
+# Chimaera language reference
 
-This document defines the grammar and semantics of the small domain-specific
-language (DSL) used to describe protocols, fault injections, and timing contracts,
-which the host-side compiler (`SPEC.md` §13) turns into microcode for the chip's
-reaction cells (`ARCHITECTURE.md` §2).
+Each `protocol` defines one context. Two protocols can share inputs.
+Compile with [`--hardware`](../docs/programming.md) to require a loader
+image. Parsing, static checking and packing are separate steps. For
+example, a counter comparison with 16 parses but cannot fit a four-bit
+comparator. The manifest includes the lowering diagnostic when a host
+build succeeds without a loader.
 
-## Implemented subset at g7b
+## 1. Source conventions
 
-See the [programming guide](../docs/programming.md), [loaded examples](../compiler/examples/loaded/)
-and [lowering code](../compiler/backend.py). A parsed host object may
-exceed the hardware subset. Check the loader flag and packed row count.
-The optional host fault threshold applies to flip and delay records.
-The original grammar and goals below include proposed syntax.
-
-## 1. Design goals for the language itself
-
-- Human-readable enough that Hausen (a competent engineer, new to this specific
-  project) can write a small protocol description by hand using this document as
-  reference — this is explicitly checked in `IMPLEMENTATION.md` Phase 5.
-  If a construct requires deep familiarity with the compiler internals to use
-  correctly, that's a language design problem, not a documentation problem.
-- Everything expressible in the language must be **statically checkable** per the
-  proof obligations in `SPEC.md` §13. Do not add a language feature (e.g. unbounded
-  loops, dynamic pin ownership) that would make one of those checks impossible.
-- Protocol definitions, fault/mutation definitions, and contract/assertion
-  definitions are **separate, composable blocks** — a fault or contract attaches
-  to a protocol by name, rather than being tangled into the protocol's own state
-  definitions. This keeps each concern independently readable and testable.
+Write one statement per line. Use `//` for comments. Declare pins before
+states. Integer literals can be decimal or hexadecimal. Use simple names
+for pins, states and variables. The [parser](../compiler/parser.py) and
+[hardware backend](../compiler/backend.py) specify the exact syntax and
+encoding limits. [Example programs](../compiler/examples/) run in the
+generated replay suite.
 
 ## 2. Top-level structure
 
-A DSL source file contains one or more of:
+A file needs at least one protocol. The other two blocks are optional.
 
 ```
 protocol <name> { ... }                  // required: at least one per file
@@ -38,9 +26,8 @@ mutation <name> for <protocol> { ... }   // optional: attaches to a protocol
 contract <name> for <protocol> { ... }   // optional: attaches to a protocol
 ```
 
-The explicit `for <protocol>` clause is the Phase 5 attachment syntax. It removes
-the ambiguity in the original examples about how a separately composable mutation
-or contract names its protocol.
+Attach faults and monitors by protocol name. The first protocol is
+context 0. The second is context 1.
 
 ## 3. `protocol` blocks
 
@@ -55,7 +42,9 @@ protocol i2c_sensor {
 - `pin <role_name> <mode>` declares a role. Bind each role at compile
   time with an option such as `--bind 'i2c_sensor.sda=uio[4]'`.
 - Modes are `input`, `output` (push-pull), `open_drain` and
-  `bidirectional`. Per-state direction syntax remains a proposal.
+  `bidirectional`. Drive and release actions control output enable.
+  Use a distinct pin per role in a context. Across contexts, at most
+  one role on a given pin may be anything other than `input`.
   Serial shift-out requires a push-pull `output`.
 - The compiler must statically verify, per `SPEC.md` §13, that no two
   simultaneously-active contexts declare conflicting ownership of the same
@@ -78,39 +67,41 @@ protocol i2c_sensor {
 ```
 
 - `state <name> { ... }` defines one reaction-cell state. The first state in a
-  protocol block is its entry state; transitions otherwise use state names, not
+  protocol block is its entry state. Other transitions otherwise use state names, not
   source order.
-- Inside a state body:
-  - `on <event> { <actions> }` — actions to take when the named event condition
-    fires. Valid event forms: `rise(<pin>)`, `fall(<pin>)`, `level(<pin>, <0|1>)`,
-    and a rise or fall qualified by pin levels. Pattern syntax is reserved.
-  - `sample <pin> into <variable>` — latch a pin's current value into a named
-    working variable (backed by reaction-cell sample-mask hardware,
-    `ARCHITECTURE.md` §2). Repeated samples shift the prior value left and append
-    the new pin value at bit 0, matching normal MSB-first wire notation.
-  - `shift_out <sampled_variable> to <pin>` — send the current low bit on
+- Use the following statements inside a state.
+  - `on <event> { <actions> }` sets the one event for the state.
+    Choose `rise(pin)`, `fall(pin)` or `level(pin, value)` with value
+    0 or 1. A rise or fall can also have a level guard.
+  - `sample pin into variable` shifts the byte left and inserts the
+    current pin sample at bit 0.
+  - `shift_out <sampled_variable> to <pin>` sends the current low bit on
     a push-pull output, enable it, then right shift with zero fill. One
     sampled byte per context. No other pin action, reset or sampling on
     this row. On a normal reload the dynamic value comes from the previous
     firing's updated byte. On a pending reload it comes from the saved
     current byte. The output changes only when this row fires. See the
     [bridge](../compiler/examples/loaded/bridge.chi).
-  - `count <counter_name>` — increment a small counter (backed by shared execution
-    engine counter/comparator, `ARCHITECTURE.md` §3).
-  - `reset <variable>` — clear a sampled shift variable or counter before the
-    successor state is armed. Resetting an undeclared variable is a compile error.
-  - `drive <pin> <low|high|release>` — commit a predecoded pin action. `high` is a
-    compile-time error if `<pin>` is declared `open_drain` (this must be enforced
-    by the parser/checker, not left to a later stage).
-  - `when <condition> -> <next_state>` — event-based transition, evaluated after
-    the state's `on` actions run.
-  - `within <duration> else -> <next_state>` — timeout-based transition (backed by
-    the reaction cell's deadline/timeout-successor field, `ARCHITECTURE.md` §2).
-    `<duration>` may be expressed in cycles (`N cycles`) or physical time
-    (`N us`/`N ns`) — the compiler resolves physical-time durations to a cycle
-    count using the configured clock frequency at compile time, and must reject
-    any duration it cannot resolve to a bounded cycle count.
-- A state may omit `within` when it sleeps on an external edge; an idle protocol
+  - `count name` increments the four-bit counter.
+  - `reset name` clears a sampled variable or counter. Put resets before
+    samples and increments. An unknown name is a compile error.
+  - `drive pin low`, `drive pin high` and `release pin` set the pin
+    action. `drive pin release` also works. An input cannot drive.
+    An open-drain pin can only drive low or release.
+  - `goto <next_state>` sets the default successor. Without a default,
+    the state repeats on a branch miss. `on rise(pin) -> next` is a
+    shorthand for a single event successor.
+  - `when <condition> -> <next_state>` tests a condition after
+    the state's actions. For hardware, compare the sampled byte or
+    counter to integer literals using `==` and combine terms with
+    `&&`. Each predicate after the first takes an extra row. A guard
+    after a rise or fall instead tests pin levels on that edge.
+  - `within <duration> else -> <next_state>` sets a timeout. Use
+    `N cycles`, `N us` or `N ns`. The compiler rounds physical time
+    up to whole clocks at the configured frequency. The result must
+    fit 1 through 65,535. This unit conversion applies to timeouts.
+    Use integer cycle counts for mutations and assertions.
+- A state may omit `within` when it sleeps on an external edge. An idle protocol
   is allowed to wait forever without consuming execution bandwidth. A state with
   neither an external event nor a timeout is rejected. A level-sensitive path is
   also rejected if it can cycle forever while the level remains asserted. This
@@ -180,14 +171,13 @@ mutation delayed_ack for i2c_sensor {
 - Hardware conditions compare the sampled byte for equality to one
   eight-bit literal. A persistent match can affect successive firings.
   See [auxiliary fields](../docs/programming.md).
-- Valid `<effect>` forms (non-exhaustive — extend as needed, but keep each new
-  effect form traceable to a real hardware mechanism in `ARCHITECTURE.md` §7,
-  never something the hardware can't actually do):
+- The hardware implements these effects.
   - `delay next action by <N> cycles`
-  - `nack` / `drop byte` (protocol-appropriate refusal/drop)
+  - `nack` / `drop byte` suppress the pin action on that firing.
+    The program still advances. Firmware determines the effect on a bus.
   - `flip bits <mask> in <variable>`
-  - `hold <pin> low for <N> cycles` (clock stretching, per `SPEC.md` §8 examples)
-  - `duplicate edge on <pin>`
+  - `hold <pin> low for <N> cycles` requires a separate release action
+  - `duplicate edge on <pin>` repeats a masked action. Writing the same level twice need not create a second physical edge.
   - `release <pin> after <N> extra cycles`
 - Reproduction requires the complete image, reset history and input trace.
   The shared LFSR advances once per firing clock. The low-byte threshold
@@ -204,26 +194,23 @@ contract valid_i2c for i2c_sensor {
 
 - `contract <name> for <protocol> { assert ... }` attaches one or more temporal assertions to a
   named protocol.
-- Valid assertion forms (non-exhaustive, extend carefully — same rule as §4:
-  every form must map to something the contract-checker hardware in
-  `ARCHITECTURE.md` §8 can actually evaluate):
+- The monitor implements these assertions.
   - `assert stable(<pin>) while <pin> == <0|1>`. Exceptions are rejected.
   - `assert high_width(<pin>) >= N cycles` checks a falling edge.
     `< N cycles` reports on the clock after the Nth consecutive high,
     even on a fall. N ranges from 1 through 65535. Inclusive `<=` is
     host-only and detects the first additional high sample.
-  - `assert <event_a> within <duration> after <event_b>`
+  - `assert <event_a> within N cycles after <event_b>` uses `rise(pin)` or `fall(pin)` for each event. The source arms the timer. A new source restarts it. A target on one of the next N clocks clears it.
   - `assert not (<pin> == <0|1>)`
-- On violation, behavior is fixed by `SPEC.md` §9 (trigger output, freeze trace,
-  record violation + timestamp, release driven pins, continue operating with an
-  incremented violation counter) — this is not configurable per-contract; don't
-  add syntax implying otherwise.
+- A violation sets a sticky trigger and masks both contexts' output
+  enables for that clock. Only compact status is externally readable.
+  See [monitor limits](ARCHITECTURE.md#8-contractassertion-checker).
 
 ## 6. Compiler output
 
 ### Source and packed behavior
 
-The source model treats multiple predicates as one decision. The packed
+The [source model](../compiler/model.py) treats multiple predicates as one decision. The packed
 model follows helper descriptors, modulo-16 counts, byte shifts and the
 pending reload. A timeout chooses its own successor. A matching event
 wins a simultaneous timeout.
@@ -233,7 +220,7 @@ Graphviz state diagram, textual event/action expectation, and fixed-seed randomi
 reference-model test. A CRC-validating host-object reader and two-context reference
 model consume the same IR. For chip-loadable sources, the generated randomized
 test also replays its synchronized input and edge trace against the Icarus runtime
-and compares both context outputs cycle by cycle; focused RTL tests continue to
+and compares both context outputs cycle by cycle. Focused RTL tests continue to
 cover serial loading and asynchronous input synchronization.
 
 When a source contains only features supported by the accepted v1 descriptor ABI
@@ -258,16 +245,15 @@ contention. Protocol waits remain application-specific. Any level-only
 cycle is conservatively rejected, and possible timer-driven cycles withhold
 the progress proof. Only the packed model executes comparison clocks.
 
-## 7. Explicitly out of scope for the DSL (v1)
+## 7. Limits
 
-- No general-purpose arithmetic beyond what's needed for counters/comparisons
-  (no loops-within-loops, no function calls, no recursion) — this is intentional,
-  not a missing feature; it's what makes the static proof obligations in §3.2 and
-  `SPEC.md` §13 tractable.
-- No SMT-based synthesis of programs from waveform contracts (`SPEC.md` §6 stretch
-  list) — the DSL in v1 is written, not automatically generated from a
-  specification, except via the host-side capture/replay tooling in `SPEC.md` §10,
-  which is a distinct code path from this grammar's compiler.
-- No on-chip evaluation of anything in this document — all parsing, compiling,
-  and static checking happens on the host, per `SPEC.md` §10 and §13 and
-  `AGENTS.md` §5.
+One context has a byte shifter and a modulo-16 counter. A second
+variable name cannot allocate another register. There are no calls,
+stack, general arithmetic, mailbox or queue. The compiler accepts at
+most 128 source states across the file. The chip holds 32 packed rows
+including helper comparisons. Contracts and mutations each have four
+slots per context. All parsing and checking run on the host.
+
+Generate stimulus explicitly. The project has pin capture and replay
+tests. Automatic synthesis of programs from captured traffic remains a
+design goal.

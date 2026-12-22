@@ -1,4 +1,4 @@
-// Protocol-only source that exercises the chip-loader backend.
+// Strict upper-width test. Four high samples trip the monitor on the next clock.
 protocol loader_pulse {
     pin request input
     pin response output

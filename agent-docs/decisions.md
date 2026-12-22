@@ -5028,3 +5028,15 @@ validation uses the frozen package. **Status** — Owner authorized.
 **Consequences** — No compiler, image, top-level stimulus, physical input or protocol expectation changed in this step. Fresh Yosys 0.63 synthesis reported 50,540 generic cells including submodules. This functional count has no physical area or timing interpretation. No new placement, routing or extraction.
 
 **Status** — Implemented within the authorized g7b software work.
+
+## 2026-12-23 | Separate current instructions from archived results
+
+**Context** The test guide still counted ten benches and eight loaded cases. A reader following the receipt loop stopped on a cancelled legacy job before checking the shuttle.
+
+**Decision** Check the branch shuttle for the selected SHA independently. Keep both older outcomes visible. Document the full netlist input, fresh versus recorded tests, descriptor retention on BEGIN and the extra status frame.
+
+**Alternatives considered** Editing the archived README or swapping the stub into publication would break the link to the original evidence.
+
+**Consequences** The software guides now distinguish 117 compiler words from 118 frames in the bridge capture. The host installer adds a further HALT for isolated readback. All sealed views remain intact.
+
+**Status** Implemented under the approved presentation scope.

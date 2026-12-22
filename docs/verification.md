@@ -12,6 +12,9 @@ Use Linux, Git, Python 3.11 with venv, curl, GNU Make, Icarus Verilog,
 Verilator and Yosys. The local run used Icarus 12.0, Verilator 5.046,
 Yosys 0.63, cocotb 2.0.1 and pytest 8.4.2. The quick pin tests only
 need Python, pytest and Icarus. Keep the following commands in one shell.
+For the exact published experiments, insert
+`git switch --detach 62c9b2f105563785811ab80da77e68c8e35d438e`
+after changing directories. Otherwise these commands test the branch tip.
 Use a fresh directory each time. The gate pass is much slower than RTL.
 
 ```sh
@@ -79,6 +82,13 @@ after it. To observe a driven high, AND value with enable. The bench resolves
 an external pull-up against the device's low drive on open-drain pins.
 Push-pull responses are observed separately from the stimulus bus.
 
+For an offline check, download the [v2 capture kit](https://github.com/AarushLenka/Chimaera/releases/download/g7b-lab-v2/Chimaera-lab.zip).
+Extract it and run `python3 -B verify.py` inside `Chimaera-lab`. Python
+3.11 suffices. This checks the recorded files and rebuilds the plots and
+viewer. It runs no simulations. Compare the ZIP digest against
+[SHA256SUMS](https://github.com/AarushLenka/Chimaera/releases/download/g7b-lab-v2/SHA256SUMS)
+before extraction.
+
 The [runner](../scripts/pin-tests.py) requires the expected test identity
 in each XML and no failures, errors or skips. The [compact report](pin-results.json)
 records bindings, program hashes, seeds, row counts, status reads and decoded
@@ -116,15 +126,18 @@ and the pin observations enter the decoder.
 
 ![First two bytes at identical UART offsets](plots/bridge.svg)
 
-The continuous RTL stream runs for 201,267 clocks. Each of four gate
+The continuous RTL stream runs for 201,267 clocks. The loader stream has
+117 words. The test sends one more RESUME to check status. The prefix
+is 14 reset/settling clocks, 118 transactions of 169 clocks each and 12
+idle clocks. Each of four gate
 simulations loads the same image once and takes a contiguous 64-byte
 batch. Each uses the same 19,968-clock prefix including reset, serial
 traffic, repeated status check and idle. All four prefix outputs must
 agree. Concatenate the first prefix and the four bodies before comparison.
 The three extra prefixes remain in `test_bridge/batch*/` and are excluded
 from the aligned total. No host frames occur between application bytes.
-Use one complete byte per CS with 5–12 clocks per half-period and a
-525–584-clock gap. The negative trials show why.
+Use one complete byte per CS with 5 to 12 clocks per half-period and a
+525 to 584-clock gap. The negative trials show why.
 
 | Case | Observation at both levels | Boundary |
 | --- | --- | --- |
@@ -132,7 +145,7 @@ Use one complete byte per CS with 5–12 clocks per half-period and a
 | `overlap` | Seven bits 0000001 then 80 produce 03 despite 550 idle clocks. A6 sent during a 53 reply is lost. A later 42 works | Restart on incomplete input. Wait for the whole reply |
 | `intervene` | 22 bytes at six clocks per half and 550 idle. Mark all 16 A5 inputs, change 13 to 25, leave three intact. All six other bytes unchanged | Threshold 127, seed 1234, this firing history |
 | `keyboard` | [PS/2](../compiler/examples/loaded/keyboard.chi) inhibits two requests while clock or data is low. Two idle requests produce 1C with odd parity. 1,750 clocks per half, open drain. Reject inverted parity and a 1,499-clock low | Device-to-host only. No host commands or mid-frame inhibition test |
-| `jitter` | [Four seeded batches](../test/pins/lab.py) contain 128 allowed, 256 denied, 128 partial frames. 106 distinct complete bytes, 49 interior width pairs, nine transition classes. Reject one corrupted data cell | 4–10 clocks per phase, 32–100 clocks idle after partial, 112–148 after full. Finite sample |
+| `jitter` | [Four seeded batches](../test/pins/lab.py) contain 128 allowed, 256 denied, 128 partial frames. 106 distinct complete bytes, 49 interior width pairs, nine transition classes. Reject one corrupted data cell | 4 to 10 clocks per phase, 32 to 100 clocks idle after partial, 112 to 148 after full. Finite sample |
 
 ![Independent mark and altered output](plots/intervene.svg)
 
@@ -162,7 +175,7 @@ These seven [regressions](../test/pins/firmware.py) and
 | --- | --- |
 | `sensor` | [One write](../compiler/examples/replay/i2c_sensor.chi) at 400 and 100 kHz. Resolve both lines with pull-ups. 86 and 85 get no ACK. 84 5A gets two, SDA releases at falling edge +4 and +2. Require actual SCL high periods, no active high and free STOP |
 | `stuck` | Reintroduce the old SCL hold without release, seed ACE1. Eighth high lasts 3 of 60 requested samples. ACK sees 0 of 60. Clock still low after 500 released ticks. The normal image retains delay alone |
-| `start` | Accept low starts 26, 49 and 50. Reject 1, 24 and 25 with data fixed at +50. Of intact 53 requests at 45–55 clocks per bit, 48–52 reply. Reject low stop and recover |
+| `start` | Accept low starts 26, 49 and 50. Reject 1, 24 and 25 with data fixed at +50. Of intact 53 requests at 45 to 55 clocks per bit, 48 to 52 reply. Reject low stop and recover |
 | `aborts` | 33 command and reply truncation points including full selection and both phases. Maximum observed MISO release +30 clocks, all 33 retries good. The old response held OE through a 500-clock observation |
 | `gaps` | 03 FF under one select emits 03. A partial 0000001 followed by 80 after 5 clocks emits 03. After 31, 32 and 33 it stays blocked. Two complete 03 commands pass at 111, 112 and 113 idle clocks |
 | `spacing` | [Two predicates](../compiler/examples/basics/chain.chi) miss the next fall at gap 1, respond at samples 10 and 11 for gaps 2 and 3. With contention, runtime replay catches gap 3 under a conservative bound of 4 |
@@ -173,8 +186,8 @@ The four [RTL-only sweeps](sweep-results.json) add **1,637,749 clocks**.
 `sensor_all` sends 256 data bytes to 42 for 512 ACKs and 256 free STOPs.
 Data 84 also matches the delay comparison. There is no readback or
 clock stretching claim. `identity_all` finds one EF reply in 256 commands.
-`uart_all` tests all clean bytes (only 53 replies), low widths 1–50
-(26–50 reply), intact bit periods 45–55, bad stop and recovery.
+`uart_all` tests all clean bytes (only 53 replies), low widths 1 to 50
+(26 to 50 reply), intact bit periods 45 to 55, bad stop and recovery.
 These tests cover the stated patterns, without a general noise guarantee.
 
 ### Sample MISO at the external edge
@@ -197,7 +210,7 @@ probability or pad timing interpretation.
 | 80 / 80 | 20/20 | Conservative lower limit |
 | 500 / 500 | 20/20 | Default |
 
-The same test truncates a word, violates ordering, corrupts the first
+The external master truncates a word, violates ordering, corrupts the first
 commit, repeats a successful COMMIT, checks bootstrap takeover and
 restarts from BEGIN under isolation. Follow the [host sequence](programming.md).
 
@@ -209,8 +222,8 @@ while the guard awaits its first upstream selection. Count from the raw
 upstream CS rising sample. The second select is low on [2, 104). The
 eight rising samples are 8, 20, 32, 44, 56, 68, 80 and 92. Data is stable
 for both halves of each symbol. The guard actively drives CS high again
-at 104. The marker drives high for samples 2–4 on complete bytes and
-2–3 after the tested abort. The abort is recovered by timeout. Sending
+at 104. The marker drives high for samples 2 to 4 on complete bytes and
+2 to 3 after the tested abort. The abort is recovered by timeout. Sending
 more clocks, overlapping commands or aborting the downstream sequence is
 outside the supported contract. Keep at least **32 clocks** idle
 after a partial and **112** after a full selection. A pass just below
@@ -227,9 +240,9 @@ sufficient because any departure in TCK fails the test.
 ![IDCODE high-byte match and mismatch](plots/scan.svg)
 
 **Pixel.** Hold start high for 32,000 clocks. The decoder accepts high
-intervals of 11–19 or 29–50 clocks and inter-bit lows of 29–50 clocks.
+intervals of 11 to 19 or 29 to 50 clocks and inter-bit lows of 29 to 50 clocks.
 The reset gaps must exceed 14,000 clocks. The [preselected references](challenge.md)
-define these windows. Replace clocks 23–31 of the first high with low in
+define these windows. Replace clocks 23 to 31 of the first high with low in
 a copy. The decoder raises `illegal high 23`. The diagram illustrates the
 same mutation on a green-to-red boundary.
 
@@ -316,5 +329,47 @@ Both custom actions name their artifact `tt_submission`, so identify the
 run before downloading. [Test CI](../.github/workflows/test.yaml) requires the six named
 bootstrap tests on RTL and the packaged netlist in addition to the
 paired loaded-program checks. [Docs CI](../.github/workflows/docs.yaml)
-renders the [datasheet](info.md). See the [owner checklist](demo.md)
-for the exact revision check.
+renders the [datasheet](info.md). See the [receipt check below](#verify-a-hosted-revision)
+for the exact revision check. At [62c9b2f](https://github.com/AarushLenka/Chimaera/releases/tag/g7b-lab-v2)
+the [shuttle](https://github.com/AarushLenka/Chimaera/actions/runs/50622784313)
+passed all ten checks. The two legacy prechecks timed out during KLayout.
+The [physical guide](physical.md#hosted-precheck) explains the two routes.
+
+## Verify a hosted revision
+
+Run from a clean checkout of the published commit after setting up
+`tt/` above. Use Bash and an authenticated GitHub CLI while artifacts
+are retained. Select the branch run for that commit. In particular,
+the v2 tag has its own tests and legacy GDS run, but only the branch
+runs the shuttle workflow.
+
+```sh
+set -euo pipefail
+repo=AarushLenka/Chimaera
+sha=$(git rev-parse HEAD)
+receipts=$(mktemp -d)
+python3 scripts/check_snapshot.py --receipt "$receipts/g7b.json"
+gh run list -R "$repo" --commit "$sha" --event push --json headSha,name,conclusion,url
+id=$(gh run list -R "$repo" --branch submission-8x4 --commit "$sha" \
+  --event push --workflow shuttle.yaml --limit 1 --json databaseId --jq '.[0].databaseId')
+test "$(gh run view -R "$repo" "$id" --json headSha --jq .headSha)" = "$sha"
+gh run view -R "$repo" "$id" --exit-status
+for name in tt_submission precheck_reports g7b-provenance; do
+  gh run download -R "$repo" "$id" -n "$name" -D "$receipts/$name"
+done
+cmp "$receipts/g7b.json" "$receipts/g7b-provenance/g7b.json"
+for name in info.yaml LICENSE docs/info.md; do
+  cmp "$name" "$receipts/tt_submission/$name"
+done
+python3 scripts/check_precheck.py shuttle "$receipts/precheck_reports"
+python3 scripts/verify-submission-route.py \
+  --workflow-url "https://github.com/$repo/actions/runs/$id" \
+  --submission-dir "$receipts/tt_submission/tt_submission" --expected-commit "$sha"
+```
+
+Review each legacy run separately. Check the same source receipt,
+metadata and three views using its own run URL. Only count a legacy
+precheck if `python3 scripts/check_precheck.py gds REPORT_DIRECTORY`
+finds all nine checks passing in both reports. A missing report leaves
+that run unresolved. For expired uploads use the [release record](physical.md#hosted-precheck)
+to identify the historical digests. A fresh comparison requires the files.
